@@ -12,7 +12,7 @@ Ratatouille game folder, run **`install.bat`** once, then start the game with
   (4,339,232 bytes, SHA-256
   `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47`).
 - **Windows 10 or 11** (64-bit) with any DirectX 9 capable GPU from the last
-  decade.
+  decade (a modern GPU is recommended for 4K UHD).
 - **Disk space:** about 0.5 GB for the core mod. Only if you also want the
   optional HD cutscenes: about 7.6 GB once extracted, and keep about 15.5 GB
   free during extraction (the four `.rar` parts and the extracted frames
@@ -31,7 +31,7 @@ Ratatouille game folder, run **`install.bat`** once, then start the game with
 
 | File | Size | Do I need it? |
 |---|---|---|
-| **`RemyMaster-1.0-Core.rar`** | ~114 MB | **Yes.** The whole remaster: launcher, HD textures, HD 2D/UI plates, remastered music & dialogue, cutscene proxy, `install.bat`. |
+| **`RemyMaster-1.0-Core.rar`** | ~111 MB | **Yes.** The whole remaster: launcher, HD textures, HD 2D/UI plates, remastered music & dialogue, cutscene proxy, `install.bat`. |
 | `RemyMaster-1.0-HD-Cutscenes.part1.rar` ... `part4.rar` | ~7.6 GB total | **Optional.** 4x AI-upscaled cutscene frames (2048 px). Download all 4 parts into the same folder. Without them the game simply plays its original cutscene video. |
 
 The Core download is the complete remaster on its own. The big HD-cutscene
@@ -87,10 +87,16 @@ Double-click **`RemyMaster.exe`** and press **Play Ratatouille**.
 - First launch defaults (safe on any monitor): **borderless at your desktop
   resolution**, FOV **100** (16:9), 165 fps cap, HD textures, HD 2D/UI pack,
   HQ audio, FPS counter.
+- **4K (3840 x 2160) owners:** the launcher now has a dedicated
+  `3840 x 2160 (4K)` resolution preset. Pick it before pressing Play if
+  `Desktop (auto)` does not fill your 4K screen - Windows display scaling
+  (125-200%) often makes auto pick a smaller size. Keep FOV at `100` (4K is
+  16:9). If your 4K panel is 60 Hz, tick **VSync** or pick a 60 fps cap.
 - **21:9 ultrawide owners:** before pressing Play, set Resolution to
-  `3440 x 1440` and FOV to `112` in the launcher. On a 16:9 screen the
-  defaults are already set up for you; any resolution and FOV 95/100/112 can
-  be changed at any time in the launcher.
+  `3440 x 1440` and FOV to `112` in the launcher.
+- On a normal 16:9 screen (1080p, 1440p or 4K) the defaults are already set up
+  for you; any resolution and FOV 95/100/112 can be changed at any time in the
+  launcher.
 - **Do not** start `Rat\overlay.exe` directly - it runs without the remaster.
 
 ## 5. Optional: HD cutscenes (7.6 GB)
@@ -117,7 +123,8 @@ Good to know:
 
 - [ ] The launcher opens with the Remy artwork and the option cards.
 - [ ] Press Play -> the game starts borderless at your desktop resolution
-      (21:9 owners: pick 3440x1440 + FOV 112 first).
+      (4K owners: pick 3840x2160 + FOV 100 if it does not fill the screen;
+      21:9 owners: pick 3440x1440 + FOV 112 first).
 - [ ] Textures / 2D plates / music sound upgraded.
 - [ ] (If installed) the intro movies look sharp at 2048 px.
 - [ ] `remymaster.log` ends with `done: 34 ok, 0 failed` and `READY`.
@@ -131,6 +138,7 @@ Good to know:
 | Cutscenes look original | The HD-cutscene pack is missing or incomplete (`_cutscenes\` must sit next to `Rat\`), or the real `.bik` files are not in `Rat\VIDEOS\NTSC\`. |
 | "Insert the game disc" / disc error | Start the game through `RemyMaster.exe` - the suite makes it disc-free. |
 | `remymaster.log` shows `FAIL` | Your `overlay.exe` is a different PC build. 1.0 targets the 2007 4,339,232-byte `overlay.exe` (SHA-256 `93B29AC6...D943A47`); on other builds patches are skipped safely and the game runs vanilla. Tell us your build (last section). |
+| Game does not fill a 4K screen (blurry or boxed) | Pick `3840 x 2160 (4K)` and FOV `100` in the launcher; Windows display scaling can make `Desktop (auto)` choose a smaller resolution. |
 | Game does not appear / crashes | Try Windowed mode in the launcher; update your GPU driver; check the last lines of `remymaster.log`. |
 | "File corrupted" when saving | `Rat\thumb.png` is missing - copy it back from your original game files. |
 | After alt-tab the game dies | Fixed in 1.0. If it still happens, keep `remymaster.log` and open an issue. |
@@ -160,6 +168,9 @@ Good to know:
   your build.
 - **Is it safe?** Yes. Open source in the GitHub repo, no online features, no
   telemetry, no install outside your game folder.
+- **4K / 2160p monitor or TV?** Yes - pick `3840 x 2160 (4K)` and FOV `100`
+  in the launcher. Use the preset if `Desktop (auto)` picks a smaller size
+  because of Windows display scaling.
 - **16:9 or 1080p screen?** Works straight away - the default is desktop
   resolution with FOV 100. Prefer a fixed size? Pick 1920x1080 or 2560x1440.
 - **21:9 ultrawide?** Pick 3440x1440 and FOV 112 in the launcher.

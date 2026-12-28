@@ -51,9 +51,9 @@ specific date.
    placement, VSync toggle confirmed by eye on a VRR display, cursor
    auto-hide (`0x254711`), before/after gallery page for the README
    (comparison sheets already exist under `_source-art\extras\`).
-5. **Launcher.** Optional resolution presets / profile reset button,
-   high-DPI check at odd desktop sizes, and an "uninstall remaster files"
-   helper.
+5. **Launcher.** High-DPI / Windows display-scaling check at odd desktop
+   sizes, profile reset button, and an "uninstall remaster files" helper.
+   (The 3840x2160 4K preset shipped in 1.0.)
 
 ## P2 - content
 

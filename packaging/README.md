@@ -1,10 +1,10 @@
 # RemyMaster - Ratatouille PC Remaster Suite
 
 A free, fan-made remaster of the 2007 PC release of **Ratatouille** (`overlay.exe`).
-Launcher **v0.6b** + runtime hook **v0.9**. Brings the game to **3440x1440 / 165 fps**
-with 4x AI HD textures, HD 2D/UI plates, optional 4x AI cutscenes, remastered
-audio and a stack of modern-Windows and controller fixes - while keeping the
-charm of the original.
+Launcher **v0.6b** + runtime hook **v0.9**. Brings the game to **4K UHD (3840x2160),
+3440x1440 ultrawide and 165 fps** with 4x AI HD textures, HD 2D/UI plates,
+optional 4x AI cutscenes, remastered audio and a stack of modern-Windows and
+controller fixes - while keeping the charm of the original.
 
 > Not affiliated with Pixar, Disney, THQ or Asobo Studio. You need to own the
 > game. No original game files are distributed here.
@@ -13,7 +13,7 @@ charm of the original.
 
 | File | Size | Needed? | What it is |
 |---|---|---|---|
-| **`RemyMaster-1.0-Core.rar`** (Releases page) | ~114 MB | **Yes** | The whole mod: launcher, hook DLL, HD textures (`_hd\`), HD 2D/UI plates (`_hd_2d\`), remastered audio (`_extras\audio_hq\`), cutscene proxy, `install.bat`. |
+| **`RemyMaster-1.0-Core.rar`** (Releases page) | ~111 MB | **Yes** | The whole mod: launcher, hook DLL, HD textures (`_hd\`), HD 2D/UI plates (`_hd_2d\`), remastered audio (`_extras\audio_hq\`), cutscene proxy, `install.bat`. |
 | `RemyMaster-1.0-HD-Cutscenes.part1.rar` ... `part4.rar` | ~7.6 GB | **Optional** | 38,197 AI-upscaled cutscene frames (2048 px). Needs all 4 parts. Skip it and the game plays the original cutscene video. |
 
 Grab everything from the **Releases** page of this repository.
@@ -31,7 +31,9 @@ extracting `part1.rar` into the same folder.
 
 **First launch is safe on any monitor:** the shipped config starts borderless
 at your **desktop resolution** with **FOV 100** (16:9) and a 165 fps cap. On a
-**21:9 ultrawide**, pick `3440 x 1440` and FOV `112` in the launcher before
+**4K (3840 x 2160)** display, pick `3840 x 2160 (4K)` in the launcher if
+Desktop (auto) does not fill the screen (common with Windows display scaling);
+keep FOV `100`. On a **21:9 ultrawide**, pick `3440 x 1440` and FOV `112` before
 pressing Play.
 
 **New here? Read the friendly [INSTALL.md](INSTALL.md) guide** - it has the
@@ -50,9 +52,10 @@ and `remymaster.log` - multi-build support is on the roadmap.
 
 ## What is in 1.0
 
-- **Display & speed:** 3440x1440 / 2560x1440 / desktop size borderless or
-  windowed, FOV 95 / 100 / 112, uncapped frame rate + limiter (default 165),
-  16x anisotropic filtering, far view distance, max LOD, device-loss recovery.
+- **Display & speed:** 4K UHD (3840x2160), 3440x1440 (21:9), 2560x1440,
+  1920x1080 or desktop size, borderless or windowed, FOV 95 / 100 / 112,
+  uncapped frame rate + limiter (default 165), 16x anisotropic filtering, far
+  view distance, max LOD, device-loss recovery.
 - **HD art:** 326 pure-AI 4x 3D textures (`_hd\`), 6 AI-upscaled 2D/UI plates
   (`_hd_2d\`: legal notice, title logos, gold menu frame, chef hat, loading
   painting) with a dialog-gated override so HD bitmaps never leak into the

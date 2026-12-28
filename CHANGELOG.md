@@ -5,10 +5,14 @@
 First public release. Launcher **v0.6b** + hook DLL **v0.9**.
 
 ### Display & performance
-- Borderless / windowed / fullscreen at 3440x1440 (21:9), 2560x1440 (16:9) or
-  the desktop size; FOV presets 95 / 100 / 112; uncapped frame rate with an
-  optional in-hook limiter (default 165); 16x anisotropic filtering; far view
-  distance / culling off / max LOD; D3D9 device-loss recovery; edge-strip fix.
+- Borderless / windowed / fullscreen at 4K UHD 3840x2160 (16:9), 3440x1440
+  (21:9), 2560x1440 / 1920x1080 / 1280x720 (16:9) or the desktop size; explicit
+  **3840x2160 (4K)** launcher preset; FOV presets 95 / 100 / 112; uncapped frame
+  rate with an optional in-hook limiter (default 165); 16x anisotropic
+  filtering; far view distance / culling off / max LOD; D3D9 device-loss
+  recovery; edge-strip fix.
+- 4K UHD validated in a clean suite: hook 34 ok / 0 failed, D3D9 device
+  `3840x2160 fmt=21 windowed=1`, back-buffer dump 3840x2160, FOV 100.
 - Modern Windows fixes: gamepad A = confirm at boot / jump in game, tutorial
   "Info" popup dismissable with Enter/Space/click, "Fatal error - Can't create
   RenderTarget texture" on alt-tab fixed, "File corrupted" / "Profile creation

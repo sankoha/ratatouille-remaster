@@ -72,8 +72,8 @@ static inline bool in_rect(const Box& r, int x, int y) { return x >= r.x && y >=
 
 struct Settings {
     std::string mode = "borderless";
-    int width = 3440, height = 1440;
-    int fov = 112;
+    int width = 0, height = 0;
+    int fov = 100;
     int uncap_fps = 1;
     int fps_limit = 165;
     int far_view = 1, fog = 1, autosave = 1, bugfix_shadows = 1, cursor_fix = 1;
@@ -86,7 +86,7 @@ struct Settings {
     int hq_audio = 1;          // preserved from INI (no checkbox, hook default on)
     float pad_cam_speed = 3.0f; // preserved from INI (no control, hook default 3.0)
     float text_scale = 1.0f;    // original engine text (2x glyph scaling broke fixed menu boxes: clipping + right shift)
-    int res_idx = 1;
+    int res_idx = 0;
 };
 static Settings g_s;
 
@@ -143,6 +143,7 @@ static const wchar_t* kModeNames[3] = {L"Borderless", L"Windowed", L"Fullscreen"
 struct ResPreset { const wchar_t* label; const wchar_t* shortLabel; int w, h; };
 static const ResPreset kRes[] = {
     {L"Desktop resolution (auto)", L"Desktop (auto)", 0, 0},
+    {L"3840 \u00D7 2160  \u00B7  4K UHD 16:9", L"3840 \u00D7 2160  (4K)", 3840, 2160},
     {L"3440 \u00D7 1440  \u00B7  21:9 ultrawide", L"3440 \u00D7 1440  (21:9)", 3440, 1440},
     {L"2560 \u00D7 1440  \u00B7  16:9", L"2560 \u00D7 1440  (16:9)", 2560, 1440},
     {L"1920 \u00D7 1080  \u00B7  16:9", L"1920 \u00D7 1080  (16:9)", 1920, 1080},
@@ -150,7 +151,7 @@ static const ResPreset kRes[] = {
     {L"1280 \u00D7 720  \u00B7  16:9", L"1280 \u00D7 720  (16:9)", 1280, 720},
     {L"Custom size", L"Custom", 0, 0},
 };
-static const int kResCount = 7, kResCustom = 6;
+static const int kResCount = 8, kResCustom = 7;
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -242,7 +243,7 @@ static bool save_ini(const Settings& s) {
         "\n"
         "; borderless | windowed | fullscreen\n"
         "mode=%s\n"
-        "; 0 = desktop size. 3440x1440 = 21:9 ultrawide, 2560x1440 = 16:9.\n"
+        "; 0 = desktop size. 3840x2160 = 4K UHD 16:9, 3440x1440 = 21:9, 2560x1440 = 16:9.\n"
         "width=%d\n"
         "height=%d\n"
         "; Field of view in degrees: 95 = original, 100 = 16:9, 112 = 21:9 Hor+.\n"
@@ -962,7 +963,12 @@ static void click(int x, int y) {
     if (h == H_DDMODE) { g_dd = 1; g_dd_hover = -1; InvalidateRect(g_hwnd, nullptr, FALSE); return; }
     if (h == H_DDRES) { g_dd = 2; g_dd_hover = -1; InvalidateRect(g_hwnd, nullptr, FALSE); return; }
     if (h == H_STEP_WM || h == H_STEP_WP || h == H_STEP_HM || h == H_STEP_HP) {
-        if (g_s.width == 0 || g_s.height == 0) { g_s.width = 3440; g_s.height = 1440; }
+        if (g_s.width == 0 || g_s.height == 0) {
+            g_s.width = GetSystemMetrics(SM_CXSCREEN);
+            g_s.height = GetSystemMetrics(SM_CYSCREEN);
+            if (g_s.width < 640) g_s.width = 1920;
+            if (g_s.height < 360) g_s.height = 1080;
+        }
         if (h == H_STEP_WM) g_s.width = std::max(640, g_s.width - 80);
         if (h == H_STEP_WP) g_s.width = std::min(7680, g_s.width + 80);
         if (h == H_STEP_HM) g_s.height = std::max(360, g_s.height - 40);

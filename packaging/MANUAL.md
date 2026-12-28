@@ -14,8 +14,9 @@ hooks + dialog-gated runtime 2D/UI bitmap overrides), 4× HD textures = our
 pure-AI v4 pack (326 DDS, cut-out fix) + `_hd_2d\` (6 AI-upscaled 2D bitmaps:
 legal plate, title logos, gold frame, chef hat, loading painting), all 26
 cutscenes restored and AI-upscaled (38,197 frames, Bink proxy v0.7), audio
-remaster, 3440×1440 / 165 fps support, in-game modern toggles. Remaining
-gaps are listed at the end; they are separate future items.
+remaster, 4K UHD (3840×2160) / 3440×1440 ultrawide / 165 fps support, in-game
+modern toggles. Remaining gaps are listed at the end; they are separate future
+items.
 
 **Player release 1.0:** `RemyMaster-1.0-Core.rar` plus the optional HD-cutscene
 volumes `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (see
@@ -58,7 +59,7 @@ are listed in the release manifest):
 
 | File | Size | What it is |
 |---|---|---|
-| `RemyMaster-1.0-Core.rar` | ~114 MB | **Required.** Launcher `RemyMaster.exe` v0.6b, hook `remymaster.dll` v0.9, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `install.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
+| `RemyMaster-1.0-Core.rar` | ~111 MB | **Required.** Launcher `RemyMaster.exe` v0.6b, hook `remymaster.dll` v0.9, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `install.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
 | `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
 
 > **Supported PC build.** 1.0 is built and tested on the 2007 retail PC
@@ -84,9 +85,11 @@ Install:
    Without `_cutscenes\` the proxy falls back to the native frames.
 5. Start the game with `RemyMaster.exe`, never `Rat\overlay.exe` directly.
    The shipped config defaults to borderless at desktop resolution, FOV 100
-   (16:9) and a 165 fps cap. On a 21:9 ultrawide pick 3440x1440 and FOV 112
-   in the launcher before Play. The developer copy in the project root is the
-   tuned 3440x1440 / FOV 112 configuration.
+   (16:9) and a 165 fps cap. On a 4K display pick 3840x2160 (4K) and FOV 100
+   if Desktop (auto) does not fill the screen (Windows display scaling can make
+   auto choose a smaller size). On a 21:9 ultrawide pick 3440x1440 and FOV 112
+   in the launcher before Play. The developer copy in the project root stays
+   on the tuned 3440x1440 / FOV 112 configuration.
 
 Not in the player package: the game itself (`Rat\`, `LIBPC_Common\`, the real
 `.bik` movies), the dev sources (`src\`, `tools\`, `backup\`, `_source-art\`),
@@ -260,7 +263,7 @@ tells you up front when `overlay.exe` is already running.
 
 | HQ audio | `hq_audio` | on by default; feeds the declipped / DC-cleaned / loudness-normalized mastered PCM (from `_extras\audio_hq\`) through the engine's own ADPCM decoder output, so in-game music & dialog benefit too; set `0` to play the original mastered PCM as shipped |
 
-| Resolution | `width`, `height` | presets or custom; `0` = desktop size; 3440×1440 = 21:9 ultrawide |
+| Resolution | `width`, `height` | presets or custom; `0` = desktop size; 3840×2160 = 4K UHD 16:9; 3440×1440 = 21:9 ultrawide |
 | Field of view | `fov` | slider 60–130; 95 original, 100 = 16:9, 112 = 21:9 Hor+ (calculator value) |
 | Remove frame cap | `uncap_fps` | NOPs the engine's 1 ms sleeper |
 | FPS limit | `fps_limit` | our own D3D9 EndScene limiter; `0` = unlimited; presets 60/120/165/240 |
@@ -285,7 +288,8 @@ tells you up front when `overlay.exe` is already running.
 ### FOV and aspect ratio
 
 Original constants are 95 (normal) and 110 (running/sliding, climbing).
-`fov=95` reproduces the original look. `112` is the calculated Hor+ value for
+`fov=95` reproduces the original look. `100` is the 16:9 value used for
+1080p, 1440p and 4K UHD (3840×2160). `112` is the calculated Hor+ value for
 21:9 (3440×1440) that roughly keeps the 16:9 vertical framing. Tune by eye.
 
 ### FPS notes
@@ -710,6 +714,14 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
 - [x] Custom resolution + borderless / windowed / exclusive modes; 3440×1440
       borderless with exact 3440×1440 window (top-strip and 3445-px height
       bugs fixed).
+- [x] 4K UHD (3840×2160) support: dedicated launcher preset `3840 × 2160 (4K)`
+      plus desktop auto. Validated in a clean suite with hook v0.9: `done: 34
+      ok, 0 failed`, `d3d9 device: 3840x2160 fmt=21 windowed=1`, back-buffer
+      dump 3840×2160 at FOV 100, 16:9 framing normal (Pixar intro matte matches
+      the 3440×1440 reference). Boot/first-frame validated in a clean suite,
+      not a full playthrough on a 4K panel; the 3440×1440 live suite remains
+      the primary in-game test config. Explicit preset also avoids
+      Windows display scaling shrinking `Desktop (auto)` below native 4K.
 - [x] Hor+ FOV for 21:9 (`fov=112`; 95 original, 100 = 16:9, climbing and
       running/sliding constants scale with it).
 - [ ] HUD / minimap / radar layout for 21:9 - the original stretches HUD
@@ -976,6 +988,7 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   ROADMAP.md                post-1.0 work list
   LICENSE                   MIT for code; fan-asset note for generated packs
   remymaster.ini            developer's tuned config (3440x1440, fov 112, fps_limit 165);
+                            release defaults live in packaging\remymaster.ini
                             packaging\remymaster.ini is the public default shipped in Core
                             (desktop resolution width=0/height=0, fov 100, fps_limit 165)
   remymaster-bink.ini       HD cutscene proxy settings
