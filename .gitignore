@@ -1,0 +1,13 @@
+# local dev only - not part of the repository
+/backup/
+/dist/
+/release/
+/_extras/
+/_source-art/
+/_cutscenes/
+*.log
+*.tmp
+*.obj
+__pycache__/
+# harvested original game textures (kept locally for upscaling, not ours)
+/assets/texdump/

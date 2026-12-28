@@ -1,0 +1,1038 @@
+# RemyMaster — Ratatouille PC Remaster Suite
+
+> **Full technical manual.** New here? Start with the landing `README.md` and
+> the step-by-step `INSTALL.md` (packaged as `INSTALL.txt`) guide. In the player
+> archive this file is `MANUAL.md`; the developer suite calls it
+> `REMYMASTER_README.md`.
+
+Our own remaster tooling for the 2007 Asobo/THQ PC release of Ratatouille
+(`overlay.exe`, the PS2-style game: farm → stream → … → kitchen).
+Built from scratch in this folder.
+
+**Version 1.0 — 2026-12-26.** Launcher v0.6b + hook DLL v0.9 (D3D9 device
+hooks + dialog-gated runtime 2D/UI bitmap overrides), 4× HD textures = our
+pure-AI v4 pack (326 DDS, cut-out fix) + `_hd_2d\` (6 AI-upscaled 2D bitmaps:
+legal plate, title logos, gold frame, chef hat, loading painting), all 26
+cutscenes restored and AI-upscaled (38,197 frames, Bink proxy v0.7), audio
+remaster, 3440×1440 / 165 fps support, in-game modern toggles. Remaining
+gaps are listed at the end; they are separate future items.
+
+**Player release 1.0:** `RemyMaster-1.0-Core.rar` plus the optional HD-cutscene
+volumes `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (see
+"Download and install (players)" below). The 1.0 summary is in `CHANGELOG.md`;
+post-1.0 work is tracked in `ROADMAP.md`.
+
+> **Text size (fixed 2026-12-26 evening):** the experimental **2× UI text
+> scaling at 1440p is retired and off.** It scaled every glyph in the draw
+> routine but not the fixed 1× text boxes the menus are laid out in, so menu
+> headings/labels were clipped and drifted to the right (e.g. "PROFILES",
+> "LOAD", "FAR AWAY IN FRANCE", banner text). The checkbox was removed from
+> the launcher, `text_scale` is forced to `1.00`, and the game now draws all
+> text at its original size and layout again. `hook.cpp` still contains the
+> dormant text-scale hooks (they install only when `text_scale` > 1.0).
+
+> **Rolled back from the live suite (2026-12-26, kept as experiments only):**
+> the hand-painted PS2 repaint pass (261 DDS from the two community packs).
+> In the live game the PS2 art looked wrong on trees/bushes and did not match
+> the PC alpha masks; `_hd\` is back to the pure-AI v4 pack and the PS2 DDS
+> stay parked in `_hd_ps2\` (not loaded) and `_extras\ps2_hd_packs\`.
+
+> **2D/UI bitmap override — fixed with dialog gating in hook v0.9 (live).**
+> The v0.7/v0.8 hash-only override broke the live game (the engine reuses 2D
+> bitmap objects, so the HD legal plate appeared inside the "Checking for
+> Ratatouille saved games" box and HD title logos leaked into other UI).
+> **v0.9** only substitutes a bitmap while the screen that owns it is active
+> (dialog index 3/4 legal plate, 4/5 title logos, -1 loading painting) and
+> binds the original bitmap everywhere else. Verified in the isolated
+> `_extras\_test2d` suite at the live render settings (3440×1440, text ×1.00,
+> 6-DDS pack): HD legal screen, HD title plate, **original red Checking box**,
+> correct menus/book pages, HD loading painting, clean gameplay.
+> If anything looks off, delete `<suite>\_hd_2d\` (or untick HD texture pack)
+> to get the original 2D art back; hook v0.9 without `_hd_2d\` is identical to
+> the old v0.6 behaviour.
+
+## Download and install (players)
+
+The player package is published on the GitHub Releases page (the same archives
+are listed in the release manifest):
+
+| File | Size | What it is |
+|---|---|---|
+| `RemyMaster-1.0-Core.rar` | ~114 MB | **Required.** Launcher `RemyMaster.exe` v0.6b, hook `remymaster.dll` v0.9, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `install.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
+| `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
+
+> **Supported PC build.** 1.0 is built and tested on the 2007 retail PC
+> `Rat\overlay.exe` (4,339,232 bytes, SHA-256
+> `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47`).
+> Other PC builds are not verified: every patch checks its expected bytes and
+> skips safely (log `FAIL ... skipped`), so the game starts vanilla and nothing
+> is corrupted. See `INSTALL.txt` section 10 for how to report another build.
+
+Install:
+
+1. Own a legal copy of the retail PC game (target `Rat\overlay.exe` 4,339,232
+   bytes, SHA-256 `93B29AC6...D943A47`).
+2. Extract `RemyMaster-1.0-Core.rar` into the game folder (the one containing
+   `Rat\overlay.exe`), merging folders.
+3. Run `install.bat` once from that folder. It keeps your original Bink
+   decoder as `Rat\binkw32_orig.dll` and copies the proxy to
+   `Rat\binkw32.dll`. Running it again is harmless.
+4. Optional HD cutscenes: put all four `RemyMaster-1.0-HD-Cutscenes.part*.rar`
+   in one folder and extract `part1.rar` into the same game folder, so
+   `_cutscenes\` sits next to `Rat\`. The genuine movie files must be in
+   `Rat\VIDEOS\NTSC\*.bik` (original game data on disc 2 - not included).
+   Without `_cutscenes\` the proxy falls back to the native frames.
+5. Start the game with `RemyMaster.exe`, never `Rat\overlay.exe` directly.
+   The shipped config defaults to borderless at desktop resolution, FOV 100
+   (16:9) and a 165 fps cap. On a 21:9 ultrawide pick 3440x1440 and FOV 112
+   in the launcher before Play. The developer copy in the project root is the
+   tuned 3440x1440 / FOV 112 configuration.
+
+Not in the player package: the game itself (`Rat\`, `LIBPC_Common\`, the real
+`.bik` movies), the dev sources (`src\`, `tools\`, `backup\`, `_source-art\`),
+the parked PS2 experiment (`_hd_ps2\`) and the 7.6 GB cutscene frames (separate
+optional download). The `backup\Ratatouille-original\` pristine copy and the
+test suites exist only in the developer's folder.
+
+## Game folder layout (`G:\Games\Ratatouille`)
+
+```
+G:\Games\Ratatouille\
+  RemyMaster.exe          launcher + settings GUI   <- double-click this
+  remymaster.dll          runtime hook (x86, injected by the launcher)
+  remymaster.ini          settings (the launcher writes it; editable by hand)
+  remymaster.log          written by the hook on every launch
+  remymaster-bink.ini     HD cutscene proxy settings (scale=4 use_frames=1 prefetch=1 prefetch_ahead=4)
+  REMYMASTER_README.md
+  remymaster-art.png      1024x1024 Remy art for the launcher medallion
+  Rat\                    the game itself (overlay.exe + DATAS/RTC/WORLD/MUSIC/VIDEOS/…)
+  Rat\binkw32.dll         our Bink proxy (v0.7): serves the HD cutscene frames
+  Rat\binkw32_orig.dll    untouched original Bink DLL (kept as fallback/reference)
+  _hd\                    HD texture pack: our pure-AI v4 pack, 326 DXT1/DXT5 DDS,
+                          41.8 MB (identical to _extras\hd_v4_ai_baseline)
+  _hd_2d\                 HD 2D/UI pack (live, hook v0.9 dialog-gated): 6 AI-upscaled
+                          DDS, 43.1 MB: legal plate 2048², both title logos 1024²,
+                          gold frame 512², chef hat 128², loading painting 2048²
+  _hd_ps2\                EXPERIMENTAL, not loaded by the game: the 261 matched PS2
+                          repaint DDS (35.75 MB, with the PC-alpha repair applied)
+  _cutscenes\             HD cutscene frames: <CLIP>\fNNNNN.jpg, 4x AI upscale (26 clips)
+  _source-art\            source art pack: 2,020 PNGs + manifest.csv + upscaled\ + extras\
+  _extras\                non-essential leftovers, safe to ignore
+    audio_hq\             mastered PCM clips for the hq_audio hook
+    hd_v2_baseline\       Lanczos HD pack (fallback)
+    hd_v3_baseline\       first AI HD pack, before the cut-out fix (fallback)
+    hd_v4_ai_baseline\    pure-AI v4 pack (326 DDS) — the pack that is live in _hd
+    hd_2d_experimental\   fallback copy of the 6-DDS 2D/UI pack that is live in _hd_2d
+    ps2_hd_packs\         the two community PS2 HD repaint packs (reference only)
+      ps2_hd_pre_alpha_fix\  the 261 PS2 DDS before the alpha repair (fallback)
+    videos_stubs_backup\  the original 156-byte cutscene stubs
+    docs\                 original readmes + disclaimer
+    original-launcher\    GameSetup.exe (the game's original pre-launcher), icons, art
+    uninstaller\          unins000.exe/.dat
+  LIBPC_Common\           shader files the game loads at runtime (keep it, it is required!)
+```
+
+## Running
+
+Double-click **`RemyMaster.exe`** in `G:\Games\Ratatouille`.
+The window is a custom-drawn "Paris bistro / cookbook" launcher (GDI+
+anti-aliased, no native controls): burgundy banner with a gold chef's-seal
+medallion holding Remy, parchment cards for **Display**, **Field of View**,
+**Performance** and **Enhancements**, a live **LOG** panel, and a **Play
+Ratatouille** button that saves the settings, injects the DLL and starts the
+game. Drag the banner to move the window, Enter = Play, Esc = close.
+
+Don't run `Rat\overlay.exe` directly (it skips the remaster patches).
+
+`remymaster.log` is written next to the DLL on every launch. A good run ends with:
+
+```
+done: 34 ok, 0 failed
+READY
+```
+
+(Hook v0.9 + launcher v0.6b: 34 with the anisotropic sampler, FPS overlay and
+audio hooks; 32 when `aniso=0`/`fps_counter=0`. The dormant text-scale hooks
+are not installed at `text_scale=1.00`. A `FAIL` line means a patch found
+unexpected bytes and was skipped.)
+
+After `READY` the hook logs what it did on the real D3D9 device:
+
+```
+ok    d3d9 import hook      Direct3DCreate9 -> … (orig …)
+ok    d3d9 create hook      IDirect3D9::CreateDevice vtable[16] -> … (orig …)
+info  d3d9 device: 3440x1440 fmt=21 windowed=1 …
+ok    endscene hook         device vtable[42] -> … (orig …)
+ok    fps.limit=165 (EndScene limiter active on game device)
+ok    edge.strip_fix        row/col 1 -> 0 on 3440x1440 backbuffer (hr=0x0)
+info  fps.measured          ~165 fps
+```
+
+### Fixes in this build
+
+- **UI text is original size again (2× scaling retired).** The v0.6 text-scale
+  hook (draw path VA `0x5ce25d`, measure VA `0x5cdc00`) multiplied glyph
+  geometry and only one measure path, not the fixed 1× text boxes and widget
+  coordinates the menus use. At `text_scale=2.0` on 3440×1440 the result was
+  clipped headings ("PROFILES", "LOAD"), banner text running off to the right
+  ("Loading …'s Profile…"), left-aligned labels overflowing to the right, and
+  the 2× text not fitting the dialog boxes. **Fix:** launcher v0.6b drops the
+  "Large text at 1440p" checkbox, ignores `text_scale` from the ini, always
+  writes `text_scale=1.00`; the hook then logs
+  `info  text.scale  effective 1.00 = original text size (hooks not installed)`
+  and leaves the engine's text path untouched. The dormant hook code remains in
+  `hook.cpp` for reference (it installs only when `text_scale` > 1.0, which the
+  launcher no longer produces; 1080p always stayed ×1.00).
+- **Dialog-gated HD 2D/UI bitmaps (hook v0.9, live).** The v0.7/v0.8 runtime
+  2D override matched bitmaps by content hash alone; the engine repaints the
+  legal-plate object into the red "Checking for Ratatouille saved games"
+  dialog and reuses the title-logo objects for other overlays, so HD art leaked
+  into the wrong screens. v0.9 adds `twod_gate_allows(hash, dialog)` at
+  `SetTexture`: legal plate only on dialog 3/4, title logos only on 4/5,
+  loading painting only on -1, gold frame/chef hat always, everything else
+  original. Keeps the v0.8 read-only re-hash at bind time. Verified at
+  3440×1440 with the live 6-DDS pack (frames + `tex2d.gate` log), deployed to
+  the live suite (`remymaster.dll` 218,112 B, SHA-256 `EEEB6CDD…DA7E205`,
+  `_hd_2d\` 6 DDS) — see "2D / UI bitmap override".
+- **VSync, 16× anisotropic filtering and an in-game FPS counter (v0.5).**
+  `vsync=1` writes `D3DPRESENT_INTERVAL_ONE` into the engine's
+  `D3DPRESENT_PARAMETERS` in `CreateDevice`/`Reset` (default off = immediate,
+  our 165 fps limiter paces); `aniso=1` (default) hooks device vtable[69]
+  `SetSamplerState` to raise `MAXANISOTROPY` to 16 and turn `LINEAR`
+  min/mag/mip into `ANISOTROPIC`; `fps_counter=1` (default) draws our own
+  top-left counter just before `EndScene` (GDI-rasterised glyph atlas
+  `2048x32` A8R8G8B8, `DrawPrimitiveUP` quads, white text with dark drop
+  shadow, refreshed twice a second, full state save/restore, SEH-guarded,
+  only when the render target is the back buffer). Built, deployed and loaded
+  cleanly in game; the FPS overlay was validated in a windowless D3D9 harness
+  (`test_fps.exe`); in-game legibility of the counter and the VSync toggle are
+  still unconfirmed by eye.
+- **Audio remaster, HD cutscene proxy and launcher v0.6** — see their own
+  sections below.
+- **Top strip during the intro (fixed).** The engine's full-screen 2D splash
+  screens (boot logos, dining-room intro, title plate) are rasterised 1 px
+  right/down, leaving screen row 0 and column 0 showing the 3D main-menu
+  scene behind them ("a thin line of restaurant tables above the intro"). The
+  EndScene hook copies row 1 → row 0 and column 1 → column 0 on the back
+  buffer every frame, so the intro covers the full 3440×1440 frame edge to
+  edge. One pixel of shift is invisible during 3D gameplay.
+- **Borderless window size.** The game sized its window to 3440×1445
+  (client + menu + frame metrics); the hook now passes exactly 3440×1440.
+- **FPS limiter actually on the game's device.** The first limiter attempt
+  hooked a throw-away D3D9 dummy device (the runtime keeps per-device
+  vtables), so it never ran. The hook now intercepts `Direct3DCreate9` (IAT
+  slot) and `IDirect3D9::CreateDevice` (vtable 16) and hooks the real game
+  device's `EndScene`; measured ~164–165 fps with `fps_limit=165`.
+- **Wireless mouse / focus.** DirectInput keyboard and mouse are created with
+  `DISCL_FOREGROUND`, so they deliver nothing until the game window is the
+  active window. A hook thread watches for the game's `SDK` window and brings
+  it to the foreground when the launcher still owns focus (never steals focus
+  from another app). The game is foreground from ~2 s after Play.
+- **Alt-tab no longer freezes the game (new).** The per-frame app tick
+  (`0x5c68d0`) calls a message pump at `0x6589d0`. While the game window is
+  foreground the pump only drains the queue with `PeekMessage` and returns so
+  the next frame can render. When the window loses focus (the engine's active
+  flag `[0x7dfa90]`, set by `WM_ACTIVATE` / `WM_SETFOCUS` / `WM_KILLFOCUS`, is
+  0) the pump took the `GetMessage` branch at `0x658a2a` and blocked until some
+  window message arrived - the whole game slept ("freezes" on alt-tab, resumes
+  only when alt-tabbed back because that sends `WM_ACTIVATE`). The hook NOPs
+  the two `je 0x658a2a` instructions that select that branch (RVA `0x258A17`,
+  RVA `0x258A7B`), so the pump always uses the non-blocking `PeekMessage` path
+  and the frame loop keeps rendering and simulating in the background. The
+  engine's active flag itself is left alone, so DirectInput keyboard/mouse stay
+  unacquired while another app is in front (no accidental input) and the
+  XInput gamepad keeps working. Launcher checkbox **"Keep running when
+  alt-tabbed"** / INI `run_unfocused=1` (default on); set `0` to get the
+  original pause-on-focus-loss behaviour back. Log lines:
+  `ok unfocused.pump1 rva 0x258A17` and `ok unfocused.pump2 rva 0x258A7B`.
+  Best with `mode=borderless`; in exclusive `fullscreen` keep it off if the
+  driver objects to presenting while another app is in front.
+
+If the game says **"The game is already running!"**, a previous `overlay.exe`
+is still alive: close it in Task Manager, then press Play again. The launcher
+tells you up front when `overlay.exe` is already running.
+
+## What the launcher can change
+
+| UI | INI key | Notes |
+|---|---|---|
+| HD texture pack | `hd_textures` | 4× upscaled textures from `_hd\` (on by default; silently falls back to the original textures if `_hd\` is missing) |
+
+| HQ audio | `hq_audio` | on by default; feeds the declipped / DC-cleaned / loudness-normalized mastered PCM (from `_extras\audio_hq\`) through the engine's own ADPCM decoder output, so in-game music & dialog benefit too; set `0` to play the original mastered PCM as shipped |
+
+| Resolution | `width`, `height` | presets or custom; `0` = desktop size; 3440×1440 = 21:9 ultrawide |
+| Field of view | `fov` | slider 60–130; 95 original, 100 = 16:9, 112 = 21:9 Hor+ (calculator value) |
+| Remove frame cap | `uncap_fps` | NOPs the engine's 1 ms sleeper |
+| FPS limit | `fps_limit` | our own D3D9 EndScene limiter; `0` = unlimited; presets 60/120/165/240 |
+| Far view distance | `far_view` | far plane 500, culling off, max LOD, no item freezing |
+| Distance fog | `fog` | uncheck = fog off |
+| Automatic saving | `autosave` | uncheck = checkpoints off |
+| Shadow bugfix | `bugfix_shadows` | deferred colour draw for shadow-casting meshes |
+| Cursor clipping fix | `cursor_fix` | confines the OS cursor to the game window in borderless; turn off if the mouse misbehaves |
+| Keep running when alt-tabbed | `run_unfocused` | on by default; keeps the engine's frame loop running in the background instead of blocking in `GetMessage` (the old alt-tab freeze); turn off to restore pause-on-focus-loss |
+| Invert vertical look | `invert_y` | flips the Y axis |
+| Disable bonks | `no_bonks` | |
+| Developer pop-up menu | `popup_menu` | |
+| Developer console | `console` | |
+| VSync (lock to display refresh) | `vsync` | off by default = the hook asks D3D9 for `D3DPRESENT_INTERVAL_IMMEDIATE` in `CreateDevice`/`Reset` so the limiter controls pacing (165 fps); tick = `INTERVAL_ONE` (present on vblank). Log: `info vsync create: interval 0x... -> 0x...` |
+| 16× anisotropic filtering | `aniso` | on by default; the hook's `SetSamplerState` (vtable[69]) raises `MAXANISOTROPY` to 16 and switches `LINEAR` min/mag/mip filters to `ANISOTROPIC`. Log: `ok aniso.sampler hook device vtable[69] -> ...` |
+| In-game FPS counter | `fps_counter` | on by default; our own D3D9 overlay, top-left corner, white text with a dark drop shadow, refreshed twice a second. Log: `ok fps.counter overlay glyph atlas 2048x32 ready` |
+| Text size (retired) | `text_scale` | always `1.00` in launcher v0.6b (checkbox removed, ini value ignored). 2× scaling overflowed the fixed menu text boxes, so the engine's original text size/layout is used. Log: `info text.scale effective 1.00 = original text size (hooks not installed)` |
+| HQ audio (no checkbox) | `hq_audio` | on by default (see Audio remaster below); preserved when the launcher saves |
+| Gamepad camera speed (no control) | `pad_cam_speed` | `3.0` default, preserved when the launcher saves |
+| - always on | - | disc-free launch, media folder = game folder, `timeBeginPeriod(1)` around the main loop |
+
+### FOV and aspect ratio
+
+Original constants are 95 (normal) and 110 (running/sliding, climbing).
+`fov=95` reproduces the original look. `112` is the calculated Hor+ value for
+21:9 (3440×1440) that roughly keeps the 16:9 vertical framing. Tune by eye.
+
+### FPS notes
+
+If animations or physics misbehave at very high frames, lower `fps_limit`
+(60 or 120) or uncheck "Remove frame cap" to restore the engine cap. The limiter
+uses a small busy-wait for precision and costs a little CPU.
+
+### Mouse
+
+The game initialises its mouse as DirectInput non-exclusive foreground
+(flags 0x06), which only works while its window is the active window. Pressing
+Play from the launcher now hands the foreground to the game window
+automatically (`focus_thread` in the hook), so both a wired and a wireless
+mouse work without clicking the game first. If a mouse still does not respond:
+click once inside the game window, or uncheck "Fix cursor clipping
+(borderless)" and relaunch. The keyboard's DirectInput flag is also relaxed
+from `0x16` to `0x06` so Alt+Tab / the Windows key work in borderless mode.
+
+### Launcher rendering (text + medallion)
+
+The launcher draws with GDI+ using grayscale anti-aliasing and integer pixel
+font sizes (not ClearType, not fractional sizes), so the text stays smooth
+and crisp regardless of the Windows "smooth edges of screen fonts" setting
+(useful when visual effects are tuned for performance). The window is
+system-DPI aware and is drawn at native pixels.
+
+The Remy chef's-seal medallion is rendered supersampled (4x) into an offscreen
+ARGB bitmap and downscaled once, so the gold ring outline and Remy's silhouette
+are smooth instead of stair-stepped. `remymaster-art.png` next to the launcher
+is now the 4x upscaled 1024x1024 art (Lanczos + unsharp; the original 256x256
+is kept in `assets\remymaster-art.png`).
+
+For tooling there is a windowless render mode: set `REMYMASTER_UI_DUMP=<file.bmp>`
+and run `RemyMaster.exe`; it paints the full UI into the BMP and exits without
+creating a window (no focus steal, used to verify launcher visuals while the
+PC is busy).
+
+### HD texture pack (4×)
+
+The game's PS2-era art is loaded through `D3DXCreateTextureFromFileInMemoryEx`
+as tiny DDS images — the biggest are 256×256 DXT1/DXT5, which is why the world
+looks so pixelated when stretched to 3440×1440. The hook intercepts that call
+and substitutes our HD version of each texture (matched by the FNV-1a 64 hash
+of the original bytes), so the engine still runs its original PS2 content with
+sharper art.
+
+- **Contents (v4, AI upscaled + cut-out fix):** all 326 DDS the game loads
+  through that path, 4× (16×16 → 64×64 … 256×256 → 1024×1024), built from the
+  AI batch in `_source-art\upscaled\` — 65 text textures upscaled with
+  RealESRGAN General x4 v3 (saved in `upscaled\text\`), the other 1,955 with
+  4× Nomos8kSC. 244 opaque textures are DXT1 (byte-identical to v3), 82 alpha
+  textures are DXT5, each with a full mip chain — 326 files, 41.8 MB (was
+  42.7 MB for the Lanczos v2 baseline). Sources: 325 manifest rows, one of
+  which (`0258_CUTSCENE_MKSTA3`) maps to two runtime hashes, hence 326 DDS.
+  `ai_pack.py` reads every DDS back and verifies dimensions + decode. Old
+  packs kept as fallbacks: `_extras\hd_v2_baseline\` (Lanczos),
+  `_extras\hd_v3_baseline\` (AI before the cut-out fix) and
+  `_extras\hd_v4_ai_baseline\` (the pure-AI v4 pack, 326 DDS). **`_hd\` is
+  this pure-AI v4 pack** — 326 files, 41.8 MB, SHA-256 identical to
+  `_extras\hd_v4_ai_baseline\`. (A hybrid with 261 PS2 repaints was deployed
+  for a few hours on 2026-12-26 and rolled back; see "PS2 HD repaint packs
+  (EXPERIMENTAL)" below.)
+- **Alpha / cut-outs (v4 fix):** the AI batch had left every transparent
+  texel black and the colour dark (premultiplied) under the soft alpha, and
+  had turned binary cut-out masks into wide 0..255 gradients. In game that
+  showed as black rims around leaves and dark/black boxes around trees,
+  bushes, grass cards and lattice (the wide alpha halo passed the alpha test
+  with near-black RGB). `ai_pack.py` now repairs every alpha texture
+  (`fix_cutout`): binary source masks get a crisp re-shaped alpha edge around
+  0.5 (narrow AA band), soft masks keep the upscaled alpha, and colour is
+  un-premultiplied from the confident texels then alpha-bled over the whole
+  map, so no black texel is ever sampled or averaged into the mip chain.
+  Before/after sheets: `_source-art\extras\cutout_fix_before_after_1.png`
+  (foliage cards), `cutout_fix_before_after_2.png` (planks, grass, fence,
+  characters) and `cutout_fix_before_after_3.png` (leaves, tree line,
+  character heads, soft fade), plus earlier checks `dds_roundtrip_check.png`,
+  `dds_alpha_check.png`; `ai_pack_report.csv` lists every packed file, size,
+  verify result and the cut-out note. DXT1 sources are forced opaque (no AI
+  alpha noise), as before.
+- **Where:** `_hd\<hash>.dds` next to the launcher. The **HD texture pack
+  (4× upscale)** checkbox at the top of the Enhancements card writes
+  `hd_textures=1/0` to `remymaster.ini`; unticking it (or removing `_hd\`)
+  restores the untouched original art without touching the game files.
+- **2D/UI bitmaps use the separate `_hd_2d\` pack with hook v0.9:** the
+  engine's 2D bitmaps (legal splash, title logos, chef hat, gold menu frame,
+  loading painting…) are plain managed D3D9 textures created at runtime, not
+  `D3DXCreateTextureFromFileInMemoryEx` files, so they are handled by the
+  runtime override below. The same **HD texture pack (4× upscale)** checkbox
+  controls both packs (`hd_textures=1/0`); removing `_hd_2d\` alone restores
+  the original 2D bitmaps. Cutscenes are handled separately by the Bink proxy.
+
+### 2D / UI bitmap override (live, dialog-gated, hook v0.9)
+
+**Status:** live as hook v0.9 + `_hd_2d\` (6 DDS, 43.1 MB). v0.7/v0.8 matched
+bitmaps by content hash only; that broke the live game because the engine
+paints several pictures into the same bitmap object (the 512² legal-plate
+object is later repainted as the red "Checking for Ratatouille saved games"
+dialog and the title-logo objects were reused for overlays elsewhere), so
+HD art leaked into the wrong screens. v0.9 keeps the unlock/bind-time
+re-hashing of v0.8 and adds a **dialog gate** in `SetTexture`: an HD bitmap
+is bound only while the screen that owns it is the active menu dialog, and
+the original bitmap is bound otherwise. `tex2d.gate <hash> dialog=N allow=0/1`
+lines in `remymaster.log` show every decision.
+
+The intro/legal plate, title logos and loading screens never pass through the
+3D texture loader. The engine creates them as ordinary managed D3D9 textures
+(`IDirect3DDevice9::CreateTexture`) with `LockRect`/`UnlockRect`, then draws
+them with the engine's own 2D code.
+
+- **How the override works:** the hook (v0.7 base, v0.9 = v0.8 + dialog gate;
+  live source `src\hook\hook.cpp`) hooks the device's `CreateTexture`,
+  `UpdateTexture`, `SetTexture` (device vtable slot **65**) and the texture
+  `LockRect`/`UnlockRect` (texture vtable 19/20). Every level-0 unlock of a
+  tracked 2D texture (managed, ≤1024²) is hashed (FNV-1a 64 of the pixels) and
+  **re-hashed on every unlock**; a matched bitmap is also re-hashed read-only at
+  `SetTexture` bind time (v0.8) so a repaint through an unhooked path cannot
+  keep a stale HD override. If `<suite>\_hd_2d\<hash>.dds` exists **and the
+  dialog gate allows it**, `SetTexture` binds our HD texture instead (loaded
+  from an uncompressed or DXT DDS of any size). 3D textures inside
+  `D3DXCreateTextureFromFileInMemoryEx` are skipped (`g_in_d3dx_tex` guard), so
+  `_hd\` and `_hd_2d\` never collide.
+- **Dialog gate (v0.9):** `twod_gate_allows(hash, dialog)` in `hook.cpp`:
+  `9eaa…` legal plate allowed on dialog 3/4; `f1bf…`/`267b…` title logos on
+  4/5; `1eaa…` loading painting on -1 (loading/boot only); `c2c0…` gold frame
+  and `9113…` chef hat always allowed (small UI decorations, never caused
+  leaks). Any other dialog (0 = Checking box, 54/7/10/22/31/59 = menus and
+  profile pages, 46+ gameplay/tutorial dialogs) binds the original bitmap.
+  On the real boot flow the log shows `f1bf… dialog=-1 allow=0`,
+  `9eaa… dialog=4 allow=1`, `9eaa… dialog=5 allow=0`, `9eaa… dialog=0 allow=0`
+  and `1eaa… dialog=46 allow=0` — exactly the screens that used to break.
+- **Contents (6 DDS, 43.1 MB, AI-upscaled with RealESRGAN General x4 v3,
+  uncompressed A8R8G8B8, each verified on read-back):**
+
+  | hash (2D bitmap) | source | HD | what it is |
+  |---|---|---|---|
+  | `9eaa1a5ce6655ec7` | 512×512 opaque | 2048×2048 | LEGALTEXT full-screen legal splash |
+  | `f1bf31a63d5bc82c` | 256×256 RGBA | 1024×1024 | RAT_LOGO title plate (alpha=0 texels RGB zeroed) |
+  | `267b6b4fe4f81c2c` | 256×256 RGBA | 1024×1024 | second RAT_LOGO variant (zeroed) |
+  | `c2c08df3c207e307` | 128×128 RGBA | 512×512 | golden ornate menu frame |
+  | `9113d83850e70e0a` | 32×32 RGBA | 128×128 | chef-hat loading/menu icon (zeroed) |
+  | `1eaa597811864692` | 512×512 opaque | 2048×2048 | loading-screen farmhouse painting |
+
+  Zeroing RGB under fully transparent texels keeps the fading title logo from
+  tinting the opening book behind it (the original PNG/DDS leftovers there are
+  blue `[49,55,91]`; under additive/premultiplied blends they showed as a blue
+  rim on the book). The opaque plates keep alpha 255.
+- **Verification run (`_extras\_test2d`, hook v0.9, 3440×1440, text ×1.00,
+  `_extras\hd2d_stage` = the live 6 DDS; log archived as
+  `backup\builds\2026-12-26_v10c_gated2d\test2d_v09.log`):** `done: 34 ok,
+  0 failed`; `2D texture pack enabled`; `tex2d.match`/`tex2d.hd` for all six
+  bitmaps; gate lines as above. Frames (34 shots): HD legal notice screen,
+  HD title logo on the white plate, **original red "Checking for Ratatouille
+  saved games" box with original background**, correct PROFILES/LOAD GAME/
+  MENU book pages, HD loading painting while loading, gameplay without any
+  HD logo/frame leaking over the world. Menu pointer is the golden leaf.
+  The book's teal edge binding is part of the original cookbook art.
+- **Controls / diagnostics:** the 2D pack is on whenever `hd_textures=1` and
+  `_hd_2d\` exists next to the hook (log: `2D texture pack enabled` or
+  `not installed (_hd_2d missing)`). `REMYMASTER_HD2D=<dir>` forces another
+  2D pack folder (e.g. an empty folder = baseline without any 2D override),
+  `REMYMASTER_2DDUMP=<dir>` dumps every distinct 2D bitmap the engine paints
+  as `<hash>.dds` (used to recover the source art), and
+  `REMYMASTER_TEST_TITLE_A=1` is a test-only switch that lets the virtual pad A
+  click through the title plate for unattended runs.
+- **Rollback:** delete `_hd_2d\` or untick HD texture pack — hook v0.9 then
+  binds originals everywhere (`2D texture pack … not installed`). The v0.7
+  hash-only build and the v0.8 diagnostic build are archived under
+  `backup\builds\2026-12-26_v10_2d\` and `…_v10_2d_EXPERIMENTAL\`; do not
+  deploy those, they lack the gate.
+- **Not covered by this pack:** press-start text, HUD counter, radar/rat icon,
+  the tutorial hint bubble, menu book text and the many named interface sprites
+  (`SPLASH*`, `INT_LIFE*`, `INT_REMY`, `INT_GOLD_*`, `INT_COLLECT`…) — the
+  engine draws those through its font/3D-texture and sprite paths, and the
+  2D dump only ever saw the 6 bitmaps above (one 64×64 A1R5G5B5 pure-white
+  patch is skipped on purpose). See Known gaps.
+- **PS2 repaints are not in `_hd\`:** `_hd\` is the pure-AI v4 pack (326 DDS).
+  The PS2 hybrid was reverted on 2026-12-26; see "PS2 HD repaint packs
+  (EXPERIMENTAL)" below. Launch with
+  `REMYMASTER_TEXDIR=G:\Games\Ratatouille\_extras\hd_v4_ai_baseline` (same as
+  the default now) or remove `_hd\` for the untouched original art.
+- **Regenerate:** `python tools\ai_pack.py` (about 70 s) rebuilds the whole
+  pack from `_source-art\upscaled\` (+ `upscaled\text\` for the text batch)
+  into `%TEMP%\opencode\hd_ai\`, using our own `tools\ddstool.py` and
+  `tools\dxtenc.py`; copy the `*.dds` to `_hd\`. Text outputs are found in
+  the `text` subfolder automatically. The pure-Lanczos fallback
+  (`python tools\upscale_tex.py assets\texdump <out_dir>`, from the 326
+  source DDS in `assets\texdump\`) still exists.
+- **Debug overrides:** `REMYMASTER_TEXDUMP=<dir>` dumps each distinct source
+  DDS, `REMYMASTER_TEXDIR=<dir>` forces a pack folder even when
+  `hd_textures=0`, and the log lists `info  HD texture pack enabled  <dir>`
+  plus up to 60 `info  tex.hd  <hash> -> <bytes> (was <bytes>)` lines.
+
+### Source art pack for AI upscaling (`_source-art\`)
+
+Every bitmap that could be extracted from the game's DPC packs is exported as
+lossless PNG in `G:\Games\Ratatouille\_source-art\`, split into three working
+folders (flat, named `NNNN_CATEGORY_PACK_WxH.png`; runtime-only files are
+`RT_<hash>_WxH.png`):
+
+- `input_text\` — 65 textures that contain visible text, found by running OCR
+  (rapidocr) on all 2,020 PNGs and removing the 34 false-positive hits by eye:
+  the 5 retail box **back-cover** plates (`SPLASH_PLATE_*`, ES/DE/IT/EN-PC/
+  EN-console, 512² RGB888), the 4 DVD-extras title cards, the market chapter BG
+  and the menu BG with in-scene posters/signs, 4 cutscene labels and 50 world
+  signs / posters / labels. 43 are `1_prominent`, 22 `2_small`; list in
+  `text_textures.csv`, sheet in `extras\text_textures_sheet.png`.
+- `input_no_text\` — the other 1,955 PNGs: `CHAPTER_BG_` 12 × 512² (`HRRG`),
+  `MENU_BG_` 1, `GALLERY_STILL_` 34 × 64² (`LRHR`, `LRRG`), `WORLD_` 1,503,
+  `CUTSCENE_` 189, `CHARACTER_` 22, `PACK_` 20 (DXT1/DXT5 16–256 px; all 4
+  `EXTRAS_CARD_` cards are in `input_text\`), and `RT_<hash>_WxH` 230
+  runtime-only textures recovered from the hook's mip0 DDS dumps.
+- `upscaled\` — return folder: upscaled PNGs with the original names, any size
+  (1×/2×/4×); `upscaled\text\` is fine for the text batch.
+- `extras\` — reference only: `contact_sheets\` (16 overview sheets),
+  `model_tests\` (model comparison sheets) and `text_textures_sheet.png`.
+
+`manifest.csv` maps every PNG to its DPC offset, dimensions, format, mip count
+and runtime hash; `runtime_loaded=yes` (325 files) marks the ones the hook can
+override today. The folder's own `README.md` documents the chaiNNer chain
+(Load Images → Load Model (NCNN) + Upscale Image (NCNN) → Save Image, same
+filenames). Tested NCNN models in `D:\New folder (2)\`:
+`gameai-2.0-x4` (4× GameAI 2.0, trained on PS2 game textures — best all-round,
+crisp lettering on signs in scenes and clean world/cutscene/character output),
+`typescale-x8` (8× NMKD-Typescale, typography specialist — sharpest lettering
+on the flat text artwork in `input_text\`: box-back plates, title cards,
+posters, cutscene labels; over-etches plain wall/cloth/wood around the text,
+so not for scenic world textures), `gameai-1.0-x4` (near-identical to 2.0),
+`nomos8k-x4` (4× Nomos8kSC), `pbrify-span-x4` (4× PBRify Upscaler SPAN V4,
+converted locally with chaiNNer's own ONNX→NCNN converter and verified
+against the PyTorch original to 1/255), `realesrgan-general-x4v3`,
+`realesrgan-x4plus-anime`, `animesharp-lite-x4`; `sharp` (4×-UltraSharp) is
+photo-tuned and not recommended for this art. GameAI 1.0/2.0, Typescale and
+AnimeSharp lite were converted with the same local ONNX→NCNN path.
+`4x-PBRify_UpscalerV4.pth` is a DAT model and cannot be converted to NCNN;
+`4x-PBRify_UpscalerSPANV4.pth` is the SPAN version. Comparison sheets:
+`_source-art\extras\model_tests\Nkey_*` (Lanczos / Nomos8k / Typescale 8x /
+GameAI 2.0 on the text samples), `Nalt_*` (the other models), `Nworld_*`
+(world, cutscene, character samples). 8× Typescale needs tiling on 512 px
+inputs (chaiNNer Tile: Auto); direct 512→4096 exceeded Vulkan memory, tiled
+192 px / 32 px overlap took ~3 s.
+
+`tools\ai_pack.py` converts `upscaled\` PNGs (and `upscaled\text\` for the
+text batch) for the 325 hook-loadable files into DDS overrides (DXT1 opaque /
+DXT5 alpha with the cut-out fix, full mip chain, each file read back and
+verified) and reports the rest as "not runtime-loadable";
+`python tools\build_source_art.py` rebuilds the pack from
+`%TEMP%\opencode\alltex\manifest.csv` + `texdump_map.csv`.
+
+**State:** the batch is done — `upscaled\text\` holds 65/65 text outputs
+(RealESRGAN General x4 v3), `upscaled\` holds 1,955/1,955 non-text outputs
+(4× Nomos8kSC); all 2,020 are exact 4× PNGs with matching names. They were
+packed with `tools\ai_pack.py` (325 rows → 326 DDS, 244 DXT1 + 82 DXT5,
+41.8 MB) and deployed to `_hd\` (v4: the 82 alpha DXT5 files were repacked
+with the cut-out fix after the first in-game look showed black foliage rims
+and boxes; the 244 opaque DXT1 files are unchanged from v3). The other 1,695
+AI outputs (box-back plates,
+extras cards, chapter/menu backgrounds, signs >256 px, gallery stills) stay
+in `upscaled\` / `upscaled\text\` until the 2D/splash override path exists.
+Report: `extras\ai_pack_report.csv`; spot checks: `extras\dds_roundtrip_check.png`,
+`extras\dds_alpha_check.png`. Actual batch used General x4 v3 for the text
+folder and Nomos8kSC for `input_no_text\` (the models above stay available
+for the intro/logo repaint pass).
+
+**Not in this drop yet:** the boot/intro pages and the 96 named 2D interface
+bitmaps (`SPLASH01/02`, `SPLASH1/2`, `INT_SPLASH1/2/3`, `INT_LEGALTEXT` /
+`LEGALTEXT`, `PRESSSTART`, `RAT_LOGO` / `RAT_LOGO_0..10`, `INT_LIFE*`,
+`INT_REMY`, `INT_GOLD_*`, `INT_COLLECT`, radar/HUD icons, chef-hat / hint
+icons). They live inside packed engine bitmap blocks (not plain DDS), so they
+need the runtime bitmap dump — second drop (`05_ui_icons`); they will be added
+to `input_text\` with the same naming/return path.
+
+### HD cutscenes (Bink proxy v0.7)
+
+- **Real movies restored.** The install shipped 156-byte stubs in
+  `Rat\VIDEOS\NTSC\`; the 26 genuine Bink files were copied in from the
+  second disc (394.5 MB, 38,197 frames; stubs kept in
+  `_extras\videos_stubs_backup\`). They play through the untouched original
+  Bink decoder with native timing, audio and framing.
+- **Proxy:** `Rat\binkw32.dll` (v0.7, 134,144 B, SHA-256 `71706B99…`, built
+  from our own `binkw32` proxy source, archived under
+  `backup\builds\2026-12-26_binkproxy_v07\`) exports the 15 `_Bink*@N`
+  functions `overlay.exe` imports and loads the real decoder from
+  `Rat\binkw32_orig.dll`. `BinkOpen` reports a `scale=4` surface (e.g.
+  512×384 → 2048×1536) and the RGB copy serves AI-upscaled frames from
+  `_cutscenes\<CLIP>\fNNNNN.jpg` (JPEG q92, 2048 px wide) through GDI+; any
+  missing frame falls back to the native bilinear frame, audio and frame
+  pacing stay with the original decoder. Settings live in
+  `remymaster-bink.ini`: `[bink] scale=4 use_frames=1 prefetch=1
+  prefetch_ahead=4`; proxy log: `%TEMP%\_binkdebug.log`.
+- **v0.7 prefetch:** a per-clip worker thread decodes the next 4 frames into
+  a 6-slot ring buffer while the game thread only `memcpy`s under a critical
+  section — first run: 900 of 904 frames served from the ring, 0.7–3.3 ms per
+  frame on the game thread, worker ~15–19 ms/frame. Confirmed in game by the
+  user ("literally so good") after the 5 intro logos and `01INT`.
+- **Frame pipeline:** `cutscene_pipeline.py` → libbink `bink_dump` (PPM) →
+  PNG → `realesrgan-ncnn-vulkan` (`RealESRGAN_General_x4_v3`, ×4) → JPEG q92
+  into `_cutscenes\<CLIP>\fNNNNN.jpg`. All 26 clips = 38,197 frames; the
+  batch is resumable (complete clips are skipped, a half-done clip is
+  re-decoded). **Complete:** 18,490 frames were already on disk plus the
+  remaining 10 clips (19,707 frames) finished 18:27 on 2026-12-26; total
+  38,197 JPG, 7.11 GB. `tools\verify_cutscenes.py` checks every clip's JPG
+  count against its BIK header (0 mismatches) and `_cutscenes\_pipeline.log`
+  ends `=== pipeline done ok=True`. Cutscenes keep their native aspect
+  ratio and resolution framing (letterboxed on 21:9, no ultrawide stretch).
+
+### PS2 HD repaint packs (EXPERIMENTAL — rolled back, not live)
+
+**Status 2026-12-26:** the PS2 hybrid was deployed into `_hd\` for a few hours
+and **rolled back to the pure-AI v4 pack** after the user's in-game check:
+trees and bushes still looked wrong (the PS2 repaints carry different
+artwork/UV framing from the PC originals, and their alpha does not match the
+PC masks even after the repair below), so the PS2 RGB textures are not usable
+as drop-in replacements for the PC set. `_hd\` is now byte-identical to
+`_extras\hd_v4_ai_baseline\` again; `_hd_ps2\`, the pre-fix backup and the
+tools remain as reference for a future, carefully aligned repaint pass. The
+text below describes that experiment.
+
+Both community PS2 HD packs in `_extras\ps2_hd_packs\` (`rar_hd`: 6,144 DDS;
+`7z_pcs2`: 5,615 PNG; 2.67 GB; the two archives from `E:\` are `Ratatouille HD.rar`
+and `Ratatouille PCSX2 HD Pack.7z`) are 4× hand-made repaints of the same PS2
+art the PC game streams from its DPC packs. They were signature-matched against
+our 325 PC runtime textures (63-bit DCT pHash + 4×4 colour, `cd` = mean RGB
+difference): 1,816 candidate pairs, a confident best match for 286 textures
+after excluding the flat-colour false matches, and **261 unique one-to-one
+matches packed into `_hd_ps2\`** (35.75 MB: 103 DXT1 + 158 DXT5, 4× PC size,
+full mip chains, every file read back and verified; 136 sources from the
+DDS pack, 125 from the PNG pack; ham 0→75, 2→81, 4→68, 6→25, 8→12).
+
+**Alpha repair (v4.1, foliage fix):** the PS2 repaints carried the PS2 alpha
+channels, which often disagree with the PC original. For 44 of the 261
+textures the PC original has a real alpha mask (hard 1-bit cut-outs for
+bushes, ivy, leaves, grass cards, fur/cloth edges, or soft masks) while the
+PS2 DDS arrived with soft/partial alpha (e.g. `f151a8bf6be2f1de`, the ivy
+card: PC 43 % transparent / 0 % partial, PS2 3 % transparent / 55 % partial).
+The PC renderer blends with the PC-authored alpha, so those showed green
+halos / leaf outlines. `tools\ps2_alpha_repair.py` keeps the PS2 RGB art and
+rebuilds alpha from the PC original upscaled to the HD size (binary masks
+thresholded at 0.5, soft masks smooth), zeroing RGB where alpha = 0;
+PC-opaque textures keep the PS2 alpha. Applied to `_hd_ps2\` and `_hd\`
+(44 files, 35.75 MB unchanged in count), report
+`_hd_ps2\_ps2_alpha_fix_report.csv` (copy in `_source-art\extras\`), pre-fix
+pack backed up in `_extras\ps2_hd_packs\ps2_hd_pre_alpha_fix\`.
+
+**Was deployed, now rolled back:** those 261 files *replaced* the AI texture
+of the same runtime hash in `_hd\` for a few hours on 2026-12-26, then the
+pure-AI v4 pack was copied back over `_hd\` (326 DDS = 326 AI, verified
+SHA-256 identical to `_extras\hd_v4_ai_baseline\`). `_hd_ps2\` still holds
+the 261 PS2 DDS (with the alpha repair) but nothing loads it. The experiment
+report stays in `_source-art\extras\ps2_repaint_report.md` with the caveat
+that the match was only a visual/pHash similarity, not a verified PC-UV
+identity — that is what the trees/bushes result exposed.
+
+Not replaced (64 textures / 65 `_hd` slots): 13 + 9 where one PS2 file is
+claimed by several PC textures (HUD icons/menu glyphs), 3 flat-colour false
+matches (two 64×64 colour cards and the flat-white dual-hash
+`0258_CUTSCENE_MKSTA3`), and 39 with no PS2 counterpart — these keep the AI
+upscale. Report: `_source-art\extras\ps2_repaint_report.md`, all pairs:
+`_source-art\extras\ps2_matches.csv`, per-file: `_hd_ps2\_ps2_pack_report.csv`.
+Visual proof: `_source-art\extras\ps2_ai_vs_ps2_sheet.png` (PC original |
+AI v4 | PS2 repaint for 8 matched textures — same artwork in every row;
+PS2 repaints carry the hand-painted detail, AI is a touch crisper on some
+stone/metal). They are 4× PC size and verified.
+
+### Launcher version
+
+`v0.6` — 820×806, `gdiplus.lib` (part of Windows), art from
+`remymaster-art.png` (Remy with the spoon, same art as the original game
+shortcut) and the original `Rat.ico` in `_extras\original-launcher\`.
+v0.4 added the 11th toggle **"Keep running when alt-tabbed"**
+(`run_unfocused`, default on). v0.5 added **"VSync (lock to display refresh)"**
+(`vsync`, default off), **"16× anisotropic filtering"** (`aniso`, default on)
+and **"In-game FPS counter"** (`fps_counter`, default on). The v0.6 15th
+toggle **"Large text at 1440p (2×; 1× at 1080p)"** (`text_scale`) was removed
+in **v0.6b**: 2× glyphs overflowed and clipped the fixed 1× menu text boxes,
+so the launcher now has 14 checkboxes (rows 21 px apart starting at y=172,
+nothing clipped) and always writes `text_scale=1.00`. The launcher reads *and
+writes back* `hq_audio`, `pad_cam_speed` and `text_scale` so saving from the
+GUI no longer drops those keys. Rendered and checked offscreen with
+`REMYMASTER_UI_DUMP` (v0.6 dump had 15 checkboxes; v0.6b has 14). Older builds
+are kept in `backup\builds\` (`2026-12-26_launcher_v05_adv_hook\`,
+`...\textscale_hook\`) and `_extras\RemyMaster-v04-old.exe`.
+
+## Backup of the original game
+
+A pristine copy of the untouched game is in this project at
+`backup\Ratatouille-original\` (477 files, 537.4 MB — our injected files
+excluded), with a SHA-256 manifest at `backup\MANIFEST-original.sha256`.
+
+```
+python tools\make_backup_manifest.py verify backup\Ratatouille-original backup\MANIFEST-original.sha256
+python tools\make_backup_manifest.py diff   backup\MANIFEST-original.sha256  backup\MANIFEST-remastered.sha256
+```
+
+`diff` is the intended way to record original-vs-remastered differences for
+the release notes / before-after gallery once the texture remaster lands.
+
+## What was removed from the live game folder (all still in the backup)
+
+- `DX9Redist\` (root and `Rat\`) — 35.2 MB DirectX 9 installer from 2007
+- `overlay_win2k.exe` ×2 — Windows 2000 builds, unused on Windows 10/11
+- root `overlay.exe` + `binkw32.dll` — duplicate copies; the game runs from `Rat\`
+- moved to `_extras\`: readmes, `GameSetup.exe`, icons/art, `unins000.*`
+- NOT removed: `LIBPC_Common\` — the game loads `..\LIBPC_Common\Shaders\*.vhl`
+  at startup (found the hard way), so it stays at the top level.
+
+## Remaster checklist (researched, ticked)
+
+Sources: the PCGamingWiki **Ratatouille** page (video / input / audio tables and
+"Issues fixed", read Dec 2026), its linked WSGF widescreen entry, the
+open-source community launcher **RatataR** (`0x5abe/RatataR` - README and config
+key list read for comparison only; no third-party code or binaries are used or
+shipped here), and the usual Aspyr-style remaster bar (4K / ultrawide, uncapped
+frame rate, HD textures, UI scaling, controller support, modern-OS fixes,
+cutscene preservation, toggles for the purist).
+
+Legend: `[x]` done and confirmed in game, `[~]` implemented / partly done but
+not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
+
+### Display, aspect ratio, UI
+
+- [x] Custom resolution + borderless / windowed / exclusive modes; 3440×1440
+      borderless with exact 3440×1440 window (top-strip and 3445-px height
+      bugs fixed).
+- [x] Hor+ FOV for 21:9 (`fov=112`; 95 original, 100 = 16:9, climbing and
+      running/sliding constants scale with it).
+- [ ] HUD / minimap / radar layout for 21:9 - the original stretches HUD
+      elements with the aspect ratio (PCGW + WSGF); needs UI layout patches.
+- [ ] Text size at 1440p+ (`text_scale`) — **attempted, retired.** The v0.6
+      hook scaled glyph geometry in the draw path and the result of only one
+      measure function (`0x5cdc00`). The menus use fixed 1× layout boxes and
+      widget coordinates (centred labels are positioned without that measure),
+      so at `text_scale=2.0` on 3440×1440 headings clipped ("PROFILES",
+      "LOAD"), banner text and left-aligned labels ran off to the right, and
+      centred text drifted right inside its box. Launcher **v0.6b** removes
+      the checkbox, ignores the ini key and forces `text_scale=1.00`; the hook
+      then leaves the text path untouched (`effective 1.00 = original text
+      size`). Original 1× layout is back; a real large-text mode would need to
+      reflow/scale the UI widget rectangles as well, not just glyphs. HUD /
+      minimap / radar layout and bitmap UI are not scaled.
+- [ ] Cursor auto-hide during gameplay (cursor-hide patch `0x254711` not
+      applied yet; cursor clipping *is* fixed).
+- [x] HD runtime 2D/UI bitmaps — **live with hook v0.9 (dialog-gated).**
+      `_hd_2d\` (6 DDS: legal splash 2048², both RAT_LOGO plates 1024², gold
+      menu frame 512², chef hat 128², loading painting 2048²). v0.7/v0.8
+      hash-only substitution broke the saved-games box and leaked logos; v0.9
+      only binds each HD bitmap on the screen that owns it (see "2D / UI
+      bitmap override"). Verified at 3440×1440 in `_extras\_test2d`; menu
+      pointer is the golden leaf, Checking box is the original red box.
+      Remaining 2D gaps: engine bitmap font (text), PRESS START/menu labels,
+      HUD counter, radar icon, tutorial bubble, named interface sprites.
+- [ ] HDR output - the game is D3D9; only possible driver-side (ReShade
+      auto-HDR / RTX HDR), not built.
+
+### Frame rate & performance
+
+- [x] Internal frame cap removed + own D3D9 EndScene limiter (165 = monitor
+      Hz); measured 164-165 fps in the log.
+- [x] 1 ms timer resolution around the main loop (`timeBeginPeriod(1)`).
+- [x] High-fps safety - PCGW reports the Desserted Kitchen shrimp softlock
+      above 180 fps; the default 165 cap stays below it (60/120/165/240 chips,
+      240 is at the user's own risk). The speedrun community guide is stricter:
+      safe ≤160 fps and the "plate trick" fails at ≥140 fps — pick the 120
+      chip if that matters (documented in Known gaps).
+- [~] Frame pacing / vsync - our EndScene limiter (busy-wait, 165 fps) plus a
+      VSync toggle in the launcher (`vsync`, default off): the hook writes
+      `D3DPRESENT_INTERVAL_IMMEDIATE` (off) or `INTERVAL_ONE` (on) into the
+      engine's `D3DPRESENT_PARAMETERS` in `CreateDevice` and `Reset`. Built and
+      deployed; in-game check pending.
+- [x] Anisotropic filtering - launcher toggle `aniso` (default on): the hook's
+      `SetSamplerState` (device vtable[69]) raises `MAXANISOTROPY` to 16 and
+      turns `LINEAR` min/mag/mip filters into `ANISOTROPIC`, so every texture
+      the engine configures gets 16× AF. MSAA (up to 8×) stays in the game's
+      own video options. A ReShade/SMAA preset is not built.
+- [x] Far view distance, culling off, max LOD, no item freezing - all on by
+      default (same set RatataR calls "improved view distance").
+- [~] Lighting / shadow upgrades - only the shadow draw-order bugfix so far;
+      more spotlight/lighting tweaks still to do.
+
+### Textures, art, video
+
+- [x] 4× HD world textures: 326 DDS with mip chains, DXT1/DXT5, launcher
+      toggle, v4 cut-out fix confirmed in game — our pure-AI v4 pack in `_hd\`
+      (the PS2 repaint hybrid was rolled back to this on 2026-12-26).
+- [ ] HD UI icons (radar/HUD, chef-hat + hint icons, logo plates): the 2D
+      override attempt (hook v0.7 + `_hd_2d\`) broke the live UI and was
+      rolled back; all 2D bitmaps are original for now (see Known gaps).
+- [x] Real cutscenes restored - all 26 movies in `Rat\VIDEOS\NTSC\*.BIK` are
+      the genuine Bink files (the install only had 156-byte stubs).
+- [x] HD cutscenes ("HD video") - our own `Rat\binkw32.dll` proxy (v0.7) wraps
+      the original RAD decoder, asks the engine for a `scale=4` Bink surface
+      and serves AI-upscaled frames (RealESRGAN General x4 v3, 2048 px wide,
+      JPEG q92) from `_cutscenes\<CLIP>\` through GDI+; audio, timing and
+      native framing stay with the original decoder; bilinear fallback for any
+      missing frame. v0.7 adds a per-clip prefetch worker that decodes the
+      next 4 frames into a ring buffer on a background thread (game thread
+      only memcpys: ~1-3 ms/frame, ring hits ~900 of 904 in the first run;
+      worker avg ~15 ms/frame). Intro cutscenes confirmed in game by the user
+      ("look really good").
+- [ ] PS2 HD repaint packs — **attempted, rolled back.** 261 of 326 textures
+      were matched (pHash) to the hand-painted PS2 repaints from both community
+      packs and packed into `_hd_ps2\` (35.75 MB, read back and verified,
+      alpha repaired to the PC masks for 44 files with `ps2_alpha_repair.py`),
+      then deployed into `_hd\`. In the live game trees/bushes still looked
+      wrong (PS2 artwork/UV framing does not match the PC originals), so `_hd\`
+      was restored to the pure-AI v4 pack on 2026-12-26. `_hd_ps2\` and the
+      pre-fix backup remain for reference only; nothing loads them.
+- [ ] Model / animation remaster - out of scope for now (texture + runtime
+      patch remaster only).
+
+### Input
+
+- [x] XInput gamepad alongside keyboard + mouse (pad gate `0x6705F4` NOP'd,
+      pad + KB action merge fixed; A mirrors Enter/left click on boot dialogs
+      4 / 3 / 66).
+- [x] Tutorial "Info" popup (`Valid button Continue`) accepts keyboard/mouse
+      (dialog 46 gets a synthetic pad-A pulse from Enter / click).
+- [ ] Gamepad remapping UI / custom controls - PCGW: custom bindings only via
+      the legacy `overlay_win2k.exe`; the native XInput layout works.
+- [ ] Rumble, disconnect screen, PlayStation button prompts - missing from
+      the PC release; would be new code.
+- [x] Invert vertical look only (`InvertYAxis` / `invert_y`).
+- [x] Alt-tab keeps the game running in the background (`run_unfocused`,
+      default on) - in-game alt-tab confirmed by the user.
+
+### Stability & modern Windows
+
+- [x] Disc-free launch (3 disc-check patches, media dir = game folder, no
+      overwrite of the data dir).
+- [x] Focus handoff launcher → game; wired + wireless DirectInput mouse and
+      keyboard work; Windows key allowed in borderless.
+- [x] "File corrupted" / "Profile creation failure" save fix.
+- [x] "Fatal error - Can't create RenderTarget texture" on device loss fixed
+      (D3D9 `Reset` vtable hook + releasing our default-pool temp surface);
+      clean run confirmed by the user.
+- [~] Alt-tab pause/freeze removed (see Input above; this build).
+- [x] No 4 GB / LAA work needed so far - no memory-related crash observed.
+
+### Audio
+
+- [x] Original audio intact (`MUSIC\` complete; Music / Sound FX / Voices
+      volume options exist).
+- [x] Audio remaster (classical DSP, no AI): declip, DC removal, loudness
+      normalisation + TPDF dither for all 288 clips (`_extras\audio_hq\`),
+      applied in-game by the `hq_audio` hook (on by default, verified in game).
+- [ ] Surround / higher-sample-rate audio - not possible from the 32 kHz /
+      28 kHz ADPCM source (the PC release has no surround flag).
+
+### Launcher, options, docs
+
+- [x] Own launcher (GDI+, medallion, toggles, live log, `remymaster.ini`,
+      auto-focus) with every INI key documented.
+- [x] Gameplay / comfort toggles: autosave, no-bonks, popup menu, console,
+      far view, fog, invert Y, cursor fix, alt-tab keep-alive, HD pack.
+- [~] In-game FPS counter overlay (`fps_counter`, default on) - our own D3D9
+      overlay drawn top-left just before EndScene: GDI-rasterised glyph atlas
+      (`2048x32`, `A8R8G8B8` managed texture) + `DrawPrimitiveUP` quads, white
+      text with dark drop shadow, refreshed twice a second; every render /
+      texture-stage / sampler / shader / FVF state is saved and restored, the
+      draw is SEH-guarded and only happens while the render target is the back
+      buffer. Verified in a windowless D3D9 harness; in-game confirmation
+      pending.
+- [ ] RatataR extras not planned: speedrun mode, Discord Rich Presence,
+      multiple instances, empty/banned save-name bypass.
+- [x] Pristine original backup + SHA-256 manifest + per-release build
+      archives under `backup\builds\`.
+- [ ] Before/after gallery page - the HD comparison sheets already exist under
+      `_source-art\extras\`.
+
+## Known gaps / roadmap
+
+- **HD 2D/UI art — main screens are covered; text and small sprites are still
+  original.** Hook v0.9 + `_hd_2d\` now replace the legal notice plate, both
+  title logos, the gold menu frame, the chef-hat icon and the loading-screen
+  farmhouse painting, gated by the active menu dialog (see "2D / UI bitmap
+  override"). Still drawn with the original low-res art: the engine's bitmap
+  font (all menu/book/dialog/subtitle/HUD text), PRESS START captions, the HUD
+  "0/35" counter, radar/rat HUD icon, the tutorial hint bubble and the named
+  interface sprites (`SPLASH*`, `INT_LIFE*`, `INT_REMY`, `INT_GOLD_*`,
+  `INT_COLLECT`…). Those go through the engine's font/glyph and 3D-sprite
+  paths, not the six 2D bitmaps above; the 2,020 extracted DPC bitmaps (all
+  upscaled in `upscaled\` / `upscaled\text\`) remain available, and the 3D
+  dining-room backdrop behind the menu is part of the 3D world textures,
+  already in `_hd\`.
+- **Text is the original bitmap font at ×1.00 — correct layout, not HD.**
+  At 3440×1440 the engine scales its low-res glyph atlas to the screen, so
+  text is legible but soft/small compared with the HD 2D plates and cutscenes.
+  Making it crisp needs a real HD font path (higher-resolution glyph atlas or a
+  replacement text renderer that reproduces the engine's pen positions,
+  colours and clip boxes), not more glyph scaling.
+- **Still open elsewhere:** HUD / minimap / radar layout for 21:9 (the
+  original stretches them with the aspect), cursor auto-hide (`0x254711`),
+  a real HD/large-text mode that also reflows menu boxes (`text_scale` retired),
+  in-game FPS counter legibility and VSync toggle unconfirmed by eye, more
+  spotlight/lighting tweaks beyond the shadow draw-order bugfix, ReShade/SMAA
+  preset not built, gamepad remapping UI / rumble / PlayStation prompts, HDR
+  (D3D9, driver-side only), surround / higher-rate audio (source is 32/28 kHz
+  ADPCM), model/animation remaster (out of scope), before/after gallery page
+  (comparison sheets exist under `_source-art\extras\`).
+- **Text size:** original 1× is the only supported size in launcher v0.6b
+  (`text_scale=1.00`). Do not set `text_scale` above 1.0 by hand: the hook
+  will scale glyphs again and the fixed menus will clip and drift right.
+- **2D override rollback:** delete `_hd_2d\` or untick HD texture pack and
+  relaunch; hook v0.9 then binds originals everywhere. Do not redeploy the
+  archived v0.7/v0.8 DLLs — they lack the dialog gate.
+- **Version support:** the site table targets this exact build (`overlay.exe`,
+  4,339,232 bytes, SHA-256 `93B29AC6…D943A47`). Every patch verifies its
+  expected bytes first and skips (with a FAIL log line) on other builds.
+
+## Input and saves (latest fixes)
+
+- **Gamepad A: confirm at startup, jump in game.** The hook mirrors XInput A
+  to a real Enter keystroke (scan code `0x1C` through `SendInput` plus
+  `DIK_RETURN` in the DirectInput buffer) and a short left click only while a
+  boot-only dialog is active: the startup title plate `PRESSSTART` ("Press the
+  MOUSE button to begin" / "Press the ENTER key to begin"), the legal notice
+  and the splash card. It watches the menu manager's active dialog index
+  (`[0x7caf54]+0x1418`: 4 = PRESSSTART, 3 = LEGALTEXT, 66 = SPLASHSCREEN), so
+  the mirror switches off the moment the game leaves those screens; a
+  synthetic Enter is also released if the dialog changes or focus is lost.
+  Every other screen uses the game's native pad mapping: A = menu valid in
+  menus, A = jump in gameplay, START = pause (A never opens the pause menu).
+  Keyboard Enter and mouse clicks keep working untouched.
+- **Tutorial "Info" popup (`Valid button Continue`) no longer traps keyboard/mouse
+  players.** The in-game tutorial popup is the `TUTORIAL` dialog (dialog index
+  46; title "Info", body "Move the camera with the camera buttons.", help
+  `STR_VALID`). Its only button is the generic `VALID` action, and
+  `Rat\Input\input.PC` maps `MENU_VALID` to pad A with no keyboard key
+  (`InputDefAdd MENU_VALID A NULL`), so Enter/Space/clicks did nothing and only
+  a controller could dismiss it. While dialog 46 is active and the game is in
+  the foreground, the hook now turns a fresh Enter (main or numpad), Space or
+  left mouse click into a short synthetic XInput A pulse (130 ms; if no
+  controller is attached it presents a virtual connected-pad frame for the
+  pulse). The game consumes it through its own pad path exactly like a pad A
+  press. The pulse ends the moment the dialog changes, so A cannot leak into
+  gameplay as a jump. Every other dialog and normal gameplay input is unchanged.
+- **"Fatal error — Can't create RenderTarget texture" on device loss fixed.**
+  The engine's own renderer re-init (`Renderer_Z::Init` → full-screen
+  A16B16G16R16F render targets, format `0x71`) calls `CreateTexture` and dies
+  with that message when the D3D9 device is lost (focus switch after
+  alt-tab/Win key, display sleep, UAC, driver reset). The hook's edge-strip
+  helper kept a `D3DPOOL_DEFAULT` render target alive for the whole session;
+  D3D9 refuses `Reset` while any default-pool resource is outstanding, so the
+  game's own recovery Reset failed and the retry then hit the fatal error. The
+  hook now releases its surface before every `IDirect3DDevice9::Reset` (vtable
+  slot 16, hooked alongside EndScene) and whenever the game creates a new
+  device, skips the edge-strip work while `TestCooperativeLevel` is not `S_OK`
+  / `EndScene` returns `D3DERR_DEVICELOST`, and logs `d3d9 reset ... -> hr=...`
+  so the recovery can be confirmed in `remymaster.log`. A normal launch is
+  unchanged.
+- **"File corrupted" / "Profile creation failure" fixed.** The game opens the
+  relative file `thumb.png` from `Rat\` (its working directory) when creating a
+  profile, stores its size in the save header and embeds it as the save
+  thumbnail; without it new saves were written header-only (8,232 bytes) and
+  rejected on load. The original 39,591-byte `Rat\thumb.png` is restored
+  (SHA-256 `1249022505DF8AF755AC3A50912EE17CE68CB05CCE328C94B565C8F7AB07F0F9`)
+  and must stay in `Rat\`. Saves made before the fix were quarantined, not deleted.
+- **Diagnostics.** Setting the environment variable `REMYMASTER_BBDUMP` to a
+  folder makes the hook write the next D3D9 back buffer to `shot_NNN.bmp` when
+  a file named `trigger` appears in that folder (used to test with the monitor
+  off). `REMYMASTER_PAD_SIM=1` pulses a virtual pad A for automated tests.
+  Neither is needed for normal play. (`REMYMASTER_TEST_TITLE_A`,
+  `REMYMASTER_2DDUMP` and `REMYMASTER_HD2D` existed only in the experimental
+  v0.7/v0.8 2D hooks; the live v0.6 hook does not read them.)
+
+## Build
+
+`build.bat` (MSVC 2022 x86, `/MT`, C++17, no external libraries). Outputs go to
+`%TEMP%\RemyMasterBuild` (obj/exe/dll) and are copied to `build\` and to
+`G:\Games\Ratatouille\`. Redeploy = copy `RemyMaster.exe`, `remymaster.dll`
+(and `remymaster.ini` if changed). The HD pack (`_hd\`) is generated, not
+compiled: `python tools\ai_pack.py` builds the pure-AI v4 pack from
+`_source-art\upscaled\`, and `ps2_pack.py` / `ps2_matches_csv.py` rebuild
+the hand-painted PS2 hybrid from the two community packs (offline build
+tools; the community packs themselves are not shipped in the suite). Tool
+sources are archived in `backup\builds\<date>_<name>\` together with the
+binaries they produced (`2026-12-26_v10_release\` etc.). The cutscene proxy
+is built from `src\binkw32\remy_binkw32_v07.cpp` with
+`src\binkw32\build_binkproxy_v07.bat` (MSVC x86, GDI+); the audio remaster
+scripts live in `tools\audio\`.
+
+## Files
+
+```
+ratatouille-remaster/                 (GitHub repository - our code, tools, docs and AI packs)
+  README.md                 this manual
+  CHANGELOG.md              1.0 release summary
+  ROADMAP.md                post-1.0 work list
+  LICENSE                   MIT for code; fan-asset note for generated packs
+  remymaster.ini            developer's tuned config (3440x1440, fov 112, fps_limit 165);
+                            packaging\remymaster.ini is the public default shipped in Core
+                            (desktop resolution width=0/height=0, fov 100, fps_limit 165)
+  remymaster-bink.ini       HD cutscene proxy settings
+  build.bat                 compiler driver (x86): launcher + hook DLL -> build\
+  src/launcher/main.cpp     RemyMaster.exe: settings GUI + injector
+  src/hook/hook.cpp         remymaster.dll: patches + D3D9 limiter + texture/2D override
+  src/binkw32/              HD cutscene proxy source (remy_binkw32_v07.cpp + build bat)
+  tools/                    recon + signature verification + backup manifest tool + launcher test
+    ddstool.py              own DDS reader/writer (DXT1/3/5 + A8R8G8B8, mips)
+    dxtenc.py               own DXT1/DXT5 block compressor (numpy)
+    upscale_tex.py          4x Lanczos HD texture pack builder (alpha bleed + unsharp)
+    ai_pack.py              pure-AI v4 pack builder (alpha cut-out fix, verify on read-back)
+    ps2_pack.py             PS2 repaint hybrid pack builder (match report -> DDS)
+    ps2_alpha_repair.py     rebuilds PS2 alpha from the PC original mask (44 files)
+    ps2_matches_csv.py      writes extras\ps2_matches.csv from the match cache
+    cutscene_pipeline.py    BIK -> frames -> AI upscale -> JPEG pipeline
+    verify_cutscenes.py     checks every clip's JPG count against its BIK header
+    audio/                  audio_remaster.py, build_audio_dat.py + ADPCM decoders
+  packaging/                INSTALL.txt + install.bat used in the player package
+  assets/remymaster-art.png original 256x256 Remy art (1024x1024 HD in remymaster-art-hd.png)
+  _hd\                      HD 3D texture pack (326 DDS, pure-AI v4, 41.8 MB)
+  _hd_2d\                   HD 2D/UI pack (6 DDS, dialog-gated, 43.1 MB)
+  build/                    RemyMaster.exe (v0.6b), remymaster.dll (v0.9)
+
+Developer-only folders (kept locally, excluded by .gitignore):
+  backup/Ratatouille-original/   pristine original game (477 files) + manifest
+  backup/builds/                 archived tool sources + binaries per change
+  assets/texdump/                harvested original source textures (326 DDS, 2.5 MB)
+  _source-art/                   source art pack, upscaled PNGs, comparison sheets
+  _extras/                       audio_hq, baseline packs, PS2 packs, test suites, docs
+  _cutscenes/                    38,197 HD cutscene JPG (7.6 GB) - shipped as Release volumes
+  _hd_ps2/                       parked PS2 repaint experiment (261 DDS, not loaded)
+```
+
+
+### Audio remaster (classical DSP, no AI)
+
+The game ships its 18 music tracks as 4-bit IMA-ADPCM (32 kHz stereo, `MUSIC\*.AIF`)
+and its 270 dialogue lines as 4-bit IMA-ADPCM (28 kHz mono, `MUSIC\DIALOG\01.SDX`). A
+remaster pass (`_extras\audio_hq\`, 288 WAVs) decodes every clip and finishes it with
+traditional DSP only: hard-clip repair (the game had a few clipped samples),
+DC-offset removal, per-clip peak/loudness normalization to 0.98, and TPDF dither.
+A matching in-game hook (`hq_audio`, on by default) intercepts the engine's own
+ADPCM decoder output through the codec data table (RVA 0x331FF4/0x331FF8) and
+applies the same per-clip gain/offset to the freshly-decoded PCM, so the fixes
+are heard in-game - with a safe fallback to the original audio if the pack or
+lookup file is missing.
+
+---
+
+**Status notes:**
+- In-game audio remaster: **enabled & verified** (log: `ok audio.hq codec hook installed`); scope = declip + DC removal + loudness normalisation on the 32 kHz/28 kHz ADPCM source (sample-rate/lossless upgrade is out of reach of this source). Off with `hq_audio=0`.
+- `run_unfocused` alt-tab fix: user-verified working.
+- Gamepad right-stick camera: boosted (`pad_cam_speed=3`).
+- Advanced settings (`vsync`, `aniso`, `fps_counter`, launcher v0.5): implemented, built and deployed; the FPS overlay was validated in a windowless D3D9 harness (draws, state restored), **in-game legibility of the counter and the VSync toggle still unconfirmed by eye** (aniso is active by default).
+- Cutscene HD proxy v0.7: deployed and confirmed in game by the user after the 5 intro logos and `01INT` ("literally so good"); full 26-clip AI batch finished 2026-12-26 18:27 — 38,197 of 38,197 frames on disk (7.11 GB), every clip matches its BIK frame count (`tools\verify_cutscenes.py`, `_cutscenes\_pipeline.log` ends `=== pipeline done ok=True`).
+- Text scale (v0.6): 1080p fullscreen log shows `effective x1.000` / hooks not installed; 2× at 1440p is the default, not re-checked by eye since the height-adaptive change.
+- HD texture pack live = **pure-AI v4, 326 DDS** (`_hd\`, identical to `_extras\hd_v4_ai_baseline\`, SHA-256 verified 326/326). Trees/bushes look right again with it (user-confirmed after the rollback).
+- PS2 repaint pass (261 DDS): **rolled back, not live.** With the PS2 art the user still saw broken trees/bushes; the 44-file PC-alpha repair (`ps2_alpha_repair.py`) did not fix the look. Pure-AI pack restored in `_hd\`; the PS2 DDS stay in `_hd_ps2\` (not loaded) and `_extras\ps2_hd_packs\ps2_hd_pre_alpha_fix\` (pre-repair), report in `_hd_ps2\_ps2_alpha_fix_report.csv`.
+- 2D/UI bitmap override (hook v0.7/v0.8 + `_hd_2d\`, 6 HD bitmaps): **rolled back, not live.** It broke menu/UI text placement and turned the "Checking for Ratatouille saved games" box into the legal splash, and showed HD title logos in other UI/world overlays; bind-time validation did not stop it. Live hook is v0.6 (`D4CFEB55…DCDC02`, 208,384 B), live suite has no `_hd_2d\`; pack kept in `_extras\hd_2d_experimental\`, code/archives in `backup\builds\`.
