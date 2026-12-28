@@ -6,13 +6,13 @@ Launcher **v0.7** + hook DLL **v0.10** + `RemyMaster-Doctor.exe` v1.1.
 Published as `RemyMaster-1.1-Core.rar`; the optional HD-cutscene parts are
 unchanged from 1.0 and stay on the v1.0 release page.
 
-Focus: safe behaviour on every PC build, clear diagnostics, install helpers
+Focus: safe behaviour on untested PC builds, clear diagnostics, install helpers
 and automated validation. HD/crisp text, the remaining HUD art and quality
 presets move to the next update (see `ROADMAP.md`).
 
 ### Multi-build support
 - Build fingerprint: SHA-256 + size of `Rat\overlay.exe` compared against a
-  known-build table (verified: retail 2007 PC, 4,339,232 bytes,
+  known-build table (verified: the 2007 PC executable, 4,339,232 bytes,
   `93B29AC6...D943A47`).
 - Patch-site layout check in memory: 49 generated masked signatures
   (`src/common/sites_table.h`, built by `tools/gen_sites.py` from the retail
@@ -68,6 +68,22 @@ presets move to the next update (see `ROADMAP.md`).
   folder: install, idempotent re-install and `/repair` keep the original
   backup, `/off` and `/on` switch the proxy, uninstall restores Bink and
   removes all RemyMaster files; `/yes` keeps `_cutscenes\`.
+
+### Build-support correction (2026-12-28, after release)
+
+- The verified executable (`93B29AC6...D943A47`) is a common 2007 PC no-CD
+  build (it carries a `TNT Forever!` header marker and modified disc-check
+  code), not the unmodified disc file. The 1.1 binaries still label it
+  "Retail 2007 PC"; renaming the labels is planned for the next release.
+- The original retail disc executable (`62488A01...37CA73`, same 4,339,232
+  bytes, differs in 50 bytes around the disc check) was tested in an isolated
+  1080p copy: vanilla safe mode applies no patches (`0 ok / 0 failed`, READY)
+  and the unmodified game asks for the game disc; Compatibility mode reaches
+  `done: 32 ok, 1 failed`, READY, `d3d9 device: 1920x1080` and a 1920x1080
+  back-buffer dump (only `disc.bypass3` is skipped; not tested above 1080p).
+- "Works Everywhere" therefore means **fails safe on untested builds**, not
+  full remaster support on every copy. Only `93B29AC6...` is fully verified;
+  see `docs/TESTED-BUILDS.md`.
 
 ### Unchanged from 1.0
 - All 1.0 display, texture, 2D/UI, audio, cutscene, input and stability

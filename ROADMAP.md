@@ -72,8 +72,13 @@ order. Nothing here is promised for a specific date.
     to supply them, and keep the native-frame fallback when they are absent.
 11. **More tested builds.** Community build reports from
     `RemyMaster-diagnostics.txt` -> rows in `docs/TESTED-BUILDS.md` and, where
-    justified, new entries in `kRmKnownBuilds`. Compatibility mode is
-    experimental until real foreign builds confirm relocation coverage.
+    justified, new entries in `kRmKnownBuilds`. First real second build tested
+    2026-12-28: the original disc executable (`62488A01...`, 48/49) boots and
+    renders at 1080p under Compatibility mode with `32 ok, 1 failed` (one
+    skipped site); need tests at other resolutions, a play-through and more
+    real builds. Also rename the 1.1 "Retail 2007 PC"/"retail layout" labels
+    (the verified hash is a common no-CD variant, not the unmodified disc
+    file). Compatibility mode stays experimental until then.
 
 ## P3 - engineering & tooling
 12. **Automated test pass.** Repeatable `_test2d` scripted run (intro, legal,

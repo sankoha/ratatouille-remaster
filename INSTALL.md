@@ -15,11 +15,11 @@
 
 RemyMaster checks your `Rat\overlay.exe` before changing anything:
 
-- **Original 2007 retail PC release** → everything works. The launcher shows a green **“Build verified: retail 2007 PC”**.
-- **Another PC file with the same layout** (for example a differently packed copy) → also works fully. The launcher shows an amber build message.
-- **Any other PC build** (localisation, demo, etc.) → the game starts in **vanilla safe mode**: nothing is patched, so it simply runs like the original game. You can try ticking **Compatibility mode (untested builds)** in the launcher, but it is experimental. Please [report the build](#10-help-us-support-your-copy) so it can be added to the tested list.
+- **2007 PC executable with SHA-256 `93B29AC6…D943A47`** → everything works. The launcher shows a green **“Build verified: retail 2007 PC”** card (the 1.1 label for this verified file).
+- **Original disc executable with SHA-256 `62488A01…37CA73`** (asks for the game disc in vanilla) → starts in **vanilla safe mode** and still asks for the disc. Tick **Compatibility mode (untested builds)** in the launcher: in our isolated 1080p test this build booted and rendered the game, with one optional patch skipped (`disc.bypass3`). It has not been tested above 1080p yet.
+- **Any other PC build** (other localisation, demo, repack) → the game starts in **vanilla safe mode**: nothing is patched, so it runs like the unmodified game. Compatibility mode is experimental and not guaranteed to work. Please [report the build](#10-help-us-support-your-copy) so it can be tested.
 
-Nothing is ever written over unexpected bytes. For more details, see [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md).
+Nothing is ever written over unexpected bytes: untested builds fall back to vanilla instead of being patched blind. **Full support is only verified for the first executable above, not for every copy.** For test details, see [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md).
 
 ## 2. What to download
 
@@ -78,11 +78,12 @@ Double-click **`install.bat`** in the game folder. It checks the files, saves yo
 
 Double-click **`RemyMaster.exe`** and press **Play Ratatouille**.
 
-- The first start writes `remymaster.log` next to `RemyMaster.exe`. On the verified retail build, a healthy launch ends with `done: 34 ok, 0 failed` and `READY`.
+- The first start writes `remymaster.log` next to `RemyMaster.exe`. On the verified 2007 PC executable, a healthy launch ends with `done: 34 ok, 0 failed` and `READY`.
 - The status card in the launcher shows your build result:
-  - **Green** — verified retail build, full remaster.
-  - **Amber** — same layout, different file hash; full remaster.
+  - **Green** — verified 2007 PC executable, full remaster.
+  - **Amber** — unknown file with the same 49-site layout; normal mode. Not yet seen on a real file.
   - **Red** — unknown layout; the game runs in vanilla safe mode until you try Compatibility mode or report the build.
+  - **Original disc executable?** It shows red. Tick **Compatibility mode (untested builds)** — our 1080p test booted and rendered with one optional patch skipped.
 - Shipped defaults are safe on any monitor: **borderless at your desktop resolution**, FOV **100**, 165 FPS cap, HD textures, HD 2D/UI, remastered audio, FPS counter.
 - **4K (3840 × 2160) owners:** if `Desktop (auto)` does not fill the screen (common with Windows display scaling), pick the **3840 × 2160 (4K)** preset. Keep FOV at 100. If your panel is 60 Hz, tick **VSync** or choose a 60 FPS cap.
 - **21:9 ultrawide owners:** set Resolution to **3440 × 1440** and FOV to **112**.
@@ -121,7 +122,8 @@ Good to know:
 |---|---|
 | Textures still look original | Make sure `_hd\` and `_hd_2d\` sit next to `RemyMaster.exe`, and that **HD texture pack** is ticked in the launcher. |
 | Text looks small or soft | That is the game's original font at its original size — this is intended. A sharper HD text option is on the roadmap. |
-| Launcher says “Build: unknown layout” | Your `overlay.exe` is not the retail build, so the game runs in vanilla safe mode. Try **Compatibility mode (untested builds)**, and share a build report so the build can be supported. |
+| Launcher says “Build: unknown layout” | Your `overlay.exe` is not the fully verified file, so the game runs in vanilla safe mode. If yours is the original disc executable, tick **Compatibility mode (untested builds)** — it booted at 1080p in testing. For any other build, tick Compatibility mode to try it and share a build report. |
+| Original disc asks “Please insert the Disney/Pixar Ratatouille Game Disc” | You are in vanilla safe mode (no patches). Tick **Compatibility mode (untested builds)** in the launcher and press Play again. |
 | Log says `WARNING unknown build layout` | Same as above — vanilla safe mode, nothing was changed. |
 | Compatibility mode skips some patches | Those parts could not be matched safely on your build; the rest still apply. Share a build report so they can be mapped. |
 | Cutscenes look original | Run `cutscenes.bat /status`. HD cutscenes need `_cutscenes\` next to `Rat\`, the proxy enabled, and the original `.bik` movies in `Rat\VIDEOS\NTSC\`. |
@@ -144,7 +146,7 @@ Good to know:
 
 - **Is this official?** No. RemyMaster is a free, non-commercial fan project, not affiliated with Pixar, Disney, THQ or Asobo Studio. You need to own the game.
 - **What is in the download?** Only our own code and generated packs (AI-upscaled textures, remastered audio, cutscene frames). No game executables, levels or original movie files.
-- **I have a different PC build — will it work?** The retail 2007 PC build is verified. A build with the same layout works fully. Any other build starts in vanilla safe mode; Compatibility mode can try to support it experimentally. See sections 1 and 10.
+- **I have a different PC build — will it work?** Not guaranteed. Only the 2007 PC executable with SHA-256 starting `93B29AC6…` is fully verified. The original disc executable (SHA-256 starting `62488A01…`) runs in vanilla safe mode by default and booted at 1080p with Compatibility mode ticked (one optional patch skipped). Any other build starts in vanilla safe mode; Compatibility mode is experimental. See sections 1 and 10.
 - **What does the build report contain?** Only hashes, file sizes and compatibility check results. No game files and no personal data. It is a plain text file you can read before sharing.
 - **Is it safe?** Yes. Open source on GitHub, no online features, no telemetry, and nothing is installed outside your game folder.
 - **4K / 2160p monitor or TV?** Yes — pick **3840 × 2160 (4K)** and FOV **100** in the launcher if `Desktop (auto)` picks a smaller size.

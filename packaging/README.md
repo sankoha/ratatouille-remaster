@@ -63,13 +63,15 @@ The full step-by-step guide, quick fixes and FAQ are in **[INSTALL.md](INSTALL.m
 
 ## 🎮 Does it work with my copy?
 
+**One PC executable is fully verified today — not every copy.** RemyMaster checks your `Rat\overlay.exe` before changing anything and falls back safely when it does not recognise the file:
+
 | Your `Rat\overlay.exe` | What happens |
 |---|---|
-| **2007 retail PC release** | ✅ Verified — full remaster |
-| Another file with the same layout | ✅ Full remaster |
-| Any other PC build | 🛡️ **Vanilla safe mode** — nothing is changed and the game runs as normal. You can try the experimental **Compatibility mode** in the launcher. |
+| **2007 PC release**, SHA-256 starts `93B29AC6…` (the verified 2007 PC executable) | ✅ **Verified** — full remaster, tested at 1080p, 1440p, 3440×1440 and 4K |
+| **Original disc executable**, SHA-256 starts `62488A01…` (asks for the DVD in vanilla) | 🛡️ **Vanilla safe mode** by default (still asks for the disc). With **Compatibility mode** ticked it was tested at 1080p: the game boots and renders, with one optional patch skipped |
+| Any other PC build | 🛡️ **Vanilla safe mode** — nothing is changed and the game runs as normal. **Compatibility mode** is experimental and not guaranteed to work |
 
-Not sure which build you have? The launcher shows the result in its status card. You can also run `RemyMaster-Doctor.exe` or click **Save build report** in the launcher, then share the report in a GitHub issue. It contains only hashes, file sizes and compatibility checks — no game files and no personal data. See [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md) for details and already-tested builds.
+So the first executable gets the full remaster; other copies are **safe** (nothing is patched blind) but full support is not promised. The launcher shows the result in its status card. You can also run `RemyMaster-Doctor.exe` or click **Save build report**, then share the report in a GitHub issue. It contains only hashes, file sizes and compatibility checks — no game files and no personal data. See [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md) for test details.
 
 ## 🔧 Need help?
 

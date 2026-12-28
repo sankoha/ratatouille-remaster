@@ -69,21 +69,27 @@ are listed in the release manifest):
 | `RemyMaster-1.1-Core.rar` | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.7, hook `remymaster.dll` v0.10, `RemyMaster-Doctor.exe` v1.1, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
 | `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (v1.0 release page; unchanged) | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
 
-> **Supported PC builds (v1.1).** The verified build is the 2007 retail PC
-> `Rat\overlay.exe` (4,339,232 bytes, SHA-256
+> **Supported PC builds (v1.1 - corrected 2026-12-28).** The verified build is
+> the common 2007 PC executable (no-CD variant, `TNT Forever!` header marker)
+> `Rat\overlay.exe`, 4,339,232 bytes, SHA-256
 > `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47`, 49/49
-> sites at the expected RVAs). A file with a different hash but the same
-> 49-site layout runs in normal mode. Any other layout runs **vanilla safe
-> mode** by default (nothing written, log says `WARNING unknown build layout -
-> all patches skipped`), with an opt-in **Compatibility mode** that relocates
-> sites by unique signature. See "Multi-build support" below and
-> `docs/TESTED-BUILDS.md`; report new builds as described in `INSTALL.txt`
-> section 10.
+> sites at the expected RVAs. The 1.1 binaries still label this file "Retail
+> 2007 PC"; the original retail disc executable is a different file
+> (`62488A01...37CA73`, 48/49 sites): vanilla safe mode by default, and in an
+> isolated 1080p test Compatibility mode booted it with `32 ok, 1 failed`
+> (`disc.bypass3` skipped). Any other layout runs **vanilla safe mode** by
+> default (nothing written, log says `WARNING unknown build layout - all
+> patches skipped`), with an opt-in **Compatibility mode** that relocates
+> sites by unique signature. Only `93B29AC6...` is fully verified - "Works
+> Everywhere" means fails safe on untested copies, not full support on every
+> copy. See "Multi-build support" below and `docs/TESTED-BUILDS.md`; report new
+> builds as described in `INSTALL.txt` section 10.
 
 Install (1.1):
 
-1. Own a legal copy of the retail PC game (target `Rat\overlay.exe` 4,339,232
-   bytes, SHA-256 `93B29AC6...D943A47`).
+1. Own a legal copy of the PC game. The fully verified target is `Rat\overlay.exe`
+   4,339,232 bytes, SHA-256 `93B29AC6...D943A47` (the original disc executable
+   `62488A01...37CA73` runs via Compatibility mode - see `TESTED-BUILDS.md`).
 2. Extract `RemyMaster-1.1-Core.rar` into the game folder (the one containing
    `Rat\overlay.exe`), merging folders.
 3. Run `install.bat` once from that folder. It keeps your original Bink
@@ -690,8 +696,9 @@ retail exe), `src/doctor/main.cpp`, `tools/stability_matrix.ps1`.
 **Verdicts at hook init (before any patch is applied):**
 
 1. `overlay.exe` is hashed (SHA-256 + size) and compared with
-   `kRmKnownBuilds` (currently one verified entry: retail 2007 PC, 4,339,232
-   bytes, `93b29ac6…943a47`, SizeOfImage `0x45E000`). A match logs
+   `kRmKnownBuilds` (currently one verified entry: the 2007 PC no-CD
+   executable, 4,339,232 bytes, `93b29ac6…943a47`, SizeOfImage `0x45E000`,
+   labelled "Retail 2007 PC" in the 1.1 binaries). A match logs
    `build: Retail 2007 PC (verified) ...`.
 2. Otherwise the in-memory image is checked at all 49 retail RVAs
    (`rm_layout_matches`). All 49 matching logs `same patch-site layout as
@@ -757,10 +764,16 @@ back-buffer dump via `REMYMASTER_BBDUMP`, and checks `done: 34 ok, 0 failed`,
 device size and BMP header size. Default profiles: `1080p-16x9:1920:1080:100`,
 `1440p-16x9:2560:1440:100`, `1440p-21x9:3440:1440:112`,
 `2160p-4k:3840:2160:100`. Results (2026-12-28, launcher v0.7 + hook v0.10):
-all four PASS (34 ok, 0 failed, READY, device + dump exact match). Synthetic
-unknown-layout validation (`overlay_cave.exe`): safe mode `0 ok / 0 failed /
-READY`; compat mode 3 sites relocated by signature, 1 skipped, `33 ok / 0
-failed / READY`, device 1920x1080. Details in `docs/TESTED-BUILDS.md`.
+all four PASS (34 ok, 0 failed, READY, device + dump exact match) on the
+verified `93b29ac6...` executable. Synthetic unknown-layout validation
+(`overlay_cave.exe`): safe mode `0 ok / 0 failed / READY`; compat mode 3 sites
+relocated by signature, 1 skipped, `33 ok / 0 failed / READY`, device
+1920x1080. Real second build, original retail disc executable `62488a01...`
+(48/49): safe mode `0 ok / 0 failed / READY` then the disc prompt
+("Please insert the Disney/Pixar Ratatouille Game Disc.") with no D3D device
+created; Compatibility mode `32 ok / 1 failed` (`disc.bypass3` skipped),
+READY, device 1920x1080, dump 1920x1080 - boots and renders at 1080p only
+(tested 2026-12-28, isolated copy). Details in `docs/TESTED-BUILDS.md`.
 
 ### Launcher version
 
@@ -1018,13 +1031,15 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
 - **2D override rollback:** delete `_hd_2d\` or untick HD texture pack and
   relaunch; hook v0.9 then binds originals everywhere. Do not redeploy the
   archived v0.7/v0.8 DLLs — they lack the dialog gate.
-- **Version support (updated in 1.1):** the verified build is retail
-  `overlay.exe` (4,339,232 bytes, SHA-256 `93B29AC6…D943A47`). Files with the
-  same 49-site layout run in normal mode even with a different hash; unknown
-  layouts run vanilla safe mode by default or can try the opt-in Compatibility
-  mode (signature relocation, ambiguous sites skipped). Real foreign builds
-  are still needed to move any hash from "experimental" to "verified" - see
-  `docs/TESTED-BUILDS.md`.
+- **Version support (updated in 1.1; corrected 2026-12-28):** the verified
+  build is `overlay.exe` 4,339,232 bytes, SHA-256 `93B29AC6…D943A47` (the
+  common 2007 PC no-CD variant, labelled "retail" in 1.1). The original disc
+  executable `62488A01…37CA73` differs in 50 bytes around the disc check:
+  48/49 sites, vanilla safe mode by default, Compatibility mode boots at
+  1080p with `32 ok, 1 failed`. Other layouts run vanilla safe mode by default
+  or can try the opt-in Compatibility mode (signature relocation, ambiguous
+  sites skipped). Real foreign builds are still needed to move any hash from
+  "experimental" to "verified" - see `docs/TESTED-BUILDS.md`.
 
 ## Input and saves (latest fixes)
 
