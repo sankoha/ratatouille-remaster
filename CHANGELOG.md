@@ -1,5 +1,60 @@
 # Changelog
 
+## 1.2 "Verified Builds" - 2026-12-28
+
+Launcher **v0.8** + hook DLL **v0.11** + `RemyMaster-Doctor.exe` v1.2.
+Published as `RemyMaster-1.2-Core.rar`; the optional HD-cutscene parts are
+unchanged from 1.0 and stay on the v1.0 release page. The 1.1 release
+(`RemyMaster-1.1-Core.rar`, launcher v0.7, hook v0.10, Doctor v1.1) remains
+published unchanged.
+
+### Two verified builds
+- **2007 PC no-CD variant** (`93B29AC6...D943A47`, 4,339,232 bytes, 49/49
+  sites) - the file 1.1 called "Retail 2007 PC". It carries a `TNT Forever!`
+  header marker and modified disc-check code, so the old label was wrong.
+- **2007 PC original disc** (`62488A01...37CA73`, 4,339,232 bytes, 48/49
+  sites) - the unmodified disc executable, added to `kRmKnownBuilds` as
+  `pc-2007-disc`. Its one differing site, `disc.bypass3`, is already patched
+  in the file (`EB 7D ...` at RVA `0x255015`), so a verified build now starts
+  disc-free with the full remaster.
+- **Already-applied patch handling:** a patch site whose bytes already equal
+  the target bytes is accepted and logged as `ok <name> rva ... already
+  applied (no change needed)` instead of `FAIL`. Unexpected bytes are still
+  refused exactly as before.
+- **Labels corrected in launcher, hook and Doctor:** "Retail 2007 PC (verified)"
+  / "retail layout" / "retail RVA" became "2007 PC no-CD variant" / "2007 PC
+  original disc" / "verified layout" / "verified RVA". The launcher status card
+  shows e.g. `Build verified: 2007 PC original disc (48/49 sites)`.
+- **Doctor v1.2:** prints both verified builds, prints the verified build name
+  in the verdict, and for a verified build with fewer than 49 matching sites
+  lists the differing site(s) (with `--verbose` bytes at the verified RVA).
+- **Stability matrix on both verified builds (2026-12-28, isolated copies):**
+  4/4 profiles PASS each - 1920x1080, 2560x1440, 3440x1440 (FOV 112),
+  3840x2160 - with 34 ok, 0 failed, READY, D3D9 device and back-buffer dump
+  matching the profile. The original disc build logs `disc.bypass3 ...
+  already applied (no change needed)` on every run.
+
+### Build reports
+- `tools/check_build_report.py`: reads `RemyMaster-diagnostics.txt` (and
+  optional `remymaster.log` files) and prints a short summary, whether the
+  hash is verified / not verified yet, and the log verdict.
+- GitHub issue form **Build report / unsupported copy**
+  (`.github/ISSUE_TEMPLATE/build-report.yml`): asks for the report and logs
+  and never for the game executable.
+
+### Docs
+- `README.md`, `INSTALL.md`/`INSTALL.txt`, `docs/TESTED-BUILDS.md`,
+  `docs/MANUAL.md` and `ROADMAP.md` updated: two verified builds, the 1.1
+  label correction, honest scope (other copies fail safe, Compatibility mode
+  is experimental), 1.2 test evidence.
+
+### Unchanged from 1.1
+- Safe multi-build handling (layout check, vanilla safe mode, opt-in
+  Compatibility mode with signature relocation), Doctor/launcher build
+  reports, installer helpers (`install.bat`, `cutscenes.bat`,
+  `uninstall.bat`), all 1.0/1.1 display, texture, 2D/UI, audio, cutscene,
+  input and stability features.
+
 ## 1.1 "Works Everywhere" - 2026-12-28
 
 Launcher **v0.7** + hook DLL **v0.10** + `RemyMaster-Doctor.exe` v1.1.

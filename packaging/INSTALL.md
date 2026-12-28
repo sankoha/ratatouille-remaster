@@ -1,12 +1,12 @@
-# RemyMaster 1.1 — Installation Guide
+# RemyMaster 1.2 — Installation Guide
 
-**Short version:** download **`RemyMaster-1.1-Core.rar`**, extract it into your Ratatouille game folder, run **`install.bat`** once, then start the game with **`RemyMaster.exe`**. That's the whole install. Everything below is extra detail.
+**Short version:** download **`RemyMaster-1.2-Core.rar`**, extract it into your Ratatouille game folder, run **`install.bat`** once, then start the game with **`RemyMaster.exe`**. That's the whole install. Everything below is extra detail.
 
 ---
 
 ## 1. What you need
 
-- **Ratatouille for PC (2007)** — the original retail PC release is verified.
+- **Ratatouille for PC (2007)** — two PC executables are verified: the common no-CD 2007 PC file and the original disc executable (see below).
 - **Windows 10 or 11 (64-bit)** with a DirectX 9 graphics card.
 - **Disk space:** about 0.5 GB for the core remaster. Only if you also want the optional HD cutscenes: about 7.6 GB once extracted, and keep about 15.5 GB free while extracting them.
 - **WinRAR, 7-Zip or PeaZip** to open the `.rar` downloads.
@@ -15,17 +15,17 @@
 
 RemyMaster checks your `Rat\overlay.exe` before changing anything:
 
-- **2007 PC executable with SHA-256 `93B29AC6…D943A47`** → everything works. The launcher shows a green **“Build verified: retail 2007 PC”** card (the 1.1 label for this verified file).
-- **Original disc executable with SHA-256 `62488A01…37CA73`** (asks for the game disc in vanilla) → starts in **vanilla safe mode** and still asks for the disc. Tick **Compatibility mode (untested builds)** in the launcher: in our isolated 1080p test this build booted and rendered the game, with one optional patch skipped (`disc.bypass3`). It has not been tested above 1080p yet.
+- **2007 PC executable, no-CD variant — SHA-256 `93B29AC6…D943A47`** → everything works. The launcher shows a green **“Build verified: 2007 PC no-CD variant (49/49 sites)”** card. (This is the file 1.1 called “Retail 2007 PC”; it carries a `TNT Forever!` header marker and modified disc-check code.)
+- **Original 2007 PC disc executable — SHA-256 `62488A01…37CA73`** (the unmodified file that asks for the game disc) → everything works too. The launcher shows a green **“Build verified: 2007 PC original disc (48/49 sites)”** card. The one differing site, `disc.bypass3`, is already patched in this file, so the log says `already applied (no change needed)` and the game starts without the disc prompt. Tested at 1080p, 1440p, 3440×1440 and 4K.
 - **Any other PC build** (other localisation, demo, repack) → the game starts in **vanilla safe mode**: nothing is patched, so it runs like the unmodified game. Compatibility mode is experimental and not guaranteed to work. Please [report the build](#10-help-us-support-your-copy) so it can be tested.
 
-Nothing is ever written over unexpected bytes: untested builds fall back to vanilla instead of being patched blind. **Full support is only verified for the first executable above, not for every copy.** For test details, see [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md).
+Nothing is ever written over unexpected bytes: untested builds fall back to vanilla instead of being patched blind. **Full support is verified for the two executables above, not for every copy.** For test details, see [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md).
 
 ## 2. What to download
 
 | File | Size | Do I need it? | What is in it |
 |---|---|---|---|
-| **`RemyMaster-1.1-Core.rar`** | ~111 MB | **Yes** | Launcher, runtime hook, Doctor tool, HD textures, HD 2D/UI images, remastered music and dialogue, cutscene support, and the install/repair/uninstall helpers. |
+| **`RemyMaster-1.2-Core.rar`** | ~111 MB | **Yes** | Launcher, runtime hook, Doctor tool, HD textures, HD 2D/UI images, remastered music and dialogue, cutscene support, and the install/repair/uninstall helpers. |
 | **`RemyMaster-1.0-HD-Cutscenes.part1.rar` … `part4.rar`** | ~7.1 GB total | **Optional** | All 26 cutscenes upscaled to 2048 px. Unchanged since 1.0 — download from the [v1.0 release page](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0). |
 
 The Core download is a complete remaster on its own. The HD-cutscene pack is a bonus for people who want sharper movies. Skip it and the game plays its original cutscene videos.
@@ -43,7 +43,7 @@ Inside it you should see the `Rat\` and `LIBPC_Common\` folders.
 
 ### Step 2 — Extract Core into it
 
-Right-click `RemyMaster-1.1-Core.rar` → **Extract to...** → pick your game folder. Click **Yes** when Windows asks to merge folders.
+Right-click `RemyMaster-1.2-Core.rar` → **Extract to...** → pick your game folder. Click **Yes** when Windows asks to merge folders.
 
 When you are done, the folder looks like this:
 
@@ -78,12 +78,12 @@ Double-click **`install.bat`** in the game folder. It checks the files, saves yo
 
 Double-click **`RemyMaster.exe`** and press **Play Ratatouille**.
 
-- The first start writes `remymaster.log` next to `RemyMaster.exe`. On the verified 2007 PC executable, a healthy launch ends with `done: 34 ok, 0 failed` and `READY`.
+- The first start writes `remymaster.log` next to `RemyMaster.exe`. On either verified 2007 PC executable, a healthy launch ends with `done: 34 ok, 0 failed` and `READY`.
 - The status card in the launcher shows your build result:
-  - **Green** — verified 2007 PC executable, full remaster.
+  - **Green** — verified build: `2007 PC no-CD variant (49/49 sites)` or `2007 PC original disc (48/49 sites)`. Full remaster.
   - **Amber** — unknown file with the same 49-site layout; normal mode. Not yet seen on a real file.
   - **Red** — unknown layout; the game runs in vanilla safe mode until you try Compatibility mode or report the build.
-  - **Original disc executable?** It shows red. Tick **Compatibility mode (untested builds)** — our 1080p test booted and rendered with one optional patch skipped.
+  - **Used 1.1 before?** 1.1 called the no-CD file “Retail 2007 PC” and showed the original disc executable as red/unknown. 1.2 names both verified builds accurately and supports both.
 - Shipped defaults are safe on any monitor: **borderless at your desktop resolution**, FOV **100**, 165 FPS cap, HD textures, HD 2D/UI, remastered audio, FPS counter.
 - **4K (3840 × 2160) owners:** if `Desktop (auto)` does not fill the screen (common with Windows display scaling), pick the **3840 × 2160 (4K)** preset. Keep FOV at 100. If your panel is 60 Hz, tick **VSync** or choose a 60 FPS cap.
 - **21:9 ultrawide owners:** set Resolution to **3440 × 1440** and FOV to **112**.
@@ -110,7 +110,7 @@ Good to know:
 ## 6. Check that everything worked
 
 - [ ] The launcher opens with the Remy artwork and the option cards.
-- [ ] The status card shows a green build message on the verified retail build.
+- [ ] The status card shows a green build message (either verified 2007 PC executable).
 - [ ] Pressing Play starts the game borderless at your desktop resolution (or your chosen resolution).
 - [ ] Textures, menu images and music sound upgraded.
 - [ ] (If installed) the intro movies look sharp.
@@ -122,13 +122,13 @@ Good to know:
 |---|---|
 | Textures still look original | Make sure `_hd\` and `_hd_2d\` sit next to `RemyMaster.exe`, and that **HD texture pack** is ticked in the launcher. |
 | Text looks small or soft | That is the game's original font at its original size — this is intended. A sharper HD text option is on the roadmap. |
-| Launcher says “Build: unknown layout” | Your `overlay.exe` is not the fully verified file, so the game runs in vanilla safe mode. If yours is the original disc executable, tick **Compatibility mode (untested builds)** — it booted at 1080p in testing. For any other build, tick Compatibility mode to try it and share a build report. |
-| Original disc asks “Please insert the Disney/Pixar Ratatouille Game Disc” | You are in vanilla safe mode (no patches). Tick **Compatibility mode (untested builds)** in the launcher and press Play again. |
+| Launcher says “Build: unknown layout” | Your `overlay.exe` is not one of the two verified 2007 PC files, so the game runs in vanilla safe mode. Tick **Compatibility mode (untested builds)** to try signature relocation, and share a build report. |
+| “Please insert the Disney/Pixar Ratatouille Game Disc” | You are running unpatched vanilla: either the game was started directly (`Rat\overlay.exe`), or your `overlay.exe` is an unknown build in safe mode. Start with **RemyMaster.exe**; if the status card is red, tick **Compatibility mode (untested builds)** or share a build report. |
 | Log says `WARNING unknown build layout` | Same as above — vanilla safe mode, nothing was changed. |
 | Compatibility mode skips some patches | Those parts could not be matched safely on your build; the rest still apply. Share a build report so they can be mapped. |
 | Cutscenes look original | Run `cutscenes.bat /status`. HD cutscenes need `_cutscenes\` next to `Rat\`, the proxy enabled, and the original `.bik` movies in `Rat\VIDEOS\NTSC\`. |
 | “Insert the game disc” / disc error | Start the game through `RemyMaster.exe` — it removes the disc check. |
-| `remymaster.log` shows `FAIL` on the verified retail build | Run `RemyMaster-Doctor.exe` (or click **Save build report**) and attach the report to a GitHub issue. If `Rat\overlay.exe` was modified, restore it from your original game copy. |
+| `remymaster.log` shows `FAIL` on a verified build | Run `RemyMaster-Doctor.exe` (or click **Save build report**) and attach the report to a GitHub issue. If `Rat\overlay.exe` was modified, restore it from your original game copy. |
 | Game does not fill a 4K screen (blurry or boxed) | Pick **3840 × 2160 (4K)** and FOV **100** in the launcher. Windows display scaling can make `Desktop (auto)` choose a smaller size. |
 | Game does not appear or crashes | Try **Windowed** mode in the launcher, update your GPU driver, and check the last lines of `remymaster.log`. If Compatibility mode is on, turn it off — vanilla safe mode is the fallback. |
 | “File corrupted” when saving | `Rat\thumb.png` is missing. Copy it back from your original game files. |
@@ -146,7 +146,7 @@ Good to know:
 
 - **Is this official?** No. RemyMaster is a free, non-commercial fan project, not affiliated with Pixar, Disney, THQ or Asobo Studio. You need to own the game.
 - **What is in the download?** Only our own code and generated packs (AI-upscaled textures, remastered audio, cutscene frames). No game executables, levels or original movie files.
-- **I have a different PC build — will it work?** Not guaranteed. Only the 2007 PC executable with SHA-256 starting `93B29AC6…` is fully verified. The original disc executable (SHA-256 starting `62488A01…`) runs in vanilla safe mode by default and booted at 1080p with Compatibility mode ticked (one optional patch skipped). Any other build starts in vanilla safe mode; Compatibility mode is experimental. See sections 1 and 10.
+- **I have a different PC build — will it work?** Not guaranteed. Two 2007 PC executables are fully verified: the no-CD variant (SHA-256 starting `93B29AC6…`) and the original disc executable (SHA-256 starting `62488A01…`). Both pass the same tests at 1080p, 1440p, 3440×1440 and 4K. Any other build starts in vanilla safe mode; Compatibility mode is experimental. See sections 1 and 10.
 - **What does the build report contain?** Only hashes, file sizes and compatibility check results. No game files and no personal data. It is a plain text file you can read before sharing.
 - **Is it safe?** Yes. Open source on GitHub, no online features, no telemetry, and nothing is installed outside your game folder.
 - **4K / 2160p monitor or TV?** Yes — pick **3840 × 2160 (4K)** and FOV **100** in the launcher if `Desktop (auto)` picks a smaller size.
@@ -159,10 +159,10 @@ Good to know:
 
 Run **`RemyMaster-Doctor.exe`** (double-click it in the suite folder) or click **Save build report** in the launcher. Both write `RemyMaster-diagnostics.txt` next to the suite. It contains your `Rat\overlay.exe` hash and size, the compatibility check results and your installed files.
 
-If your build is not the retail one, or something is not working, [open an issue](https://github.com/sankoha/ratatouille-remaster/issues) and include:
+If your build is not one of the two verified ones, or something is not working, [open an issue](https://github.com/sankoha/ratatouille-remaster/issues/new?template=build-report.yml) (the **Build report / unsupported copy** form) and include:
 
 1. `RemyMaster-diagnostics.txt`
 2. `remymaster.log` from one launch (and, if you tried it, one launch with Compatibility mode ticked)
 3. Where your copy came from (for example “EU retail DVD”, “Russian localisation”, “demo”)
 
-Please do **not** upload the game executable itself — the report and log are enough to identify the build. Verified builds are listed in [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md).
+If you have Python, `python tools\check_build_report.py RemyMaster-diagnostics.txt remymaster.log` (from the GitHub repository) prints a quick summary and tells you whether the hash is already verified. Please do **not** upload the game executable itself — the report and log are enough to identify the build. Verified builds are listed in [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md).

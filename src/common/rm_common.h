@@ -126,12 +126,20 @@ struct RmKnownBuild {
 };
 static const RmKnownBuild kRmKnownBuilds[] = {
     {
-        "retail-2007-pc",
-        "Retail 2007 PC (verified)",
+        "pc-2007-nocd",
+        "2007 PC no-CD variant",
         4339232ULL,
         "93b29ac6df5f12a1c2af894cb2b44fe037d39e26c7fa08a50137410d4d943a47",
         0x45E000u,
-        "Original 2007 retail overlay.exe; all patch sites verified."
+        "Common 2007 PC no-CD executable (TNT Forever! header marker); all 49 sites at the verified RVAs; stability matrix 4/4."
+    },
+    {
+        "pc-2007-disc",
+        "2007 PC original disc",
+        4339232ULL,
+        "62488a0178be255bb15e37d2d88c90746b0f6602ddccd3340575e0728437ca73",
+        0x45E000u,
+        "Unmodified retail disc executable; 48/49 sites at the verified RVAs; disc.bypass3 is already applied (EB); stability matrix 4/4."
     },
 };
 static const int kRmKnownBuildCount = static_cast<int>(sizeof(kRmKnownBuilds) / sizeof(kRmKnownBuilds[0]));
@@ -219,7 +227,7 @@ inline bool rm_sig_matches(const unsigned char* p, const RmSiteDef* s) {
     return true;
 }
 
-// Count how many known sites match the retail layout at their expected RVAs.
+// Count how many known sites match the verified layout at their expected RVAs.
 inline int rm_layout_matches(const unsigned char* base, DWORD size) {
     int hits = 0;
     for (int i = 0; i < kRmSiteCount; ++i) {
@@ -437,10 +445,10 @@ inline bool rm_analyze_file(const char* exe_path, RmBuildAnalysis* a) {
     } else if (a->sites_at_rva == a->sites_total) {
         a->label[0] = 0;
         a->layout = 2;
-        snprintf(a->label, sizeof(a->label), "Same patch-site layout as the retail 2007 PC build (file hash differs)");
+        snprintf(a->label, sizeof(a->label), "Same patch-site layout as the verified 2007 PC builds (file hash differs)");
     } else {
         a->layout = 0;
-        snprintf(a->label, sizeof(a->label), "Unknown build layout (%d/%d sites match the retail RVA)", a->sites_at_rva, a->sites_total);
+        snprintf(a->label, sizeof(a->label), "Unknown build layout (%d/%d sites match the verified RVA)", a->sites_at_rva, a->sites_total);
     }
     a->ok = true;
     return true;

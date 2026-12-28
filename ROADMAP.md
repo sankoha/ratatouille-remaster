@@ -1,10 +1,23 @@
-# RemyMaster roadmap - after 1.1
+# RemyMaster roadmap - after 1.2
 
-1.0 was released on 2026-12-26 (launcher v0.6b, hook v0.9). **1.1 "Works
-Everywhere"** was released on 2026-12-28 (launcher v0.7, hook v0.10) and adds
+1.0 was released on 2026-12-26 (launcher v0.6b, hook v0.9). 1.1 "Works
+Everywhere" was released on 2026-12-28 (launcher v0.7, hook v0.10) and added
 multi-build safety, the Doctor/report tooling, installer helpers and the
-stability matrix. Everything still open is listed below, roughly in priority
-order. Nothing here is promised for a specific date.
+stability matrix. **1.2 "Verified Builds"** was released on 2026-12-28
+(launcher v0.8, hook v0.11, Doctor v1.2) and verifies both the no-CD and the
+original disc 2007 PC executables. Everything still open is listed below,
+roughly in priority order. Nothing here is promised for a specific date.
+
+## Done in 1.2
+- Second verified build: the original disc executable (`62488A01...`, 48/49
+  sites) added to `kRmKnownBuilds`; the already-present `disc.bypass3` jump is
+  accepted as `already applied (no change needed)` instead of `FAIL`.
+- Accurate build labels everywhere: "2007 PC no-CD variant" and "2007 PC
+  original disc" replace the misleading "Retail 2007 PC" / "retail layout".
+- Stability matrix 4/4 PASS on both verified builds (1080p, 1440p, 3440x1440
+  FOV 112, 4K - 34 ok, 0 failed, READY, device + dump match).
+- `tools\check_build_report.py` and the GitHub issue form **Build report /
+  unsupported copy**.
 
 ## Done in 1.1
 - Build fingerprint (SHA-256 + size), 49-site masked signature table and
@@ -14,7 +27,7 @@ order. Nothing here is promised for a specific date.
 - `RemyMaster-Doctor.exe`, launcher build verdict, **Save build report**,
   `docs/TESTED-BUILDS.md`.
 - `install.bat` repair/options, `cutscenes.bat`, `uninstall.bat`.
-- `tools/stability_matrix.ps1`: 4/4 profiles PASS on the retail build.
+- `tools/stability_matrix.ps1`: 4/4 profiles PASS on the verified no-CD build.
 
 ## P1 - visible polish (next update)
 1. **HD / crisp text (deferred after 1.0, still open).** The owner reviewed
@@ -70,15 +83,17 @@ order. Nothing here is promised for a specific date.
 10. **Cutscene movie supply.** `Rat\VIDEOS\NTSC\*.bik` (disc 2 data) cannot
     be redistributed; document the cleanest way for owners of other releases
     to supply them, and keep the native-frame fallback when they are absent.
-11. **More tested builds.** Community build reports from
-    `RemyMaster-diagnostics.txt` -> rows in `docs/TESTED-BUILDS.md` and, where
-    justified, new entries in `kRmKnownBuilds`. First real second build tested
-    2026-12-28: the original disc executable (`62488A01...`, 48/49) boots and
-    renders at 1080p under Compatibility mode with `32 ok, 1 failed` (one
-    skipped site); need tests at other resolutions, a play-through and more
-    real builds. Also rename the 1.1 "Retail 2007 PC"/"retail layout" labels
-    (the verified hash is a common no-CD variant, not the unmodified disc
-    file). Compatibility mode stays experimental until then.
+11. **More tested builds.** Two 2007 PC executables are verified (no-CD
+    variant `93B29AC6...`, original disc `62488A01...`). Real builds from
+    other releases (localisations, recompiles, demos, repacks) are still
+    needed: community reports from `RemyMaster-diagnostics.txt` +
+    `remymaster.log` (checked with `tools\check_build_report.py`, sent via the
+    **Build report / unsupported copy** issue form) -> rows in
+    `docs/TESTED-BUILDS.md` and, where justified, new entries in
+    `kRmKnownBuilds`. Until then Compatibility mode stays experimental, and
+    the two verified builds still need a full play-through (the stability
+    matrix covers boot, patch log, D3D9 device and first rendered frame at
+    four resolutions).
 
 ## P3 - engineering & tooling
 12. **Automated test pass.** Repeatable `_test2d` scripted run (intro, legal,

@@ -113,25 +113,25 @@ static void print_log_summary(const std::string& log_path) {
 }
 
 static void analyze_sites(const RmBuildAnalysis& a, bool verbose) {
-    out("  patch sites: %d/%d match the retail RVA, %d/%d have a unique signature somewhere",
+    out("  patch sites: %d/%d match the verified RVA, %d/%d have a unique signature somewhere",
         a.sites_at_rva, a.sites_total, a.sites_relocatable, a.sites_total);
-    if (a.layout == 1 || a.layout == 2) return;
-    out("  sites that do NOT match the retail RVA:");
+    if (a.layout == 2 || (a.layout == 1 && a.sites_at_rva == a.sites_total)) return;
+    out("  sites that do NOT match the verified RVA:");
     int shown = 0;
     for (int i = 0; i < a.sites_total; ++i) {
         const RmSiteCheck& c = a.checks[i];
         if (c.at_rva) continue;
         const RmSiteDef& s = kRmSites[i];
         if (c.scan_hits == 1)
-            out("    %-26s retail rva 0x%06lX -> signature found once at 0x%06lX", s.name, s.rva, c.found_rva);
+            out("    %-26s verified rva 0x%06lX -> signature found once at 0x%06lX", s.name, s.rva, c.found_rva);
         else
-            out("    %-26s retail rva 0x%06lX -> signature hits: %d", s.name, s.rva, (int)c.scan_hits);
+            out("    %-26s verified rva 0x%06lX -> signature hits: %d", s.name, s.rva, (int)c.scan_hits);
         if (verbose && shown < 24) {
             const unsigned char* p = rm_pe_ptr(&a.pe, s.rva, 16);
             if (p) {
                 char hex[16 * 3 + 1]{};
                 for (int k = 0; k < 16; ++k) snprintf(hex + k * 3, 4, "%02X ", p[k]);
-                out("      bytes at retail rva: %s", hex);
+                out("      bytes at verified rva: %s", hex);
             }
             ++shown;
         }
@@ -207,7 +207,7 @@ int main(int argc, char** argv) {
     GetLocalTime(&st);
     out("RemyMaster Doctor - diagnostics report");
     out("Generated: %04d-%02d-%02d %02d:%02d:%02d (local time)", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
-    out("Doctor:    RemyMaster-Doctor.exe v1.1 (build fingerprint + diagnostics)");
+    out("Doctor:    RemyMaster-Doctor.exe v1.2 (build fingerprint + diagnostics)");
     {
         char self[MAX_PATH]{};
         GetModuleFileNameA(nullptr, self, MAX_PATH);
@@ -238,7 +238,7 @@ int main(int argc, char** argv) {
             out("  size: %llu bytes   sha256: %s", a.file_size, a.sha256);
             out("  PE: image base 0x%08lX, size_of_image 0x%lX, timestamp 0x%08lX, checksum 0x%08lX",
                 a.pe.image_base, a.pe.size_of_image, a.pe.timestamp, a.pe.checksum);
-            out("  sites: %d/%d match the retail layout at the expected RVAs", a.sites_at_rva, a.sites_total);
+            out("  sites: %d/%d match the verified layout at the expected RVAs", a.sites_at_rva, a.sites_total);
             if (a.layout == 1) out("  VERDICT: VERIFIED BUILD - %s", a.label);
             else if (a.layout == 2) out("  VERDICT: SUPPORTED LAYOUT - %s", a.label);
             else out("  VERDICT: UNKNOWN BUILD LAYOUT - runs vanilla by default; share this report to get it supported");
@@ -301,8 +301,11 @@ int main(int argc, char** argv) {
     out("  * This report contains no game data or personal paths beyond the install folders.");
     out("  * Attach this file to the RemyMaster GitHub issue for unsupported builds; also");
     out("    mention which store/edition/language your Ratatouille PC copy came from.");
-    out("  * Verified build: retail 2007 PC overlay.exe, 4,339,232 bytes,");
-    out("    sha256 93b29ac6df5f12a1c2af894cb2b44fe037d39e26c7fa08a50137410d4d943a47.");
+    out("  * Verified builds: 2007 PC no-CD variant (4,339,232 bytes, sha256");
+    out("    93b29ac6df5f12a1c2af894cb2b44fe037d39e26c7fa08a50137410d4d943a47) and");
+    out("    2007 PC original disc (4,339,232 bytes, sha256");
+    out("    62488a0178be255bb15e37d2d88c90746b0f6602ddccd3340575e0728437ca73).");
+    out("    Other builds run vanilla by default; Compatibility mode is experimental.");
     fclose(g_rep);
     g_rep = nullptr;
 

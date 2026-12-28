@@ -1,78 +1,96 @@
 # Tested builds - `Rat\overlay.exe`
 
-**Short answer: RemyMaster is not verified on every copy of Ratatouille.**
-Only one PC executable is fully verified. Every executable is fingerprinted and
-checked before anything is written; untested ones fall back to running vanilla
-instead of being patched "blind". That fallback makes it *safe* to try on other
-copies - it is not a promise that the remaster works on all of them.
+**Two 2007 PC executables are fully verified in 1.2 — not every copy of the game.**
+Every executable is fingerprinted and checked before anything is written;
+untested ones fall back to running vanilla instead of being patched "blind".
+That fallback makes it *safe* to try on other copies - it is not a promise
+that the remaster works on all of them.
 
-> **Note on labels.** The 1.1 binaries call the verified file "Retail 2007 PC"
-> and matching sites "retail layout". That label refers to the hash
-> `93B29AC6...` below, which is a common pre-patched (no-CD) 2007 PC executable:
-> it carries a `TNT Forever!` header marker and modified disc-check code. The
-> unmodified disc executable is a different file (`62488A01...`). The labels
-> are misleading and are planned to be renamed in the next release.
+> **What changed from 1.1.** 1.1 called the hash `93B29AC6...` "Retail 2007 PC"
+> and the sites "retail layout". It is actually a common pre-patched **no-CD**
+> executable (it carries a `TNT Forever!` header marker and modified disc-check
+> code). 1.2 names it **"2007 PC no-CD variant"**, adds the unmodified disc
+> executable (`62488A01...`) as a second verified build **"2007 PC original
+> disc"**, and replaces "retail" with "verified" in the status and diagnostic
+> strings. The optional mapping table `kRmKnownBuilds` lives in
+> `src/common/rm_common.h`.
 
 ## Verdicts
 
-| Verdict | How it is decided | What the hook does | Launcher status card |
+| Verdict | How it is decided | What the hook does | Launcher status card (v0.8) |
 |---|---|---|---|
-| **Verified build** | File size + SHA-256 matches an entry in `kRmKnownBuilds` (`src/common/rm_common.h`) | All 49 patch sites at their verified RVAs; normal mode | green `Build verified: retail 2007 PC (49/49 sites)` (1.1 label) |
-| **Same patch-site layout** | File hash is unknown, but all 49 site signatures match at the verified RVAs in memory | Normal mode, identical patch addresses (`same patch-site layout as retail -> normal mode`) | amber `Build: retail layout, untested file hash` |
+| **Verified build** | File size + SHA-256 matches an entry in `kRmKnownBuilds` (`src/common/rm_common.h`) | All patch sites at their verified RVAs; normal mode. A site whose bytes already equal the target is accepted as `already applied (no change needed)` | green `Build verified: 2007 PC no-CD variant (49/49 sites)` or green `Build verified: 2007 PC original disc (48/49 sites)` |
+| **Same patch-site layout** | File hash is unknown, but all 49 site signatures match at the verified RVAs in memory | Normal mode, identical patch addresses (log: `same patch-site layout as the verified builds -> normal mode`) | amber `Build: verified layout, untested file hash` |
 | **Unknown layout** | Fewer than 49 signatures match at the verified RVAs | **Vanilla safe mode** by default: no byte is written, game starts unpatched. With `compat_mode=1` (launcher checkbox / ini / `REMYMASTER_COMPAT=1`): each missing site is relocated by its unique masked signature; non-unique or missing sites are skipped and logged | red `Build: unknown layout (N/49) - vanilla safe mode` |
 
 No unknown build is ever patched "blind": a site is only written after its
 signature matched exactly once, and known-fragile support hooks (fixed
-absolute addresses) stay skipped in compatibility mode.
+absolute addresses) stay skipped in compatibility mode. Unexpected bytes are
+still refused (`FAIL`), including on a verified build.
 
 ## Table of tested builds
 
 | Build | `overlay.exe` size | SHA-256 | Sites at expected RVAs | Result | Evidence |
 |---|---|---|---|---|---|
-| **2007 PC executable, no-CD variant** (the verified "retail 2007 PC" file in 1.1) | 4,339,232 B | `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47` | 49/49 | **Full remaster.** Stability matrix: 4/4 profiles PASS (34 ok, 0 failed, READY, D3D9 device + back-buffer dump match) | `tools\stability_matrix.ps1`, 2026-12-28: 1920x1080, 2560x1440, 3440x1440 (FOV 112), 3840x2160 |
-| **Original retail disc executable** (unmodified; asks for the game disc in vanilla) | 4,339,232 B | `62488A0178BE255BB15E37D2D88C90746B0F6602DDCCD3340575E0728437CA73` | 48/49 | **Vanilla safe mode:** `done: 0 ok, 0 failed`, READY, then the game shows "Please insert the Disney/Pixar Ratatouille Game Disc" and never creates a D3D9 device (stays unpatched, as designed). **Compatibility mode:** `done: 32 ok, 1 failed`, READY, `d3d9 device: 1920x1080`, back-buffer dump 1920x1080 - it boots and renders the game; only `disc.bypass3` is skipped (reported as `FAIL ... site skipped` because its signature starts with the already-patched byte `EB`). Tested at 1080p only; not played through | `tools\stability_matrix.ps1` in an isolated 1080p suite (game copy on `E:`), 2026-12-28; 50 bytes differ from the verified file, all around the disc check / header |
-| File with the same 49-site layout but a different hash | any | any hash not listed | 49/49 | Normal mode by design; **not yet observed on a real file** - send a report to get it listed | layout rule only |
-| Synthetic relocation test build (`overlay_cave`, made only by dev test scripts) | 4,345,856 B | `870a770ff171449fb94cbd7f47318a9662d17d22a6bcec3d26b8466267b31d65` | 45/49 | **Safe mode:** `done: 0 ok, 0 failed`, READY, game runs vanilla. **Compatibility mode:** 3 sites relocated by signature, 1 skipped (no unique signature), `done: 33 ok, 0 failed`, READY, D3D9 device 1920x1080 | dev-only scripts, 2026-12-28 (not in the repo) |
+| **2007 PC executable, no-CD variant** (called "Retail 2007 PC" in 1.1) | 4,339,232 B | `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47` | 49/49 | **Verified - full remaster.** Stability matrix: 4/4 profiles PASS (34 ok, 0 failed, READY, D3D9 device + back-buffer dump match); Doctor: `VERIFIED BUILD - 2007 PC no-CD variant` | `tools\stability_matrix.ps1` (hook v0.11 + launcher v0.8), 2026-12-28: 1920x1080, 2560x1440, 3440x1440 (FOV 112), 3840x2160 |
+| **2007 PC original disc executable** (unmodified; asks for the game disc in vanilla) | 4,339,232 B | `62488A0178BE255BB15E37D2D88C90746B0F6602DDCCD3340575E0728437CA73` | 48/49 | **Verified - full remaster.** Stability matrix: 4/4 profiles PASS (34 ok, 0 failed, READY, D3D9 device + back-buffer dump match). `disc.bypass3` is already patched in this file (`EB 7D ...` at RVA `0x255015`), logged as `already applied (no change needed)`; the other 33 sites are written normally. Doctor: `VERIFIED BUILD - 2007 PC original disc` | `tools\stability_matrix.ps1` (hook v0.11 + launcher v0.8), 2026-12-28: same four profiles; log `original-disc-6248-4k.log`; 50 bytes differ from the no-CD file, all around the disc check / header |
+| File with the same 49-site layout but a different hash | any | any hash not listed | 49/49 | Normal mode by design; **not yet seen on a real file** - send a report to get it listed | layout rule only |
+| Synthetic relocation test build (`overlay_cave`, made only by dev test scripts) | 4,345,856 B | `870a770ff171449fb94cbd7f47318a9662d17d22a6bcec3d26b8466267b31d65` | 45/49 | **Safe mode:** `done: 0 ok, 0 failed`, READY, game runs vanilla. **Compatibility mode:** 3 sites relocated by signature, 1 skipped (no unique signature), `done: 33 ok, 0 failed`, READY, D3D9 device 1920x1080 | dev-only test with hook v0.10, 2026-12-28 (not in the repo; relocation logic unchanged in v0.11) |
 | Any other localized / recompiled / demo build | ? | ? | ? | Vanilla safe mode by default; Compatibility mode is experimental and not guaranteed to work | **needed: community reports** |
 
-### What the original disc executable proved (real second build)
+### How the original disc executable was verified
 
-The backup copy of the original disc executable (`62488A01...`) is the same
-4,339,232-byte file as the verified one except for 50 bytes: a `TNT Forever!`
-header marker and modified disc-check code in the verified file (it is a
-pre-patched no-CD build), and the real disc-check code plus a different branch
-at `disc.bypass3` in the original. Doctor reports 48/49 sites at the expected
-RVAs and 0 unique relocation hits for `disc.bypass3`.
+The backup copy of the unmodified disc executable (`62488A01...`) is the same
+4,339,232-byte file as the no-CD one except for 50 bytes: the no-CD file has a
+`TNT Forever!` header marker and modified disc-check code, while the original
+has the real disc-check code plus a different branch at `disc.bypass3`
+(`7D` conditional branch instead of the patched `EB` jump in the no-CD file).
 
-- **Vanilla safe mode (default):** `WARNING unknown build layout - all patches
-  skipped, game runs vanilla`, `done: 0 ok, 0 failed`, `READY` - and the game
-  then shows *"Please insert the Disney/Pixar Ratatouille Game Disc."* Nothing
-  was modified; the remaster is simply not applied.
-- **Compatibility mode (`REMYMASTER_COMPAT=1`), isolated 1080p copy:**
+- **Under 1.1** the file was classified as unknown (48/49 sites). Vanilla safe
+  mode wrote nothing (`done: 0 ok, 0 failed`, `READY`) and the game showed
+  *"Please insert the Disney/Pixar Ratatouille Game Disc."*; Compatibility mode
+  booted and rendered at 1080p with `done: 32 ok, 1 failed` because the
+  `disc.bypass3` signature starts with the already-patched `EB` byte.
+- **Under 1.2** the file is a verified build (`kRmKnownBuilds`, id
+  `pc-2007-disc`). The hook recognises that the target bytes of `disc.bypass3`
+  are already present at RVA `0x255015` and accepts the site without writing
+  anything; every other site is applied normally. Doctor v1.2 on this file:
   ```
-  note  build check                    48/49 patch sites match the retail layout at the expected RVAs
-  FAIL  disc.bypass3               signature not found - site skipped
-  info  compat_mode                  ON: relocated 0 sites, 1 skipped (experimental - report results)
-  FAIL  disc.bypass3             site has no unique signature on this build - skipped
-  skip  disc.media_dir                 (compat mode: data buffer address unknown)
-  ...
-  done: 32 ok, 1 failed
+  sites: 48/49 match the verified layout at the expected RVAs
+  VERDICT: VERIFIED BUILD - 2007 PC original disc
+  patch sites: 48/49 match the verified RVA, 0/49 have a unique signature somewhere
+  sites that do NOT match the verified RVA:
+    disc.bypass3               verified rva 0x255015 -> signature hits: 0
+      bytes at verified rva: EB 7D 8B C6 8D 50 01 8D 64 24 00 8A 08 83 C0 01 
+  ```
+- **Isolated stability matrix, 2026-12-28 (hook v0.11 + launcher v0.8, game copy
+  on `E:`):**
+  ```
+  Profile    Status Ok Failed Ready Device    Dump
+  1080p-16x9 PASS   34      0  True 1920x1080 1920x1080
+  1440p-16x9 PASS   34      0  True 2560x1440 2560x1440
+  1440p-21x9 PASS   34      0  True 3440x1440 3440x1440
+  2160p-4k   PASS   34      0  True 3840x2160 3840x2160
+  ```
+  Key log lines (4K run):
+  ```
+  RemyMaster hook v0.11 starting
+  build: 2007 PC original disc (sha256 62488a0178be255bb15e37d2d88c90746b0f6602ddccd3340575e0728437ca73, 4339232 bytes)
+  ok    disc.bypass3             rva 0x255015 already applied (no change needed)
+  done: 34 ok, 0 failed
   READY
-  info  d3d9 device: 1920x1080 fmt=21 windowed=1 ...
+  info  d3d9 device: 3840x2160 fmt=21 windowed=1 ...
   ```
-  The 1920x1080 back-buffer dump was captured; boot and first rendered frame
-  work. `done: 32 ok, 1 failed` is the honest count (the skipped
-  `disc.bypass3` site is reported as `FAIL`), so this build is usable in
-  Compatibility mode but not "fully verified". Not tested at other
-  resolutions; the missing `disc.bypass3` and skipped fixed-address hooks may
-  matter later in the game.
+  The same matrix passed 4/4 on the no-CD executable (`93B29AC6...`, 49/49,
+  `done: 34 ok, 0 failed`). The matrix checks boot, patch log, D3D9 device size
+  and a first rendered frame; it is not a full play-through.
 
 ### What the synthetic test build proved
 
-`overlay_cave.exe` is a copy of the verified exe in which three 32-bit float
+`overlay_cave.exe` is a copy of the no-CD exe in which three 32-bit float
 constants in `.rdata` were changed to other valid values and their original
 site bytes were copied into a new read-write section `.rmcav` (code untouched;
-game boots normally).
+game boots normally). Tested with hook v0.10 in 1.1:
 
 - Safe mode: 45/49 signatures matched the expected RVAs, so the layout was
   classified unknown and **all patches were skipped**: `done: 0 ok, 0 failed`,
@@ -90,6 +108,7 @@ game boots normally).
   READY
   info  d3d9 device: 1920x1080 fmt=21 windowed=1 ...
   ```
+  (1.2 renames "retail layout" to "verified layout" in those log lines.)
 - `RemyMaster-Doctor.exe` on the same file reports
   `VERDICT: UNKNOWN BUILD LAYOUT` and lists each mismatching site with its
   relocated RVA (or `signature hits: 0` when it cannot be relocated).
@@ -101,14 +120,16 @@ game boots normally).
 2. Run it (or press the link). It writes `RemyMaster-diagnostics.txt` with the
    `overlay.exe` size/SHA-256, PE header fields, the 49-site match table and
    your installed files. It contains no game files and no personal data.
-3. Run the game once in vanilla safe mode, and if you want to try it, once
+3. Optionally check it with `python tools\check_build_report.py
+   RemyMaster-diagnostics.txt remymaster.log` from the GitHub repository.
+4. Run the game once in vanilla safe mode, and if you want to try it, once
    with **Compatibility mode (untested builds)** ticked. Keep both
    `remymaster.log` files.
-4. Open a GitHub issue and attach the report and logs. Do **not** upload the
-   game executable itself.
+5. Open a GitHub issue with the **Build report / unsupported copy** form and
+   attach the report and logs. Do **not** upload the game executable itself.
 
-Once a build has been tested it gets a row in the table above; if its layout
-matches a verified build it may be added as a known build in
-`src/common/rm_common.h`. To regenerate the 49-site signature table after
-adding hook patches: `python tools\gen_sites.py` (reads the verified reference
-`overlay.exe` and `src\hook\hook.cpp`).
+Once a build has been tested it gets a row in the table above; if it is the
+unmodified executable of another release and its layout is understood, it may
+be added as a known build in `src/common/rm_common.h`. To regenerate the
+49-site signature table after adding hook patches: `python tools\gen_sites.py`
+(reads the verified reference `overlay.exe` and `src\hook\hook.cpp`).

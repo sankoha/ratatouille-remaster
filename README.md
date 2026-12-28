@@ -35,7 +35,7 @@ Head to the **[Releases page](https://github.com/sankoha/ratatouille-remaster/re
 
 | File | Size | What it is |
 |---|---|---|
-| **`RemyMaster-1.1-Core.rar`** | ~111 MB | **Required.** Everything you need: launcher, HD textures, HD menu art, remastered audio, cutscene support and install/repair tools. |
+| **`RemyMaster-1.2-Core.rar`** | ~111 MB | **Required.** Everything you need: launcher, HD textures, HD menu art, remastered audio, cutscene support and install/repair tools. |
 | **`RemyMaster-1.0-HD-Cutscenes.part1–4.rar`** | ~7.1 GB total | **Optional.** All 26 cutscenes upscaled to 2048 px. Unchanged since 1.0 — get it from the [v1.0 release](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0). |
 
 The Core download is a complete remaster on its own. Skip the big cutscene pack if you are happy with the original cutscenes — the game still works normally.
@@ -49,7 +49,7 @@ The Core download is a complete remaster on its own. Skip the big cutscene pack 
 
 ## 🚀 Install in 3 steps
 
-1. **Extract `RemyMaster-1.1-Core.rar`** into your Ratatouille game folder (the one with `Rat\overlay.exe` inside). Merge folders when Windows asks.
+1. **Extract `RemyMaster-1.2-Core.rar`** into your Ratatouille game folder (the one with `Rat\overlay.exe` inside). Merge folders when Windows asks.
 2. **Run `install.bat`** once from that folder. It saves your original Bink decoder and sets up the HD-cutscene support. If the game is in `C:\Program Files (x86)`, right-click `install.bat` → **Run as administrator**.
 3. **Start `RemyMaster.exe`** and press **Play Ratatouille**. Use this from now on instead of `Rat\overlay.exe`.
 
@@ -63,15 +63,15 @@ The full step-by-step guide, quick fixes and FAQ are in **[INSTALL.md](INSTALL.m
 
 ## 🎮 Does it work with my copy?
 
-**One PC executable is fully verified today — not every copy.** RemyMaster checks your `Rat\overlay.exe` before changing anything and falls back safely when it does not recognise the file:
+**Two 2007 PC executables are fully verified today — not every copy.** RemyMaster checks your `Rat\overlay.exe` before changing anything and falls back safely when it does not recognise the file:
 
 | Your `Rat\overlay.exe` | What happens |
 |---|---|
-| **2007 PC release**, SHA-256 starts `93B29AC6…` (the verified 2007 PC executable) | ✅ **Verified** — full remaster, tested at 1080p, 1440p, 3440×1440 and 4K |
-| **Original disc executable**, SHA-256 starts `62488A01…` (asks for the DVD in vanilla) | 🛡️ **Vanilla safe mode** by default (still asks for the disc). With **Compatibility mode** ticked it was tested at 1080p: the game boots and renders, with one optional patch skipped |
+| **2007 PC executable, no-CD variant**, SHA-256 starts `93B29AC6…` (carries a `TNT Forever!` header marker) | ✅ **Verified** — full remaster, tested at 1080p, 1440p, 3440×1440 and 4K |
+| **Original 2007 PC disc executable**, SHA-256 starts `62488A01…` (the unmodified file that asks for the game disc) | ✅ **Verified** — full remaster, tested at 1080p, 1440p, 3440×1440 and 4K. The disc-check patch is already present in this file, so RemyMaster says so in the log instead of rewriting it |
 | Any other PC build | 🛡️ **Vanilla safe mode** — nothing is changed and the game runs as normal. **Compatibility mode** is experimental and not guaranteed to work |
 
-So the first executable gets the full remaster; other copies are **safe** (nothing is patched blind) but full support is not promised. The launcher shows the result in its status card. You can also run `RemyMaster-Doctor.exe` or click **Save build report**, then share the report in a GitHub issue. It contains only hashes, file sizes and compatibility checks — no game files and no personal data. See [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md) for test details.
+So both 2007 executables above get the full remaster; other copies are **safe** (nothing is patched blind) but full support is not promised. The launcher shows the result in its status card. You can also run `RemyMaster-Doctor.exe` or click **Save build report**, then share the report in a GitHub issue. It contains only hashes, file sizes and compatibility checks — no game files and no personal data. See [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md) for test details and [CHANGELOG.md](CHANGELOG.md) for what changed from 1.1 (which called the no-CD file “Retail 2007 PC”).
 
 ## 🔧 Need help?
 
@@ -106,7 +106,7 @@ Our own code is released under the MIT License — see [LICENSE](LICENSE).
 - `src/common/` — shared build fingerprint, signature table and PE/IAT helpers
 - `src/doctor/` — `RemyMaster-Doctor.exe`: build and installation report
 - `src/binkw32/` — HD cutscene proxy
-- `tools/` — texture/audio/cutscene pipelines, `gen_sites.py`, `stability_matrix.ps1`
+- `tools/` — texture/audio/cutscene pipelines, `gen_sites.py`, `stability_matrix.ps1`, `check_build_report.py`
 - `docs/` — manual and tested-builds table; `packaging/` — player release files
 - `_hd/`, `_hd_2d/`, `build/` — generated HD packs and compiled binaries
 

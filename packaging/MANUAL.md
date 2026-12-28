@@ -9,26 +9,33 @@ Our own remaster tooling for the 2007 Asobo/THQ PC release of Ratatouille
 (`overlay.exe`, the PS2-style game: farm → stream → … → kitchen).
 Built from scratch in this folder.
 
-**Version 1.1 "Works Everywhere" — 2026-12-28.** Launcher **v0.7** + hook DLL
-**v0.10** + `RemyMaster-Doctor.exe` v1.1. Adds safe multi-build handling (SHA-256 build
-fingerprint + 49-site layout check + vanilla safe mode + opt-in compatibility
-mode with signature relocation), Doctor/launcher build reports, installer
-helpers (`install.bat` repair, `cutscenes.bat`, `uninstall.bat`) and the
-automated `tools\stability_matrix.ps1`. Everything from 1.0 is unchanged:
-D3D9 device hooks + dialog-gated runtime 2D/UI bitmap overrides, 4× HD
-textures = our pure-AI v4 pack (326 DDS, cut-out fix) + `_hd_2d\` (6
-AI-upscaled 2D bitmaps: legal plate, title logos, gold frame, chef hat,
-loading painting), all 26 cutscenes restored and AI-upscaled (38,197 frames,
-Bink proxy v0.7), audio remaster, 4K UHD (3840×2160) / 3440×1440 ultrawide /
-165 fps support, in-game modern toggles. HD/crisp text, remaining HUD art and
-quality presets stay in the roadmap.
+**Version 1.2 "Verified Builds" — 2026-12-28.** Launcher **v0.8** + hook DLL
+**v0.11** + `RemyMaster-Doctor.exe` v1.2. Both 2007 PC executables are now
+verified: the common **2007 PC no-CD variant** (`93B29AC6...D943A47`, 49/49
+sites; labelled "Retail 2007 PC" in 1.1) and the unmodified **2007 PC original
+disc** executable (`62488A01...37CA73`, 48/49 sites; its `disc.bypass3` byte is
+already patched, so it is accepted as `already applied` instead of `FAIL`).
+Build labels were corrected in launcher, hook and Doctor; both builds pass the
+4-profile stability matrix (34 ok, 0 failed). Adds `tools\check_build_report.py`
+and the GitHub **Build report / unsupported copy** issue form. Everything from
+1.1/1.0 is unchanged: safe multi-build handling (SHA-256 fingerprint + 49-site
+layout check + vanilla safe mode + opt-in compatibility mode), Doctor/launcher
+build reports, installer helpers (`install.bat` repair, `cutscenes.bat`,
+`uninstall.bat`), `tools\stability_matrix.ps1`, D3D9 device hooks +
+dialog-gated runtime 2D/UI bitmap overrides, 4× HD textures = our pure-AI v4
+pack (326 DDS, cut-out fix) + `_hd_2d\` (6 AI-upscaled 2D bitmaps), all 26
+cutscenes restored and AI-upscaled (38,197 frames, Bink proxy v0.7), audio
+remaster, 4K UHD (3840×2160) / 3440×1440 ultrawide / 165 fps support, in-game
+modern toggles. HD/crisp text, remaining HUD art and quality presets stay in
+the roadmap.
 
-**Player release 1.1 (published 2026-12-28):** `RemyMaster-1.1-Core.rar` plus
-the optional HD-cutscene volumes `RemyMaster-1.0-HD-Cutscenes.part1.rar` ..
-`part4.rar` (unchanged since 1.0; they stay on the v1.0 release page). The
-v1.0 release itself remains published as `RemyMaster-1.0-Core.rar` + the same
-cutscene parts. Summaries are in `CHANGELOG.md`; remaining work is tracked in
-`ROADMAP.md`, verified builds in `docs/TESTED-BUILDS.md`.
+**Player releases (2026-12-28):** 1.2 is `RemyMaster-1.2-Core.rar`; 1.1
+(`RemyMaster-1.1-Core.rar`) and 1.0 (`RemyMaster-1.0-Core.rar`) remain
+published unchanged. The optional HD-cutscene volumes
+`RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` are unchanged since
+1.0 and stay on the v1.0 release page. Summaries are in `CHANGELOG.md`;
+remaining work is tracked in `ROADMAP.md`, verified builds in
+`docs/TESTED-BUILDS.md`.
 
 > **Text size (fixed 2026-12-26 evening):** the experimental **2× UI text
 > scaling at 1440p is retired and off.** It scaled every glyph in the draw
@@ -66,31 +73,31 @@ are listed in the release manifest):
 
 | File | Size | What it is |
 |---|---|---|
-| `RemyMaster-1.1-Core.rar` | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.7, hook `remymaster.dll` v0.10, `RemyMaster-Doctor.exe` v1.1, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
+| `RemyMaster-1.2-Core.rar` | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.8, hook `remymaster.dll` v0.11, `RemyMaster-Doctor.exe` v1.2, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `TESTED-BUILDS.md`, `CHANGELOG.md`, `ROADMAP.md`, `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
 | `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (v1.0 release page; unchanged) | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
 
-> **Supported PC builds (v1.1 - corrected 2026-12-28).** The verified build is
-> the common 2007 PC executable (no-CD variant, `TNT Forever!` header marker)
-> `Rat\overlay.exe`, 4,339,232 bytes, SHA-256
-> `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47`, 49/49
-> sites at the expected RVAs. The 1.1 binaries still label this file "Retail
-> 2007 PC"; the original retail disc executable is a different file
-> (`62488A01...37CA73`, 48/49 sites): vanilla safe mode by default, and in an
-> isolated 1080p test Compatibility mode booted it with `32 ok, 1 failed`
-> (`disc.bypass3` skipped). Any other layout runs **vanilla safe mode** by
-> default (nothing written, log says `WARNING unknown build layout - all
-> patches skipped`), with an opt-in **Compatibility mode** that relocates
-> sites by unique signature. Only `93B29AC6...` is fully verified - "Works
-> Everywhere" means fails safe on untested copies, not full support on every
-> copy. See "Multi-build support" below and `docs/TESTED-BUILDS.md`; report new
+> **Supported PC builds (v1.2).** Two 2007 PC executables are verified, both
+> `Rat\overlay.exe`, 4,339,232 bytes, `SizeOfImage 0x45E000`, 49 patch sites:
+>
+> | Build (v1.2 label) | SHA-256 | Sites at verified RVAs | Notes |
+> |---|---|---|---|
+> | **2007 PC no-CD variant** (1.1 called it "Retail 2007 PC") | `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47` | 49/49 | `TNT Forever!` header marker; modified disc-check code. 4/4 stability profiles PASS. |
+> | **2007 PC original disc** | `62488A0178BE255BB15E37D2D88C90746B0F6602DDCCD3340575E0728437CA73` | 48/49 | Unmodified disc executable; 50 bytes differ from the no-CD file around the header/disc check. `disc.bypass3` at RVA `0x255015` is already `EB 7D ...` (the target byte), logged as `already applied (no change needed)`. 4/4 stability profiles PASS. |
+>
+> Any other layout runs **vanilla safe mode** by default (nothing written, log
+> says `WARNING unknown build layout - all patches skipped`), with an opt-in
+> **Compatibility mode** that relocates sites by unique signature. "Works
+> Everywhere" / "Verified Builds" means the two hashes above are fully
+> verified and untested copies fail safe - not full support on every copy.
+> See "Multi-build support" below and `docs/TESTED-BUILDS.md`; report new
 > builds as described in `INSTALL.txt` section 10.
 
-Install (1.1):
+Install (1.2):
 
-1. Own a legal copy of the PC game. The fully verified target is `Rat\overlay.exe`
-   4,339,232 bytes, SHA-256 `93B29AC6...D943A47` (the original disc executable
-   `62488A01...37CA73` runs via Compatibility mode - see `TESTED-BUILDS.md`).
-2. Extract `RemyMaster-1.1-Core.rar` into the game folder (the one containing
+1. Own a legal copy of the PC game. Both verified targets are `Rat\overlay.exe`
+   4,339,232 bytes: SHA-256 `93B29AC6...D943A47` (no-CD variant) or
+   `62488A01...37CA73` (original disc executable).
+2. Extract `RemyMaster-1.2-Core.rar` into the game folder (the one containing
    `Rat\overlay.exe`), merging folders.
 3. Run `install.bat` once from that folder. It keeps your original Bink
    decoder as `Rat\binkw32_orig.dll` and copies the proxy to
@@ -122,11 +129,11 @@ test suites exist only in the developer's folder.
 ```
 G:\Games\Ratatouille\
   RemyMaster.exe          launcher + settings GUI   <- double-click this
-  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.1)
+  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.2)
   remymaster.dll          runtime hook (x86, injected by the launcher)
   remymaster.ini          settings (the launcher writes it; editable by hand)
   remymaster.log          written by the hook on every launch
-  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.1)
+  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.2)
   install.bat             install / repair helper
   cutscenes.bat           HD cutscene helper (/on, /off, /status)
   uninstall.bat           clean removal helper (v1.1)
@@ -179,12 +186,14 @@ done: 34 ok, 0 failed
 READY
 ```
 
-(Hook v0.10 + launcher v0.7: 34 with the anisotropic sampler, FPS overlay and
+(Hook v0.11 + launcher v0.8: 34 with the anisotropic sampler, FPS overlay and
 audio hooks; 32 when `aniso=0`/`fps_counter=0`. The dormant text-scale hooks
-are not installed at `text_scale=1.00`. On a known or retail-layout build a
-`FAIL` line means a patch found unexpected bytes and was skipped; on an
-unknown build the log instead shows `done: 0 ok, 0 failed` with the vanilla
-safe-mode warning, or `reloc`/`skip` lines in Compatibility mode.)
+are not installed at `text_scale=1.00`. On a verified or verified-layout
+build a `FAIL` line means a patch found unexpected bytes and was skipped
+(a site whose bytes already equal the target is accepted as `already
+applied`, which is what the original disc build logs for `disc.bypass3`);
+on an unknown build the log instead shows `done: 0 ok, 0 failed` with the
+vanilla safe-mode warning, or `reloc`/`skip` lines in Compatibility mode.)
 
 After `READY` the hook logs what it did on the real D3D9 device:
 
@@ -681,7 +690,7 @@ AI v4 | PS2 repaint for 8 matched textures — same artwork in every row;
 PS2 repaints carry the hand-painted detail, AI is a touch crisper on some
 stone/metal). They are 4× PC size and verified.
 
-### Multi-build support, Doctor and compatibility mode (v1.1)
+### Multi-build support, Doctor and compatibility mode (v1.1, extended in v1.2)
 
 **Files:** `src/common/rm_common.h` (header-only: SHA-256, PE32 parser, known
 build table, site signature matching/scanning, import-directory IAT lookup,
@@ -691,19 +700,30 @@ longer masked signature; 64 KB), `tools/gen_sites.py` (Capstone: parses
 `hook.cpp`'s `write_bytes`/`write_u16`/`write_u32`/`install_hook` calls and
 the inline `misc.no_autosave` site, wildcards absolute VA operands and
 context-relative branch offsets; all 49 signatures verified unique on the
-retail exe), `src/doctor/main.cpp`, `tools/stability_matrix.ps1`.
+verified reference exe), `src/doctor/main.cpp`, `tools/stability_matrix.ps1`,
+`tools/check_build_report.py`.
 
 **Verdicts at hook init (before any patch is applied):**
 
 1. `overlay.exe` is hashed (SHA-256 + size) and compared with
-   `kRmKnownBuilds` (currently one verified entry: the 2007 PC no-CD
-   executable, 4,339,232 bytes, `93b29ac6…943a47`, SizeOfImage `0x45E000`,
-   labelled "Retail 2007 PC" in the 1.1 binaries). A match logs
-   `build: Retail 2007 PC (verified) ...`.
-2. Otherwise the in-memory image is checked at all 49 retail RVAs
-   (`rm_layout_matches`). All 49 matching logs `same patch-site layout as
-   retail -> normal mode` and every site runs at its retail RVA (file hash may
-   differ, e.g. a repacked exe).
+   `kRmKnownBuilds` (v1.2: two verified entries, both 4,339,232 bytes,
+   SizeOfImage `0x45E000`):
+   - `pc-2007-nocd` - "2007 PC no-CD variant", `93b29ac6…943a47`, 49/49
+     sites, `TNT Forever!` header marker and modified disc-check code (called
+     "Retail 2007 PC" in 1.1).
+   - `pc-2007-disc` - "2007 PC original disc", `62488a01…37ca73`, 48/49
+     sites, the unmodified disc executable.
+   A match logs `build: <label> (sha256 <hash>, 4339232 bytes) ...` and runs
+   the normal patches. `write_bytes`/`write_u16`/`write_u32` accept a site
+   whose bytes already equal the target bytes (`memcmp(p, data, len) == 0`)
+   and log `ok <name> rva 0x... already applied (no change needed)`; on the
+   original disc executable this is what `disc.bypass3` (`EB 7D 8B C6 ...` at
+   RVA `0x255015`) reports, while any other mismatch still logs `FAIL ...`
+   and skips the site (verified builds are never patched blindly).
+2. Otherwise the in-memory image is checked at all 49 verified RVAs
+   (`rm_layout_matches`). All 49 matching logs `same patch-site layout as the
+   verified builds -> normal mode` and every site runs at its verified RVA
+   (file hash may differ, e.g. a repacked exe).
 3. Otherwise the build is unknown. With `compat_mode=0` (default) the hook
    logs `WARNING unknown build layout - all patches skipped, game runs
    vanilla`, `done: 0 ok, 0 failed`, `READY`, signals the launcher and returns
@@ -728,32 +748,40 @@ retail exe), `src/doctor/main.cpp`, `tools/stability_matrix.ps1`.
 **IAT resolution:** `rm_find_iat_mem` walks the PE import directory of the
 running image and returns the IAT slot for `Direct3DCreate9` (d3d9.dll),
 `D3DXCreateTextureFromFileInMemoryEx`, `DirectInput8Create` (dinput8.dll) by
-name and `XInputGetState` in `xinput*` by ordinal 2. On retail these resolve
-to the same slots as before (`0x3083b4`, `0x3083c4`, `0x308050`, xinput);
-relocated builds now work without hard-coded slots.
+name and `XInputGetState` in `xinput*` by ordinal 2. On both verified builds
+these resolve to the same slots as before (`0x3083b4`, `0x3083c4`, `0x308050`,
+xinput); relocated builds now work without hard-coded slots.
 
-**Doctor tool:** `RemyMaster-Doctor.exe [overlay.exe | game folder] [--out
-<file>] [--quiet] [--no-wait]` prints a plain-text report: tool hash, Windows
-version/desktop, suite + game dir, overlay size/SHA-256, PE header fields
-(image base, SizeOfImage, timestamp, checksum), sites at retail RVA,
-relocatable/missing per-site list, verdict line, and an installed-files table
-(hashes/sizes of `RemyMaster.exe`, `remymaster.dll`, `remymaster.ini`,
+**Doctor tool (v1.2):** `RemyMaster-Doctor.exe [overlay.exe | game folder]
+[--out <file>] [--quiet] [--no-wait]` prints a plain-text report: tool hash
+(`Doctor: RemyMaster-Doctor.exe v1.2 (build fingerprint + diagnostics)`),
+Windows version/desktop, suite + game dir, overlay size/SHA-256, PE header
+fields (image base, SizeOfImage, timestamp, checksum), sites at the verified
+RVA, relocatable/missing per-site list, verdict line, and an installed-files
+table (hashes/sizes of `RemyMaster.exe`, `remymaster.dll`, `remymaster.ini`,
 `_bink_proxy\binkw32.dll`, `_hd`, `_hd_2d`, `_extras\audio_hq`, docs, Bink
-backup, ini compat flag). Default output file is
-`<doctor dir>\RemyMaster-diagnostics.txt`. The launcher's **Save build report**
-link writes the same information to `<suite>\RemyMaster-diagnostics.txt`. No
-game file contents are included beyond short site bytes in the Doctor report.
+backup, ini compat flag). Verdicts: `VERIFIED BUILD - <label>` for a known
+hash (a verified build with fewer than 49 matching sites also lists the
+differing site(s); `--verbose` adds the bytes at the verified RVA),
+`SAME PATCH-SITE LAYOUT AS THE VERIFIED BUILDS (file hash differs) - patches
+enabled`, or `UNKNOWN BUILD LAYOUT - ...`. The footer lists both verified
+builds. Default output file is `<doctor dir>\RemyMaster-diagnostics.txt`. The
+launcher's **Save build report** link writes the same information to
+`<suite>\RemyMaster-diagnostics.txt`. No game file contents are included
+beyond short site bytes in the Doctor report.
 
-**Launcher v0.7 build verdict + report:** at startup the launcher calls
+**Launcher v0.8 build verdict + report:** at startup the launcher calls
 `rm_analyze_file` once; the kitchen status card shows green
-`Build verified: retail 2007 PC (49/49 sites)`, amber
-`Build: retail layout, untested file hash`, or red
+`Build verified: 2007 PC no-CD variant (49/49 sites)` or
+`Build verified: 2007 PC original disc (48/49 sites)`, amber
+`Build: verified layout, untested file hash`, or red
 `Build: unknown layout (N/49) - vanilla safe mode`. Clicking **Save build
 report** (LOG header) writes `RemyMaster-diagnostics.txt` and shows a status
 message. The 15th checkbox **Compatibility mode (untested builds)** is saved
 as `compat_mode=0/1` in `remymaster.ini` (the launcher preserves and writes
 this key; existing keys unchanged). No effect on verified/layout-matching
-builds.
+builds. v0.7 (1.1) had the same behaviour with the old "retail 2007 PC" /
+"retail layout" wording and only one verified build.
 
 **Stability matrix:** `tools\stability_matrix.ps1` copies `Rat\`,
 `LIBPC_Common\`, `_hd\`, `_hd_2d\`, `_extras\audio_hq\audio_hq.dat`,
@@ -763,19 +791,35 @@ the launcher, clicks Play, waits for `READY` + `d3d9 device: WxH`, triggers a
 back-buffer dump via `REMYMASTER_BBDUMP`, and checks `done: 34 ok, 0 failed`,
 device size and BMP header size. Default profiles: `1080p-16x9:1920:1080:100`,
 `1440p-16x9:2560:1440:100`, `1440p-21x9:3440:1440:112`,
-`2160p-4k:3840:2160:100`. Results (2026-12-28, launcher v0.7 + hook v0.10):
-all four PASS (34 ok, 0 failed, READY, device + dump exact match) on the
-verified `93b29ac6...` executable. Synthetic unknown-layout validation
-(`overlay_cave.exe`): safe mode `0 ok / 0 failed / READY`; compat mode 3 sites
-relocated by signature, 1 skipped, `33 ok / 0 failed / READY`, device
-1920x1080. Real second build, original retail disc executable `62488a01...`
-(48/49): safe mode `0 ok / 0 failed / READY` then the disc prompt
-("Please insert the Disney/Pixar Ratatouille Game Disc.") with no D3D device
-created; Compatibility mode `32 ok / 1 failed` (`disc.bypass3` skipped),
-READY, device 1920x1080, dump 1920x1080 - boots and renders at 1080p only
-(tested 2026-12-28, isolated copy). Details in `docs/TESTED-BUILDS.md`.
+`2160p-4k:3840:2160:100`. Results v1.2 (2026-12-28, launcher v0.8 + hook
+v0.11), isolated copies on `E:`:
+
+- **2007 PC no-CD variant `93b29ac6...` (49/49):** all four PASS (34 ok, 0
+  failed, READY, device + dump exact match), `disc.bypass3` patched normally.
+- **2007 PC original disc `62488a01...` (48/49):** all four PASS (34 ok, 0
+  failed, READY, device + dump exact match); every run logs `ok disc.bypass3
+  rva 0x255015 already applied (no change needed)`.
+- **1.1 results on the same original disc file:** unknown layout - vanilla
+  safe mode `0 ok / 0 failed / READY` then the disc prompt ("Please insert the
+  Disney/Pixar Ratatouille Game Disc.") with no D3D device created;
+  Compatibility mode `32 ok / 1 failed` (`disc.bypass3` skipped), READY,
+  device 1920x1080, dump 1920x1080. This led to the v1.2 known-build entry
+  and already-applied handling.
+- **Synthetic unknown-layout validation (`overlay_cave.exe`, hook v0.10,
+  1.1):** safe mode `0 ok / 0 failed / READY`; compat mode 3 sites relocated
+  by signature, 1 skipped, `33 ok / 0 failed / READY`, device 1920x1080.
+  Relocation logic is unchanged in v0.11.
+
+Details and log excerpts in `docs/TESTED-BUILDS.md`.
 
 ### Launcher version
+
+`v0.8` (1.2) — accurate build labels: green `Build verified: 2007 PC no-CD
+variant (49/49 sites)` / `Build verified: 2007 PC original disc (48/49 sites)`,
+amber `Build: verified layout, untested file hash`; diagnostics report says
+`Launcher: RemyMaster.exe v0.8 (RemyMaster 1.2)` and lists the differing
+sites of a verified build that matches fewer than 49 sites. Play button and
+all control rectangles unchanged.
 
 `v0.7` (1.1) — adds the live build verdict, **Save build report**, the
 **Compatibility mode (untested builds)** checkbox (15 toggles, row 14 at
@@ -1031,14 +1075,15 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
 - **2D override rollback:** delete `_hd_2d\` or untick HD texture pack and
   relaunch; hook v0.9 then binds originals everywhere. Do not redeploy the
   archived v0.7/v0.8 DLLs — they lack the dialog gate.
-- **Version support (updated in 1.1; corrected 2026-12-28):** the verified
-  build is `overlay.exe` 4,339,232 bytes, SHA-256 `93B29AC6…D943A47` (the
-  common 2007 PC no-CD variant, labelled "retail" in 1.1). The original disc
-  executable `62488A01…37CA73` differs in 50 bytes around the disc check:
-  48/49 sites, vanilla safe mode by default, Compatibility mode boots at
-  1080p with `32 ok, 1 failed`. Other layouts run vanilla safe mode by default
-  or can try the opt-in Compatibility mode (signature relocation, ambiguous
-  sites skipped). Real foreign builds are still needed to move any hash from
+- **Version support (updated in 1.2):** two verified builds, both
+  `overlay.exe` 4,339,232 bytes - the common **2007 PC no-CD variant**
+  (`93B29AC6…D943A47`, 49/49 sites; called "retail" in 1.1) and the
+  **2007 PC original disc** executable (`62488A01…37CA73`, 48/49 sites, its
+  `disc.bypass3` is already patched). Both pass the stability matrix 4/4
+  (1080p, 1440p, 3440×1440, 4K; 34 ok, 0 failed). Other layouts run vanilla
+  safe mode by default or can try the opt-in Compatibility mode (signature
+  relocation, ambiguous sites skipped). Real foreign builds (localisations,
+  recompiles, demos) are still needed to move any other hash from
   "experimental" to "verified" - see `docs/TESTED-BUILDS.md`.
 
 ## Input and saves (latest fixes)
@@ -1106,9 +1151,10 @@ targets: launcher `RemyMaster.exe`, hook `remymaster.dll`, Doctor
 (obj/exe/dll) and are copied to `build\`. Redeploy to a suite = copy
 `RemyMaster.exe`, `remymaster.dll`, `RemyMaster-Doctor.exe` (and
 `remymaster.ini` if changed); the developer's live `G:\Games\Ratatouille` is
-not touched by the v1.1 tests (use an isolated copy). Regenerate the signature
-table after changing hook patch sites: `python tools\gen_sites.py` (needs
-Capstone + the retail exe; writes `src\common\sites_table.h`). The HD pack
+not touched by the v1.1/v1.2 tests (use an isolated copy). Regenerate the
+signature table after changing hook patch sites: `python tools\gen_sites.py`
+(needs Capstone + the verified reference exe; writes
+`src\common\sites_table.h`). The HD pack
 (`_hd\`) is generated, not
 compiled: `python tools\ai_pack.py` builds the pure-AI v4 pack from
 `_source-art\upscaled\`, and `ps2_pack.py` / `ps2_matches_csv.py` rebuild
@@ -1125,8 +1171,8 @@ scripts live in `tools\audio\`.
 ```
 ratatouille-remaster/                 (GitHub repository - our code, tools, docs and AI packs)
   README.md                 landing page (also packaging\README.md)
-  CHANGELOG.md              1.1 + 1.0 release summaries
-  ROADMAP.md                remaining (1.2+) work list
+  CHANGELOG.md              1.2 + 1.1 + 1.0 release summaries
+  ROADMAP.md                remaining (after 1.2) work list
   LICENSE                   MIT for code; fan-asset note for generated packs
   docs/MANUAL.md            this manual
   docs/TESTED-BUILDS.md     verified/tested overlay.exe builds + reporting guide
@@ -1143,8 +1189,9 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   src/doctor/main.cpp       RemyMaster-Doctor.exe: build + installation report
   src/binkw32/              HD cutscene proxy source (remy_binkw32_v07.cpp + build bat)
   tools/                    recon + signature verification + backup manifest tool + launcher test
-    gen_sites.py            generates src/common/sites_table.h from hook.cpp + retail exe
+    gen_sites.py            generates src/common/sites_table.h from hook.cpp + verified exe
     stability_matrix.ps1    isolated 1080p/1440p/3440x1440/4K boot + back-buffer matrix
+    check_build_report.py   summarizes RemyMaster-diagnostics.txt + remymaster.log files
     ddstool.py              own DDS reader/writer (DXT1/3/5 + A8R8G8B8, mips)
     dxtenc.py               own DXT1/DXT5 block compressor (numpy)
     upscale_tex.py          4x Lanczos HD texture pack builder (alpha bleed + unsharp)
@@ -1160,7 +1207,7 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   assets/remymaster-art.png original 256x256 Remy art (1024x1024 HD in remymaster-art-hd.png)
   _hd\                      HD 3D texture pack (326 DDS, pure-AI v4, 41.8 MB)
   _hd_2d\                   HD 2D/UI pack (6 DDS, dialog-gated, 43.1 MB)
-  build/                    RemyMaster.exe (v0.7), remymaster.dll (v0.10), RemyMaster-Doctor.exe (v1.1)
+  build/                    RemyMaster.exe (v0.8), remymaster.dll (v0.11), RemyMaster-Doctor.exe (v1.2)
 
 Developer-only folders (kept locally, excluded by .gitignore):
   backup/Ratatouille-original/   pristine original game (477 files) + manifest

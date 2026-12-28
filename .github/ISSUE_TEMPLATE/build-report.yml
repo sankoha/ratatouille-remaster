@@ -1,0 +1,39 @@
+name: Build report / unsupported copy
+description: Share a diagnostics report for a Ratatouille PC executable that is not one of the verified builds (or that does not work).
+title: "[Build report] "
+labels: ["build-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping verify more copies of Ratatouille for PC.
+
+        **Do not upload the game executable or any original game files.** A build report and logs are enough.
+
+        1. Press **Save build report** in the launcher (or run `RemyMaster-Doctor.exe`). This writes `RemyMaster-diagnostics.txt` next to the suite.
+        2. Run `python tools/check_build_report.py RemyMaster-diagnostics.txt remymaster.log` if you can (optional).
+        3. Attach `RemyMaster-diagnostics.txt` and `remymaster.log` (one normal run, and one with **Compatibility mode (untested builds)** ticked if you tried it).
+  - type: input
+    id: source
+    attributes:
+      label: Where is your copy from?
+      description: Region, edition, store or disc, e.g. "EU retail DVD", "Russian localisation", "demo", "repack".
+      placeholder: EU retail DVD
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Paste the launcher status-card line and tell us whether the game started. Mention the resolution you tested.
+    validations:
+      required: true
+  - type: checkboxes
+    id: attachments
+    attributes:
+      label: Attachments
+      options:
+        - label: I attached RemyMaster-diagnostics.txt and at least one remymaster.log (no game files).
+          required: true
+        - label: I tested with Compatibility mode (untested builds) as well.
+          required: false

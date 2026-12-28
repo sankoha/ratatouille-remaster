@@ -116,7 +116,7 @@ static const wchar_t* kChkLabel[kChkCount] = {
     L"Compatibility mode (untested builds)"};
 static int g_chk_dummy = 0;
 static const Box rDiag{100, 654, 170, 18}; // "Save build report" link in the log header
-static const wchar_t* kLauncherVer = L"v0.7";
+static const wchar_t* kLauncherVer = L"v0.8";
 
 // Build fingerprint state (multi-build support). The launcher reads overlay.exe
 // once at startup to show the build verdict; "Save build report" writes the
@@ -124,7 +124,7 @@ static const wchar_t* kLauncherVer = L"v0.7";
 // bytes only, never game files).
 static RmBuildAnalysis g_build;
 static bool g_build_checked = false;
-static int g_build_kind = 0;          // 0 = missing/unreadable, 1 = verified retail, 2 = same layout new hash, 3 = unknown layout
+static int g_build_kind = 0;          // 0 = missing/unreadable, 1 = verified build, 2 = same layout new hash, 3 = unknown layout
 static std::wstring g_build_line = L"Build: checking overlay.exe ...";
 
 // Hover / interaction ids
@@ -296,7 +296,7 @@ static bool save_ini(const Settings& s) {
         "; reflowing the fixed menu boxes, so menu text clips and drifts to the right.\n"
         "text_scale=%.2f\n"
         "; Compatibility mode: experimental signature relocation for untested overlay.exe builds.\n"
-        "; On the retail 2007 build (or a copy with the same layout) this has no effect.\n"
+        "; On the verified 2007 PC builds (or a copy with the same layout) this has no effect.\n"
         "compat_mode=%d\n",
         s.mode == "windowed" ? "windowed" : (s.mode == "fullscreen" ? "fullscreen" : "borderless"),
         s.width, s.height, s.fov, s.uncap_fps ? 1 : 0, std::max(0, s.fps_limit),
@@ -352,11 +352,12 @@ static void check_build() {
     if (g_build.known_idx >= 0) {
         g_build_kind = 1;
         wchar_t buf[160];
-        swprintf(buf, 160, L"Build verified: retail 2007 PC (%d/%d sites)", g_build.sites_at_rva, g_build.sites_total);
+        const std::wstring wl = widen(g_build.label);
+        swprintf(buf, 160, L"Build verified: %ls (%d/%d sites)", wl.c_str(), g_build.sites_at_rva, g_build.sites_total);
         g_build_line = buf;
     } else if (g_build.layout == 2) {
         g_build_kind = 2;
-        g_build_line = L"Build: retail layout, untested file hash";
+        g_build_line = L"Build: verified layout, untested file hash";
     } else {
         g_build_kind = 3;
         wchar_t buf[160];
@@ -377,7 +378,7 @@ static bool save_build_report(std::string& err, std::string& out_path) {
     OSVERSIONINFOA os{}; os.dwOSVersionInfoSize = sizeof(os); GetVersionExA(&os);
     fprintf(f, "RemyMaster build report (launcher)\n");
     fprintf(f, "Generated: %04d-%02d-%02d %02d:%02d:%02d (local time)\n", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
-    fprintf(f, "Launcher:  RemyMaster.exe v1.1 (%llu bytes, sha256 %s)\n", self_size, self_sha);
+    fprintf(f, "Launcher:  RemyMaster.exe v0.8 (RemyMaster 1.2) (%llu bytes, sha256 %s)\n", self_size, self_sha);
     fprintf(f, "System:    Windows %lu.%lu build %lu  |  desktop %dx%d\n", os.dwMajorVersion, os.dwMinorVersion, os.dwBuildNumber, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
     fprintf(f, "Suite dir: %s\n", g_dir.c_str());
     fprintf(f, "Game dir:  %s\n", g_game_dir.c_str());
@@ -386,21 +387,22 @@ static bool save_build_report(std::string& err, std::string& out_path) {
     fprintf(f, "  size: %llu bytes   sha256: %s\n", g_build.file_size, g_build.sha256);
     fprintf(f, "  PE: image base 0x%08lX, size_of_image 0x%lX, timestamp 0x%08lX, checksum 0x%08lX\n",
             (unsigned long)g_build.pe.image_base, (unsigned long)g_build.pe.size_of_image, (unsigned long)g_build.pe.timestamp, (unsigned long)g_build.pe.checksum);
-    fprintf(f, "  sites: %d/%d match the retail layout at the expected RVAs (%d/%d have a unique signature elsewhere)\n",
+    fprintf(f, "  sites: %d/%d match the verified layout at the expected RVAs (%d/%d have a unique signature elsewhere)\n",
             g_build.sites_at_rva, g_build.sites_total, g_build.sites_relocatable, g_build.sites_total);
-    const char* verdict = g_build_kind == 1 ? "VERIFIED BUILD - Retail 2007 PC (verified)" :
-                          (g_build_kind == 2 ? "SAME PATCH-SITE LAYOUT AS RETAIL (file hash differs) - patches enabled" :
-                                               "UNKNOWN BUILD LAYOUT - runs vanilla by default; enable Compatibility mode to try signature relocation, or share this report");
+    char verdict[320]{};
+    if (g_build_kind == 1) snprintf(verdict, sizeof(verdict), "VERIFIED BUILD - %s", g_build.label);
+    else if (g_build_kind == 2) snprintf(verdict, sizeof(verdict), "SAME PATCH-SITE LAYOUT AS THE VERIFIED BUILDS (file hash differs) - patches enabled");
+    else snprintf(verdict, sizeof(verdict), "UNKNOWN BUILD LAYOUT - runs vanilla by default; enable Compatibility mode to try signature relocation, or share this report");
     fprintf(f, "  VERDICT: %s\n", verdict);
-    if (g_build_kind != 1) {
-        fprintf(f, "  sites that do NOT match the retail RVA:\n");
+    if (g_build_kind != 1 || g_build.sites_at_rva < g_build.sites_total) {
+        fprintf(f, "  sites that do NOT match the verified RVA:\n");
         for (int i = 0; i < g_build.sites_total; ++i) {
             if (g_build.checks[i].at_rva) continue;
             const RmSiteDef& s = kRmSites[i];
             if (g_build.checks[i].scan_hits == 1)
-                fprintf(f, "    %-26s retail rva 0x%06lX -> signature found once at 0x%06lX\n", s.name, (unsigned long)s.rva, g_build.checks[i].found_rva);
+                fprintf(f, "    %-26s verified rva 0x%06lX -> signature found once at 0x%06lX\n", s.name, (unsigned long)s.rva, g_build.checks[i].found_rva);
             else
-                fprintf(f, "    %-26s retail rva 0x%06lX -> no unique signature (%d hits elsewhere)\n", s.name, (unsigned long)s.rva, (int)g_build.checks[i].scan_hits);
+                fprintf(f, "    %-26s verified rva 0x%06lX -> no unique signature (%d hits elsewhere)\n", s.name, (unsigned long)s.rva, (int)g_build.checks[i].scan_hits);
         }
     }
     fprintf(f, "\n== INSTALLED FILES ==\n");

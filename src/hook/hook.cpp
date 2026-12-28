@@ -335,6 +335,13 @@ static bool write_bytes(const char* name, DWORD rva, const BYTE* expect, size_t 
     }
     BYTE* p = g_base + rva;
     if (expect && expect_len && memcmp(p, expect, expect_len) != 0) {
+        // A build may already contain the target bytes (for example a
+        // pre-patched disc check). Only accept this when the exact bytes we
+        // would write are already there; otherwise refuse as before.
+        if (len && data && memcmp(p, data, len) == 0) {
+            logf("ok    %-24s rva 0x%06X already applied (no change needed)", name, rva);
+            return true;
+        }
         logf("FAIL  %-24s rva 0x%06X unexpected bytes: %02X %02X %02X %02X (want %02X %02X %02X %02X)",
              name, rva, p[0], p[1], p[2], p[3], expect[0], expect[1], expect[2], expect[3]);
         return false;
@@ -2674,7 +2681,7 @@ static DWORD WINAPI init_thread(LPVOID) {
         size_t p = e.find_last_of("\\/");
         g_game_dir = (p == std::string::npos) ? g_dir : e.substr(0, p);
     }
-    logf("RemyMaster hook v0.10 starting");
+    logf("RemyMaster hook v0.11 starting");
     logf("module base = %p  game dir = %s  suite dir = %s", g_base, g_game_dir.c_str(), g_dir.c_str());
 
     // sanity: overlay.exe has PE header at base and expected size of image
@@ -2755,12 +2762,12 @@ static DWORD WINAPI init_thread(LPVOID) {
             logf("build: %s (sha256 %s, %llu bytes)", known->label, sha, fsize);
         } else if (have_sha) {
             logf("build: hash not in tested list (sha256 %s, %llu bytes)", sha, fsize);
-            logf("note  build check                    %d/%d patch sites match the retail layout at the expected RVAs", layout_matches, kRmSiteCount);
+            logf("note  build check                    %d/%d patch sites match the verified layout at the expected RVAs", layout_matches, kRmSiteCount);
         } else {
-            logf("build: overlay.exe hash unavailable; %d/%d patch sites match the retail layout at the expected RVAs", layout_matches, kRmSiteCount);
+            logf("build: overlay.exe hash unavailable; %d/%d patch sites match the verified layout at the expected RVAs", layout_matches, kRmSiteCount);
         }
         if (g_build_known) {
-            if (!known) logf("info  build layout                same patch-site layout as retail -> normal mode");
+            if (!known) logf("info  build layout                same patch-site layout as the verified builds -> normal mode");
         } else if (!g_cfg.compat_mode) {
             logf("WARNING unknown build layout - all patches skipped, game runs vanilla");
             logf("note  build check                    run RemyMaster-Doctor.exe and share RemyMaster-diagnostics.txt so this build can be added");
