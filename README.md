@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/ratatouille-logo.png" width="250" alt="Ratatouille logo">
+<img src="docs/ratatouille-logo.png" width="460" alt="Ratatouille logo">
 
 # RemyMaster
 
