@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/ratatouille-logo.png" width="250" alt="Ratatouille logo">
+
 # RemyMaster
 
 **Ratatouille (2007 PC), remastered — 4K, ultrawide, HD textures, HD cutscenes and modern PC fixes.**
