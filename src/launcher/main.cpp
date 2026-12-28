@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include "../common/rm_common.h"
 
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "gdi32.lib")
@@ -86,6 +87,7 @@ struct Settings {
     int hq_audio = 1;          // preserved from INI (no checkbox, hook default on)
     float pad_cam_speed = 3.0f; // preserved from INI (no control, hook default 3.0)
     float text_scale = 1.0f;    // original engine text (2x glyph scaling broke fixed menu boxes: clipping + right shift)
+    int compat_mode = 0;        // opt-in signature relocation on unknown overlay.exe builds
     int res_idx = 0;
 };
 static Settings g_s;
@@ -105,13 +107,25 @@ static const Box rUncap{40, 498, 320, 26};
 static const Box rFpsChip[5] = {{112, 540, 44, 24}, {162, 540, 42, 24}, {210, 540, 46, 24}, {262, 540, 44, 24}, {314, 540, 44, 24}};
 static const int kFpsChipVal[5] = {0, 60, 120, 165, 240};
 static const int CHK_X = 446, CHK_Y0 = 172, CHK_DY = 21;
-static const int kChkCount = 14;
+static const int kChkCount = 15;
 static const wchar_t* kChkLabel[kChkCount] = {
     L"HD texture pack (4\u00D7 upscale)", L"Far view distance + max LOD", L"Distance fog", L"Automatic saving",
     L"Shadow draw-order bugfix", L"Fix cursor clipping (borderless)", L"Invert vertical look", L"Disable bonks",
     L"Developer pop-up menu", L"Developer console", L"Keep running when alt-tabbed",
-    L"VSync (lock to display refresh)", L"16\u00D7 anisotropic filtering", L"In-game FPS counter"};
+    L"VSync (lock to display refresh)", L"16\u00D7 anisotropic filtering", L"In-game FPS counter",
+    L"Compatibility mode (untested builds)"};
 static int g_chk_dummy = 0;
+static const Box rDiag{100, 654, 170, 18}; // "Save build report" link in the log header
+static const wchar_t* kLauncherVer = L"v0.7";
+
+// Build fingerprint state (multi-build support). The launcher reads overlay.exe
+// once at startup to show the build verdict; "Save build report" writes the
+// same kind of plain-text report as RemyMaster-Doctor.exe (hashes + site
+// bytes only, never game files).
+static RmBuildAnalysis g_build;
+static bool g_build_checked = false;
+static int g_build_kind = 0;          // 0 = missing/unreadable, 1 = verified retail, 2 = same layout new hash, 3 = unknown layout
+static std::wstring g_build_line = L"Build: checking overlay.exe ...";
 
 // Hover / interaction ids
 enum {
@@ -120,7 +134,8 @@ enum {
     H_CHK0,                     // H_CHK0 + 0..kChkCount-1
     H_FOV0 = H_CHK0 + kChkCount, // H_FOV0 + 0..2
     H_UNC = H_FOV0 + 3,
-    H_FPS0 = H_UNC + 1          // H_FPS0 + 0..4
+    H_FPS0 = H_UNC + 1,         // H_FPS0 + 0..4
+    H_DIAG = H_FPS0 + 5
 };
 static int g_hover = H_NONE;
 static int g_down = H_NONE;
@@ -221,6 +236,7 @@ static void load_ini(Settings& s) {
         else if (k == "fps_counter") s.fps_counter = atoi(v.c_str());
         else if (k == "hq_audio") s.hq_audio = atoi(v.c_str());
         else if (k == "pad_cam_speed") s.pad_cam_speed = static_cast<float>(atof(v.c_str()));
+        else if (k == "compat_mode") s.compat_mode = atoi(v.c_str()) ? 1 : 0;
         else if (k == "text_scale") { /* ignored: 2x text overflowed the fixed menu boxes */ }
     }
     fclose(f);
@@ -278,13 +294,17 @@ static bool save_ini(const Settings& s) {
         "pad_cam_speed=%.2f\n"
         "; UI text size: keep 1.00 (original engine layout). Values above 1 scale glyphs without\n"
         "; reflowing the fixed menu boxes, so menu text clips and drifts to the right.\n"
-        "text_scale=%.2f\n",
+        "text_scale=%.2f\n"
+        "; Compatibility mode: experimental signature relocation for untested overlay.exe builds.\n"
+        "; On the retail 2007 build (or a copy with the same layout) this has no effect.\n"
+        "compat_mode=%d\n",
         s.mode == "windowed" ? "windowed" : (s.mode == "fullscreen" ? "fullscreen" : "borderless"),
         s.width, s.height, s.fov, s.uncap_fps ? 1 : 0, std::max(0, s.fps_limit),
         s.far_view ? 1 : 0, s.fog ? 1 : 0, s.autosave ? 1 : 0, s.popup_menu ? 1 : 0,
         s.console ? 1 : 0, s.no_bonks ? 1 : 0, s.bugfix_shadows ? 1 : 0, s.invert_y ? 1 : 0,
         s.cursor_fix ? 1 : 0, s.run_unfocused ? 1 : 0, s.hd_textures ? 1 : 0,
-        s.vsync ? 1 : 0, s.aniso ? 1 : 0, s.fps_counter ? 1 : 0, s.hq_audio ? 1 : 0, s.pad_cam_speed, s.text_scale);
+        s.vsync ? 1 : 0, s.aniso ? 1 : 0, s.fps_counter ? 1 : 0, s.hq_audio ? 1 : 0, s.pad_cam_speed, s.text_scale,
+        s.compat_mode ? 1 : 0);
     fclose(f);
     return true;
 }
@@ -306,12 +326,102 @@ static int* chk_field(int i) {
     case 11: return &g_s.vsync;
     case 12: return &g_s.aniso;
     case 13: return &g_s.fps_counter;
-    default: return &g_chk_dummy; // 14 = text_scale, handled as a float
+    case 14: return &g_s.compat_mode;
+    default: return &g_chk_dummy;
     }
 }
 static bool chk_is_on(int i) {
-    if (i == 14) return g_s.text_scale >= 1.25f;
     return *chk_field(i) != 0;
+}
+
+// ---------------------------------------------------------------------------
+// Build fingerprint + diagnostics report
+// ---------------------------------------------------------------------------
+static void check_build() {
+    g_build_checked = true;
+    g_build_kind = 0;
+    const std::string exe = g_game_dir.empty() ? std::string() : g_game_dir + "\\overlay.exe";
+    if (exe.empty() || !file_exists(exe)) {
+        g_build_line = L"Build: overlay.exe not found";
+        return;
+    }
+    if (!rm_analyze_file(exe.c_str(), &g_build)) {
+        g_build_line = L"Build: overlay.exe unreadable - see doctor";
+        return;
+    }
+    if (g_build.known_idx >= 0) {
+        g_build_kind = 1;
+        wchar_t buf[160];
+        swprintf(buf, 160, L"Build verified: retail 2007 PC (%d/%d sites)", g_build.sites_at_rva, g_build.sites_total);
+        g_build_line = buf;
+    } else if (g_build.layout == 2) {
+        g_build_kind = 2;
+        g_build_line = L"Build: retail layout, untested file hash";
+    } else {
+        g_build_kind = 3;
+        wchar_t buf[160];
+        swprintf(buf, 160, L"Build: unknown layout (%d/%d) - vanilla safe mode", g_build.sites_at_rva, g_build.sites_total);
+        g_build_line = buf;
+    }
+}
+static bool save_build_report(std::string& err, std::string& out_path) {
+    out_path = g_dir + "\\RemyMaster-diagnostics.txt";
+    if (!g_build_checked) check_build();
+    if (g_build_kind == 0) { err = g_build.error[0] ? g_build.error : "overlay.exe was not found"; return false; }
+    FILE* f = fopen(out_path.c_str(), "wb");
+    if (!f) { err = "cannot write " + out_path; return false; }
+    SYSTEMTIME st{}; GetLocalTime(&st);
+    char self[MAX_PATH]{}; GetModuleFileNameA(nullptr, self, MAX_PATH);
+    char self_sha[65]{}; unsigned long long self_size = 0;
+    rm_sha256_file(self, self_sha, &self_size);
+    OSVERSIONINFOA os{}; os.dwOSVersionInfoSize = sizeof(os); GetVersionExA(&os);
+    fprintf(f, "RemyMaster build report (launcher)\n");
+    fprintf(f, "Generated: %04d-%02d-%02d %02d:%02d:%02d (local time)\n", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+    fprintf(f, "Launcher:  RemyMaster.exe v1.1 (%llu bytes, sha256 %s)\n", self_size, self_sha);
+    fprintf(f, "System:    Windows %lu.%lu build %lu  |  desktop %dx%d\n", os.dwMajorVersion, os.dwMinorVersion, os.dwBuildNumber, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
+    fprintf(f, "Suite dir: %s\n", g_dir.c_str());
+    fprintf(f, "Game dir:  %s\n", g_game_dir.c_str());
+    fprintf(f, "\n== GAME BUILD ==\n");
+    fprintf(f, "  file: %s\\overlay.exe\n", g_game_dir.c_str());
+    fprintf(f, "  size: %llu bytes   sha256: %s\n", g_build.file_size, g_build.sha256);
+    fprintf(f, "  PE: image base 0x%08lX, size_of_image 0x%lX, timestamp 0x%08lX, checksum 0x%08lX\n",
+            (unsigned long)g_build.pe.image_base, (unsigned long)g_build.pe.size_of_image, (unsigned long)g_build.pe.timestamp, (unsigned long)g_build.pe.checksum);
+    fprintf(f, "  sites: %d/%d match the retail layout at the expected RVAs (%d/%d have a unique signature elsewhere)\n",
+            g_build.sites_at_rva, g_build.sites_total, g_build.sites_relocatable, g_build.sites_total);
+    const char* verdict = g_build_kind == 1 ? "VERIFIED BUILD - Retail 2007 PC (verified)" :
+                          (g_build_kind == 2 ? "SAME PATCH-SITE LAYOUT AS RETAIL (file hash differs) - patches enabled" :
+                                               "UNKNOWN BUILD LAYOUT - runs vanilla by default; enable Compatibility mode to try signature relocation, or share this report");
+    fprintf(f, "  VERDICT: %s\n", verdict);
+    if (g_build_kind != 1) {
+        fprintf(f, "  sites that do NOT match the retail RVA:\n");
+        for (int i = 0; i < g_build.sites_total; ++i) {
+            if (g_build.checks[i].at_rva) continue;
+            const RmSiteDef& s = kRmSites[i];
+            if (g_build.checks[i].scan_hits == 1)
+                fprintf(f, "    %-26s retail rva 0x%06lX -> signature found once at 0x%06lX\n", s.name, (unsigned long)s.rva, g_build.checks[i].found_rva);
+            else
+                fprintf(f, "    %-26s retail rva 0x%06lX -> no unique signature (%d hits elsewhere)\n", s.name, (unsigned long)s.rva, (int)g_build.checks[i].scan_hits);
+        }
+    }
+    fprintf(f, "\n== INSTALLED FILES ==\n");
+    const char* files[] = {"remymaster.dll", "RemyMaster-Doctor.exe", "remymaster.ini", "remymaster-art.png"};
+    for (const char* fn : files) {
+        const std::string p = g_dir + "\\" + fn;
+        if (!file_exists(p)) { fprintf(f, "  %-28s MISSING\n", fn); continue; }
+        char sha[65]{}; unsigned long long sz = 0;
+        if (rm_sha256_file(p.c_str(), sha, &sz)) fprintf(f, "  %-28s %llu bytes  sha256 %s\n", fn, sz, sha);
+        else fprintf(f, "  %-28s unreadable\n", fn);
+    }
+    const char* dirs[] = {"_hd", "_hd_2d", "_extras\\audio_hq", "_bink_proxy"};
+    for (const char* dn : dirs) {
+        DWORD at = GetFileAttributesA((g_dir + "\\" + dn).c_str());
+        fprintf(f, "  %-28s %s\n", dn, (at != INVALID_FILE_ATTRIBUTES && (at & FILE_ATTRIBUTE_DIRECTORY)) ? "present" : "not installed");
+    }
+    fprintf(f, "  rat\\binkw32_orig.dll         %s\n", file_exists(g_game_dir + "\\binkw32_orig.dll") ? "present (original Bink backup)" : "not present");
+    fprintf(f, "  compatibility mode (ini)     %s\n", g_s.compat_mode ? "ON (experimental)" : "off");
+    fprintf(f, "\nThis report contains only hashes, file sizes and patch-site signatures; no game files.\n");
+    fclose(f);
+    return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -576,7 +686,7 @@ static void paint(HDC hdc) {
         wchar_t fps[48];
         if (g_s.fps_limit > 0) swprintf(fps, 48, L"%d FPS CAP", g_s.fps_limit);
         else wcscpy_s(fps, L"UNCAPPED");
-        swprintf(ver, 128, L"v0.6b  \u00B7   %ls   \u00B7   %ls", res, fps);
+        swprintf(ver, 128, L"%ls  \u00B7   %ls   \u00B7   %ls", kLauncherVer, res, fps);
         dtext(g, ver, g_fCaps, RGBA(214, 184, 142), 470.0f, 62.0f, 300.0f, 16.0f, StringAlignmentFar, StringAlignmentCenter);
     }
     // close button
@@ -674,7 +784,8 @@ static void paint(HDC hdc) {
         fill_circle(g, 446.0f, 527.0f, 2.0f, RGBA(255, 255, 255, 150));
         dtext(g, exe_ok ? L"Game ready  \u00B7  Rat\\overlay.exe  \u00B7  patched on launch" : L"Game not found  \u00B7  overlay.exe missing",
               g_fSmallBold, exe_ok ? C_GREEN : C_RED, 458.0f, 517.0f, 326.0f, 18.0f);
-        dtext(g, L"Original backup: 477 files  \u00B7  project backup\\", g_fSmall, C_MUTED, 458.0f, 537.0f, 326.0f, 18.0f);
+        const Color bc = g_build_kind == 1 ? C_GREEN : (g_build_kind == 2 ? C_BURG : (g_build_kind == 3 ? C_RED : C_MUTED));
+        dtext(g, g_build_line, g_fSmallBold, bc, 458.0f, 537.0f, 328.0f, 18.0f, StringAlignmentNear, StringAlignmentCenter, true);
     }
 
     // ---- bottom bar ----
@@ -712,6 +823,14 @@ static void paint(HDC hdc) {
         fill_round_grad(g, (float)lp.x, (float)lp.y, (float)lp.w, (float)lp.h, 9.0f, RGBA(40, 26, 20), RGBA(26, 17, 13));
         stroke_round(g, (float)lp.x, (float)lp.y, (float)lp.w, (float)lp.h, 9.0f, C_GOLD_DIM, 1.2f);
         dtext(g, L"LOG", g_fCaps, C_GOLD, 38.0f, 656.0f, 60.0f, 14.0f);
+        {
+            bool hov = (g_hover == H_DIAG);
+            dtext(g, L"Save build report", g_fSmallBold, hov ? C_GOLD_LIGHT : C_GOLD, (float)rDiag.x, (float)rDiag.y, (float)rDiag.w, (float)rDiag.h, StringAlignmentNear, StringAlignmentCenter);
+            if (hov) {
+                Pen up(C_GOLD_LIGHT, 1.0f);
+                g.DrawLine(&up, (float)rDiag.x, (float)(rDiag.y + rDiag.h - 1), (float)(rDiag.x + rDiag.w - 4), (float)(rDiag.y + rDiag.h - 1));
+            }
+        }
         dtext(g, L"remymaster.log", g_fSmall, RGBA(150, 124, 96), (float)lp.x + lp.w - 176.0f, 656.0f, 162.0f, 14.0f, StringAlignmentFar, StringAlignmentCenter);
         Pen sp(RGBA(74, 54, 40), 1.0f);
         g.DrawLine(&sp, 38.0f, 676.0f, (float)(lp.x + lp.w - 14), 676.0f);
@@ -907,6 +1026,7 @@ static int hit_test(int x, int y) {
     if (in_rect(rClose, x, y)) return H_CLOSE;
     if (in_rect(rPlay, x, y)) return H_PLAY;
     if (in_rect(rSave, x, y)) return H_SAVE;
+    if (in_rect(rDiag, x, y)) return H_DIAG;
     if (in_rect(rDDMode, x, y)) return H_DDMODE;
     if (in_rect(rDDRes, x, y)) return H_DDRES;
     if (in_rect(rStepWM, x, y)) return H_STEP_WM;
@@ -960,6 +1080,17 @@ static void click(int x, int y) {
         set_status(ok ? L"Settings saved to remymaster.ini." : L"Could not write remymaster.ini.", ok ? 1 : 2);
         return;
     }
+    if (h == H_DIAG) {
+        std::string err, path;
+        if (save_build_report(err, path)) {
+            set_status(L"Build report saved: RemyMaster-diagnostics.txt", 1);
+        } else {
+            std::wstring werr(err.begin(), err.end());
+            set_status(L"Could not save build report: " + werr, 2);
+        }
+        InvalidateRect(g_hwnd, nullptr, FALSE);
+        return;
+    }
     if (h == H_DDMODE) { g_dd = 1; g_dd_hover = -1; InvalidateRect(g_hwnd, nullptr, FALSE); return; }
     if (h == H_DDRES) { g_dd = 2; g_dd_hover = -1; InvalidateRect(g_hwnd, nullptr, FALSE); return; }
     if (h == H_STEP_WM || h == H_STEP_WP || h == H_STEP_HM || h == H_STEP_HP) {
@@ -994,8 +1125,8 @@ static void click(int x, int y) {
     if (h >= H_FPS0 && h < H_FPS0 + 5) { g_s.fps_limit = kFpsChipVal[h - H_FPS0]; InvalidateRect(g_hwnd, nullptr, FALSE); return; }
     if (h >= H_CHK0 && h < H_CHK0 + kChkCount) {
         const int idx = h - H_CHK0;
-        if (idx == 14) g_s.text_scale = g_s.text_scale >= 1.25f ? 1.0f : 2.0f;
-        else { int* f = chk_field(idx); *f = !*f; }
+        int* f = chk_field(idx);
+        *f = !*f;
         InvalidateRect(g_hwnd, nullptr, FALSE);
         return;
     }
@@ -1178,6 +1309,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int) {
     // above it, with the game in Rat\ (new layout).
     if (file_exists(g_dir + "\\overlay.exe")) g_game_dir = g_dir;
     else if (file_exists(g_dir + "\\Rat\\overlay.exe")) g_game_dir = g_dir + "\\Rat";
+    check_build();
     SetProcessDPIAware();
 
     {

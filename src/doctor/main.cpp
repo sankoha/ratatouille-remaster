@@ -207,7 +207,7 @@ int main(int argc, char** argv) {
     GetLocalTime(&st);
     out("RemyMaster Doctor - diagnostics report");
     out("Generated: %04d-%02d-%02d %02d:%02d:%02d (local time)", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
-    out("Doctor:    RemyMaster-Doctor.exe (build fingerprint + diagnostics)");
+    out("Doctor:    RemyMaster-Doctor.exe v1.1 (build fingerprint + diagnostics)");
     {
         char self[MAX_PATH]{};
         GetModuleFileNameA(nullptr, self, MAX_PATH);

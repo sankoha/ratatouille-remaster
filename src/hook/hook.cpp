@@ -2674,7 +2674,7 @@ static DWORD WINAPI init_thread(LPVOID) {
         size_t p = e.find_last_of("\\/");
         g_game_dir = (p == std::string::npos) ? g_dir : e.substr(0, p);
     }
-    logf("RemyMaster hook starting");
+    logf("RemyMaster hook v0.10 starting");
     logf("module base = %p  game dir = %s  suite dir = %s", g_base, g_game_dir.c_str(), g_dir.c_str());
 
     // sanity: overlay.exe has PE header at base and expected size of image

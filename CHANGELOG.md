@@ -1,5 +1,75 @@
 # Changelog
 
+## 1.1 "Works Everywhere" - unreleased (branch `v1.1-works-everywhere`)
+
+Launcher **v0.7** + hook DLL **v0.10** + `RemyMaster-Doctor.exe` v1.1.
+Focus: safe behaviour on every PC build, clear diagnostics, install helpers
+and automated validation. HD/crisp text, the remaining HUD art and quality
+presets move to the next update (see `ROADMAP.md`).
+
+### Multi-build support
+- Build fingerprint: SHA-256 + size of `Rat\overlay.exe` compared against a
+  known-build table (verified: retail 2007 PC, 4,339,232 bytes,
+  `93B29AC6...D943A47`).
+- Patch-site layout check in memory: 49 generated masked signatures
+  (`src/common/sites_table.h`, built by `tools/gen_sites.py` from the retail
+  exe and `hook.cpp`). If a file has an untested hash but all 49 sites match at
+  the retail RVAs, it runs in normal mode.
+- **Unknown layout -> vanilla safe mode:** no bytes are written, the game
+  starts unpatched, and the log explains how to report the build. No more
+  per-site `FAIL` spam on foreign builds.
+- **Compatibility mode (opt-in):** launcher checkbox (15th toggle),
+  `compat_mode=1` in `remymaster.ini`, or `REMYMASTER_COMPAT=1`. Each missing
+  site is relocated by its unique masked signature; non-unique/missing sites
+  and fixed-address support hooks are skipped and logged. Off by default.
+- IAT hooks (`Direct3DCreate9`, `D3DXCreateTextureFromFileInMemoryEx`,
+  `DirectInput8Create`, `XInputGetState` ordinal 2) now resolve their slots
+  from the PE import directory instead of hard-coded addresses, so they work
+  on relocated builds too.
+
+### Diagnostics
+- **`RemyMaster-Doctor.exe`** (new, built by `build.bat`): standalone plain-text
+  report (`--out`, `--quiet`, `--no-wait`) with build verdict, site-by-site
+  match/relocation table, and installed-file hashes. Only hashes, sizes and
+  site checks - no game files.
+- **Launcher v0.7:** live build verdict in the status card (green verified /
+  amber same layout / red unknown), **Save build report** link in the LOG
+  header (writes `RemyMaster-diagnostics.txt` next to the launcher), and the
+  Compatibility mode toggle. Play button and all existing controls unchanged.
+- `docs/TESTED-BUILDS.md`: verdict table, tested/reported builds, how to
+  submit a report.
+
+### Installer helpers
+- `install.bat`: verifies Core files and optional packs, backs up the original
+  Bink DLL once (never overwritten by the proxy), installs the cutscene proxy;
+  `/repair`, `/nocutscenes`, `/silent`.
+- `cutscenes.bat`: `/on` (default), `/off` (restore original Bink), `/status`
+  (proxy state, `_cutscenes\` clip count, `Rat\VIDEOS\NTSC\*.bik` presence).
+- `uninstall.bat`: restores `Rat\binkw32.dll` from `Rat\binkw32_orig.dll`,
+  removes RemyMaster files/docs/packs, optionally deletes `_cutscenes\`
+  (7.6 GB); never touches other game files or saves. `/yes` for scripted use.
+
+### Validation
+- `tools/stability_matrix.ps1` (new): isolated-copy matrix across
+  1920x1080, 2560x1440, 3440x1440 (FOV 112) and 3840x2160 (FOV 100), checking
+  build verdict, `done: 34 ok, 0 failed`, `READY`, D3D9 device size and
+  back-buffer dump size. **Result 2026-12-28: 4/4 PASS.**
+- Synthetic unknown-layout test (`overlay_cave.exe`, 45/49 sites at retail
+  RVA): safe mode `0 ok / 0 failed / READY`; compatibility mode relocated 3
+  sites by signature, skipped 1, `33 ok / 0 failed / READY`, D3D9 device
+  1920x1080. Doctor reports the same relocation plan.
+- Retail 1080p isolated run with launcher v0.7 + hook v0.10:
+  `build: Retail 2007 PC (verified)`, `done: 34 ok, 0 failed`, `READY`,
+  `d3d9 device: 1920x1080`.
+- `install.bat` / `cutscenes.bat` / `uninstall.bat` exercised in a scratch
+  folder: install, idempotent re-install and `/repair` keep the original
+  backup, `/off` and `/on` switch the proxy, uninstall restores Bink and
+  removes all RemyMaster files; `/yes` keeps `_cutscenes\`.
+
+### Unchanged from 1.0
+- All 1.0 display, texture, 2D/UI, audio, cutscene, input and stability
+  features. `text_scale` stays `1.00`; HD/crisp text is not part of 1.1.
+
 ## 1.0 - 2026-12-26
 
 First public release. Launcher **v0.6b** + hook DLL **v0.9**.
