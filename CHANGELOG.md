@@ -1,8 +1,11 @@
 # Changelog
 
-## 1.1 "Works Everywhere" - unreleased (branch `v1.1-works-everywhere`)
+## 1.1 "Works Everywhere" - 2026-12-28
 
 Launcher **v0.7** + hook DLL **v0.10** + `RemyMaster-Doctor.exe` v1.1.
+Published as `RemyMaster-1.1-Core.rar`; the optional HD-cutscene parts are
+unchanged from 1.0 and stay on the v1.0 release page.
+
 Focus: safe behaviour on every PC build, clear diagnostics, install helpers
 and automated validation. HD/crisp text, the remaining HUD art and quality
 presets move to the next update (see `ROADMAP.md`).

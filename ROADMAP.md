@@ -1,7 +1,7 @@
 # RemyMaster roadmap - after 1.1
 
-1.0 was released on 2026-12-26 (launcher v0.6b, hook v0.9). The
-**1.1 "Works Everywhere"** branch (launcher v0.7, hook v0.10) adds
+1.0 was released on 2026-12-26 (launcher v0.6b, hook v0.9). **1.1 "Works
+Everywhere"** was released on 2026-12-28 (launcher v0.7, hook v0.10) and adds
 multi-build safety, the Doctor/report tooling, installer helpers and the
 stability matrix. Everything still open is listed below, roughly in priority
 order. Nothing here is promised for a specific date.

@@ -41,11 +41,12 @@ Ratatouille game folder, run **`install.bat`** once, then start the game with
 
 | File | Size | Do I need it? | What is in it |
 |---|---|---|---|
-| **`RemyMaster-1.1-Core.rar`** | ~112 MB | **Yes.** | Launcher v0.7, hook v0.10, `RemyMaster-Doctor.exe`, HD textures, HD 2D/UI plates, remastered music & dialogue, cutscene proxy, `install.bat`, `cutscenes.bat`, `uninstall.bat`. |
-| `RemyMaster-1.1-HD-Cutscenes.part1.rar` ... `part4.rar` | ~7.6 GB total | **Optional.** | 4x AI-upscaled cutscene frames (2048 px). Download all 4 parts into the same folder. Without them the game simply plays its original cutscene video. |
+| **`RemyMaster-1.1-Core.rar`** (v1.1 release) | ~112 MB | **Yes.** | Launcher v0.7, hook v0.10, `RemyMaster-Doctor.exe`, HD textures, HD 2D/UI plates, remastered music & dialogue, cutscene proxy, `install.bat`, `cutscenes.bat`, `uninstall.bat`. |
+| `RemyMaster-1.0-HD-Cutscenes.part1.rar` ... `part4.rar` (on the [v1.0 release page](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0)) | ~7.6 GB total | **Optional.** | 4x AI-upscaled cutscene frames (2048 px), unchanged since 1.0. Download all 4 parts into the same folder. Without them the game simply plays its original cutscene video. |
 
 The Core download is the complete remaster on its own. The big HD-cutscene
-pack is a bonus for people who want the movies upgraded too.
+pack is unchanged since 1.0 and lives on the v1.0 release page; it is a bonus
+for people who want the movies upgraded too.
 
 ## 3. Install in 3 steps
 
@@ -123,8 +124,8 @@ Double-click **`RemyMaster.exe`** and press **Play Ratatouille**.
 
 ## 5. Optional: HD cutscenes (7.6 GB)
 
-1. Put all four files `RemyMaster-1.1-HD-Cutscenes.part1.rar` ...
-   `part4.rar` into one folder.
+1. Put all four files `RemyMaster-1.0-HD-Cutscenes.part1.rar` ...
+   `part4.rar` (from the [v1.0 release page](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0)) into one folder.
 2. Right-click `part1.rar` -> **Extract to...** -> your game folder (the same
    folder from Step 2). WinRAR / 7-Zip picks up the other three parts
    automatically.

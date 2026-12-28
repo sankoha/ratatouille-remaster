@@ -1,7 +1,7 @@
 # RemyMaster - Ratatouille PC Remaster Suite
 
 A free, fan-made remaster of the 2007 PC release of **Ratatouille** (`overlay.exe`).
-Release **1.1 "Works Everywhere"** - launcher **v0.7** + runtime hook **v0.10**.
+Release **1.1 "Works Everywhere"** (2026-12-28) - launcher **v0.7** + runtime hook **v0.10**.
 Brings the game to **4K UHD (3840x2160), 3440x1440 ultrawide and 165 fps**
 with 4x AI HD textures, HD 2D/UI plates, optional 4x AI cutscenes, remastered
 audio and a stack of modern-Windows and controller fixes - while keeping the
@@ -15,9 +15,9 @@ charm of the original.
 | File | Size | Needed? | What it is |
 |---|---|---|---|
 | **`RemyMaster-1.1-Core.rar`** (Releases page) | ~112 MB | **Yes** | The whole mod: launcher, hook DLL, `RemyMaster-Doctor.exe`, HD textures (`_hd\`), HD 2D/UI plates (`_hd_2d\`), remastered audio (`_extras\audio_hq\`), cutscene proxy, `install.bat`, `cutscenes.bat`, `uninstall.bat`. |
-| `RemyMaster-1.1-HD-Cutscenes.part1.rar` ... `part4.rar` | ~7.6 GB | **Optional** | 38,197 AI-upscaled cutscene frames (2048 px). Needs all 4 parts. Skip it and the game plays the original cutscene video. |
+| `RemyMaster-1.0-HD-Cutscenes.part1.rar` ... `part4.rar` (on the [v1.0 release page](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0)) | ~7.6 GB | **Optional** | 38,197 AI-upscaled cutscene frames (2048 px). Unchanged since 1.0. Needs all 4 parts. Skip it and the game plays the original cutscene video. |
 
-Grab everything from the **Releases** page of this repository.
+Download **`RemyMaster-1.1-Core.rar`** from this release; the optional HD-cutscene parts are the unchanged 1.0 assets on the [v1.0 release page](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0).
 
 ## Install in 3 steps
 

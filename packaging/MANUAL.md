@@ -9,9 +9,8 @@ Our own remaster tooling for the 2007 Asobo/THQ PC release of Ratatouille
 (`overlay.exe`, the PS2-style game: farm → stream → … → kitchen).
 Built from scratch in this folder.
 
-**Version 1.1 "Works Everywhere" (release candidate, branch
-`v1.1-works-everywhere`).** Launcher **v0.7** + hook DLL **v0.10** +
-`RemyMaster-Doctor.exe` v1.1. Adds safe multi-build handling (SHA-256 build
+**Version 1.1 "Works Everywhere" — 2026-12-28.** Launcher **v0.7** + hook DLL
+**v0.10** + `RemyMaster-Doctor.exe` v1.1. Adds safe multi-build handling (SHA-256 build
 fingerprint + 49-site layout check + vanilla safe mode + opt-in compatibility
 mode with signature relocation), Doctor/launcher build reports, installer
 helpers (`install.bat` repair, `cutscenes.bat`, `uninstall.bat`) and the
@@ -24,13 +23,12 @@ Bink proxy v0.7), audio remaster, 4K UHD (3840×2160) / 3440×1440 ultrawide /
 165 fps support, in-game modern toggles. HD/crisp text, remaining HUD art and
 quality presets stay in the roadmap.
 
-**Player release 1.0 (published 2026-12-26):** `RemyMaster-1.0-Core.rar` plus
+**Player release 1.1 (published 2026-12-28):** `RemyMaster-1.1-Core.rar` plus
 the optional HD-cutscene volumes `RemyMaster-1.0-HD-Cutscenes.part1.rar` ..
-`part4.rar`. The 1.1 branch keeps `main`/v1.0 stable until the 1.1 archives
-are built and published; the planned 1.1 names are `RemyMaster-1.1-Core.rar`
-and `RemyMaster-1.1-HD-Cutscenes.part1.rar` .. `part4.rar`. Summaries are in
-`CHANGELOG.md`; remaining work is tracked in `ROADMAP.md`, verified builds in
-`docs/TESTED-BUILDS.md`.
+`part4.rar` (unchanged since 1.0; they stay on the v1.0 release page). The
+v1.0 release itself remains published as `RemyMaster-1.0-Core.rar` + the same
+cutscene parts. Summaries are in `CHANGELOG.md`; remaining work is tracked in
+`ROADMAP.md`, verified builds in `docs/TESTED-BUILDS.md`.
 
 > **Text size (fixed 2026-12-26 evening):** the experimental **2× UI text
 > scaling at 1440p is retired and off.** It scaled every glyph in the draw
@@ -68,8 +66,8 @@ are listed in the release manifest):
 
 | File | Size | What it is |
 |---|---|---|
-| `RemyMaster-1.1-Core.rar` (planned name for the 1.1 release) | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.7, hook `remymaster.dll` v0.10, `RemyMaster-Doctor.exe` v1.1, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
-| `RemyMaster-1.1-HD-Cutscenes.part1.rar` .. `part4.rar` (planned) | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
+| `RemyMaster-1.1-Core.rar` | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.7, hook `remymaster.dll` v0.10, `RemyMaster-Doctor.exe` v1.1, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
+| `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (v1.0 release page; unchanged) | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
 
 > **Supported PC builds (v1.1).** The verified build is the 2007 retail PC
 > `Rat\overlay.exe` (4,339,232 bytes, SHA-256
@@ -82,7 +80,7 @@ are listed in the release manifest):
 > `docs/TESTED-BUILDS.md`; report new builds as described in `INSTALL.txt`
 > section 10.
 
-Install (1.1 release candidate):
+Install (1.1):
 
 1. Own a legal copy of the retail PC game (target `Rat\overlay.exe` 4,339,232
    bytes, SHA-256 `93B29AC6...D943A47`).
@@ -94,8 +92,8 @@ Install (1.1 release candidate):
    Core files and proxy, `/nocutscenes` leaves Bink untouched, `/silent` skips
    the pause. `cutscenes.bat` shows `/status`, enables (`/on`) or disables
    (`/off`) the proxy; `uninstall.bat` restores Bink and removes RemyMaster.
-4. Optional HD cutscenes: put all four `RemyMaster-1.1-HD-Cutscenes.part*.rar`
-   in one folder and extract `part1.rar` into the same game folder, so
+4. Optional HD cutscenes: put all four `RemyMaster-1.0-HD-Cutscenes.part*.rar`
+   (from the v1.0 release page) in one folder and extract `part1.rar` into the same game folder, so
    `_cutscenes\` sits next to `Rat\`. The genuine movie files must be in
    `Rat\VIDEOS\NTSC\*.bik` (original game data on disc 2 - not included).
    Without `_cutscenes\` the proxy falls back to the native frames.
@@ -1112,7 +1110,7 @@ scripts live in `tools\audio\`.
 ```
 ratatouille-remaster/                 (GitHub repository - our code, tools, docs and AI packs)
   README.md                 landing page (also packaging\README.md)
-  CHANGELOG.md              1.1 (unreleased) + 1.0 release summary
+  CHANGELOG.md              1.1 + 1.0 release summaries
   ROADMAP.md                remaining (1.2+) work list
   LICENSE                   MIT for code; fan-asset note for generated packs
   docs/MANUAL.md            this manual
