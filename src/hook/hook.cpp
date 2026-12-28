@@ -12,6 +12,7 @@
 #include <string>
 #include <algorithm>
 #include <vector>
+#include "../common/rm_common.h"   // build fingerprint + patch-site signatures
 
 #pragma comment(lib, "d3d9.lib")
 #pragma comment(lib, "winmm.lib")
@@ -75,9 +76,40 @@ struct Config {
     int aniso = 1;       // 1 = force 16x anisotropic filtering in SetSamplerState
     int fps_counter = 1; // 1 = draw our own FPS counter in the top-left corner
     float text_scale = 2.0f; // UI / subtitle text size at 1440p (1.0 = original; 1080p stays original)
+    int compat_mode = 0; // opt-in: relocate patch sites by signature on an unknown build layout
     std::string bbdump; // debug: folder watched for a "trigger" file; dumps the next back buffer to shot_NN.bmp
 };
 static Config g_cfg;
+
+// Build / layout state (multi-build support). On the verified retail build (or
+// a copy with the same patch-site layout) every site resolves to its known
+// RVA and behaviour is unchanged. On an unknown layout the hook runs vanilla
+// unless compat_mode=1, in which case each site is relocated by its signature
+// and anything without a unique match is skipped and logged.
+static bool g_build_known = false;
+static bool g_compat_active = false;
+static DWORD g_image_base = 0x400000;
+static DWORD g_image_size = 0;
+static unsigned long g_site_rva[256];
+static bool g_site_ok[256];
+static HWND* g_main_hwnd_ptr = nullptr;
+
+static int site_index(const char* name) {
+    for (int i = 0; i < kRmSiteCount; ++i)
+        if (strcmp(kRmSites[i].name, name) == 0) return i;
+    return -1;
+}
+#define RM_SITE_SKIPPED 0xFFFFFFFFul
+static DWORD resolve_site(const char* name, DWORD retail_rva) {
+    const int i = site_index(name);
+    if (i < 0) return retail_rva;
+    return g_site_ok[i] ? (DWORD)g_site_rva[i] : (DWORD)RM_SITE_SKIPPED;
+}
+static const RmSiteDef* find_support_sig(const char* name) {
+    for (int i = 0; i < kRmSupportCount; ++i)
+        if (strcmp(kRmSupportSites[i].name, name) == 0) return &kRmSupportSites[i];
+    return nullptr;
+}
 
 // The launcher creates and owns the "RemyMasterReady" event before starting
 // the game; we only open it long enough to signal that patching is finished.
@@ -296,6 +328,11 @@ static bool install_text_scale_hooks(int& ok_count, int& fail_count) {
 // ---------------------------------------------------------------------------
 static bool write_bytes(const char* name, DWORD rva, const BYTE* expect, size_t expect_len,
                         const BYTE* data, size_t len) {
+    rva = resolve_site(name, rva);
+    if (rva == RM_SITE_SKIPPED) {
+        logf("FAIL  %-24s site has no unique signature on this build - skipped", name);
+        return false;
+    }
     BYTE* p = g_base + rva;
     if (expect && expect_len && memcmp(p, expect, expect_len) != 0) {
         logf("FAIL  %-24s rva 0x%06X unexpected bytes: %02X %02X %02X %02X (want %02X %02X %02X %02X)",
@@ -315,6 +352,11 @@ static bool write_bytes(const char* name, DWORD rva, const BYTE* expect, size_t 
 }
 
 static void write_u16(const char* name, DWORD rva, WORD value) {
+    rva = resolve_site(name, rva);
+    if (rva == RM_SITE_SKIPPED) {
+        logf("FAIL  %-24s site has no unique signature on this build - skipped", name);
+        return;
+    }
     BYTE* p = g_base + rva;
     BYTE oldb[2] = { p[0], p[1] };
     write_bytes(name, rva, oldb, 2, reinterpret_cast<const BYTE*>(&value), 2);
@@ -326,6 +368,11 @@ static void write_u32(const char* name, DWORD rva, const void* value, size_t len
 
 static bool install_hook(const char* name, DWORD rva, const BYTE* expect, size_t expect_len,
                          void* target, size_t len, DWORD* ret_out) {
+    rva = resolve_site(name, rva);
+    if (rva == RM_SITE_SKIPPED) {
+        logf("FAIL  %-24s site has no unique signature on this build - skipped", name);
+        return false;
+    }
     BYTE* p = g_base + rva;
     if (memcmp(p, expect, expect_len) != 0) {
         logf("FAIL  %-24s rva 0x%06X unexpected bytes: %02X %02X %02X %02X",
@@ -1353,8 +1400,13 @@ static IDirect3D9* WINAPI hk_d3dcreate9(UINT sdk) {
 }
 
 static bool install_d3d_hooks() {
-    // IAT slot of Direct3DCreate9 in overlay.exe (VA 0x7083B4 -> RVA 0x3083B4).
-    void** iat = reinterpret_cast<void**>(g_base + 0x3083B4);
+    // Retail IAT slot RVA 0x3083B4. Resolved through the PE import table so a
+    // rebuilt or shifted overlay.exe still finds Direct3DCreate9.
+    void** iat = rm_find_iat_mem(g_base, "d3d9.dll", "Direct3DCreate9");
+    if (!iat) {
+        logf("FAIL  d3d9 import hook                 Direct3DCreate9 not found in import table");
+        return false;
+    }
     void* cur = *iat;
     logf("info  Direct3DCreate9 IAT slot            %p -> %p", iat, cur);
     DWORD old = 0;
@@ -1461,7 +1513,12 @@ static HRESULT WINAPI hk_d3dx_tex_from_mem_ex(IDirect3DDevice9* dev, LPCVOID src
 }
 
 static bool install_texture_hook() {
-    void** iat = reinterpret_cast<void**>(g_base + 0x3083c4);
+    // Retail IAT slot RVA 0x3083C4; looked up by name (any d3dx9_*.dll).
+    void** iat = rm_find_iat_mem(g_base, nullptr, "D3DXCreateTextureFromFileInMemoryEx");
+    if (!iat) {
+        logf("note  tex import hook                  D3DXCreateTextureFromFileInMemoryEx not found - HD textures off");
+        return false;
+    }
     DWORD old = 0;
     if (!VirtualProtect(iat, sizeof(void*), PAGE_READWRITE, &old)) return false;
     g_orig_d3dx_tex = reinterpret_cast<D3DXCreateTexFromMemExFn>(*iat);
@@ -1852,8 +1909,13 @@ static DWORD WINAPI hk_xinput_getstate(DWORD idx, void* state) {
 }
 
 static bool install_xinput_hook() {
-    // IAT slot of XInputGetState (ordinal 2) in overlay.exe (VA 0x70836C).
-    void** iat = reinterpret_cast<void**>(g_base + 0x30836c);
+    // Retail IAT slot RVA 0x30836C: XInputGetState is exported by ordinal 2
+    // from xinput1_3.dll (or another xinput*.dll), so match on that.
+    void** iat = rm_find_iat_mem(g_base, "xinput", nullptr, 2);
+    if (!iat) {
+        logf("note  xinput import hook               XInputGetState not found - pad trace off");
+        return false;
+    }
     DWORD old = 0;
     if (!VirtualProtect(iat, sizeof(void*), PAGE_READWRITE, &old)) return false;
     g_orig_xinput_getstate = reinterpret_cast<XInputGetStateFn>(*iat);
@@ -1865,12 +1927,29 @@ static bool install_xinput_hook() {
 }
 
 static bool install_action_eval_hook() {
-    // The only caller of the action evaluator: `call 0x66FD90` at VA 0x6706D5.
-    g_orig_action_eval = reinterpret_cast<ActionEvalFn>(g_base + 0x26FD90);
-    BYTE* p = g_base + 0x2706D5;
+    // Retail: the only caller of the action evaluator is `call 0x66FD90` at
+    // RVA 0x2706D5. In compat mode locate that call by signature and derive
+    // the callee from its rel32 operand.
+    DWORD call_rva = 0x2706D5;
+    if (g_compat_active) {
+        const RmSiteDef* sc = find_support_sig("support.action_merge_call");
+        unsigned long found = 0;
+        if (!sc || rm_scan_site_mem(g_base, g_image_size, sc, &found) != 1) {
+            logf("FAIL  input.action_merge             signature not unique (compat mode)");
+            return false;
+        }
+        call_rva = static_cast<DWORD>(found);
+        long rel = 0;
+        memcpy(&rel, g_base + call_rva + 1, 4);
+        g_orig_action_eval = reinterpret_cast<ActionEvalFn>(g_base + static_cast<DWORD>(call_rva + 5 + rel));
+        logf("reloc support.action_merge_call      rva 0x2706D5 -> 0x%06lX (callee 0x%06lX)", found, (unsigned long)(call_rva + 5 + rel));
+    } else {
+        g_orig_action_eval = reinterpret_cast<ActionEvalFn>(g_base + 0x26FD90);
+    }
+    BYTE* p = g_base + call_rva;
     static const BYTE exp[] = { 0xE8, 0xB6, 0xF6, 0xFF, 0xFF };
     if (memcmp(p, exp, 5) != 0) {
-        logf("FAIL  input.action_merge             rva 0x2706D5 unexpected bytes: %02X %02X %02X %02X %02X", p[0], p[1], p[2], p[3], p[4]);
+        logf("FAIL  input.action_merge             rva 0x%06lX unexpected bytes: %02X %02X %02X %02X %02X", (unsigned long)call_rva, p[0], p[1], p[2], p[3], p[4]);
         return false;
     }
     DWORD old = 0;
@@ -1885,6 +1964,10 @@ static bool install_action_eval_hook() {
 }
 
 static void install_inputmgr_hook() {
+    if (g_compat_active) {
+        logf("skip  inputmgr update hook           (compat mode: vtable address unknown)");
+        return;
+    }
     void** slot = reinterpret_cast<void**>(g_base + 0x331590);
     DWORD old = 0;
     if (VirtualProtect(slot, sizeof(void*), PAGE_READWRITE, &old)) {
@@ -1971,8 +2054,12 @@ static HRESULT WINAPI hk_dinput8create(HINSTANCE hinst, DWORD ver, const void* r
 }
 
 static bool install_dinput_hooks() {
-    // IAT slot of DirectInput8Create in overlay.exe (VA 0x708050 -> RVA 0x308050).
-    void** iat = reinterpret_cast<void**>(g_base + 0x308050);
+    // Retail IAT slot RVA 0x308050; resolved by name through the import table.
+    void** iat = rm_find_iat_mem(g_base, "dinput8.dll", "DirectInput8Create");
+    if (!iat) {
+        logf("note  dinput import hook               DirectInput8Create not found - input trace off");
+        return false;
+    }
     void* cur = *iat;
     DWORD old = 0;
     if (!VirtualProtect(iat, sizeof(void*), PAGE_READWRITE, &old)) return false;
@@ -1989,7 +2076,7 @@ static void process_image_name(DWORD pid, char* out, size_t n);
 // Called from EndScene diagnostics: foreground window vs the game's own window.
 static void log_input_state() {
     HWND fg = GetForegroundWindow();
-    HWND main = *reinterpret_cast<HWND*>(g_base + 0x3DF95C); // 0x7DF95C - 0x400000
+    HWND main = g_main_hwnd_ptr ? *g_main_hwnd_ptr : nullptr;
     char fgname[MAX_PATH]{}; DWORD fgpid = 0;
     if (fg) { GetWindowThreadProcessId(fg, &fgpid); process_image_name(fgpid, fgname, sizeof(fgname)); }
     DiDev* kb = di_kind(0);
@@ -2047,6 +2134,7 @@ static void load_config(const std::string& path) {
         else if (k == "aniso") g_cfg.aniso = atoi(v.c_str());
         else if (k == "fps_counter") g_cfg.fps_counter = atoi(v.c_str());
         else if (k == "text_scale") g_cfg.text_scale = static_cast<float>(atof(v.c_str()));
+        else if (k == "compat_mode") g_cfg.compat_mode = atoi(v.c_str());
         else if (k == "bbdump_dir") g_cfg.bbdump = v;
     }
     fclose(f);
@@ -2120,18 +2208,24 @@ static void patch_disc_free(int& ok_count, int& fail_count) {
     P(write_bytes("disc.bypass3", 0x255015, exp3, 1, new3, 1));
 
     // Point the game's video/music directory at the folder this DLL lives in.
-    char buf[200]{};
-    strncpy_s(buf, sizeof(buf), g_game_dir.c_str(), _TRUNCATE);
-    DWORD old = 0;
-    BYTE* dst = g_base + 0x3DF135;
-    if (VirtualProtect(dst, strlen(buf) + 1, PAGE_READWRITE, &old)) {
-        memcpy(dst, buf, strlen(buf) + 1);
-        VirtualProtect(dst, strlen(buf) + 1, old, &old);
-        logf("ok    disc.media_dir                 -> \"%s\"", buf);
-        ok_count++;
+    // The target is an uninitialised data buffer, so it cannot be relocated by
+    // signature; compat mode runs with the launcher's working directory instead.
+    if (g_compat_active) {
+        logf("skip  disc.media_dir                 (compat mode: data buffer address unknown)");
     } else {
-        logf("FAIL  disc.media_dir                 VirtualProtect failed");
-        fail_count++;
+        char buf[200]{};
+        strncpy_s(buf, sizeof(buf), g_game_dir.c_str(), _TRUNCATE);
+        DWORD old = 0;
+        BYTE* dst = g_base + 0x3DF135;
+        if (VirtualProtect(dst, strlen(buf) + 1, PAGE_READWRITE, &old)) {
+            memcpy(dst, buf, strlen(buf) + 1);
+            VirtualProtect(dst, strlen(buf) + 1, old, &old);
+            logf("ok    disc.media_dir                 -> \"%s\"", buf);
+            ok_count++;
+        } else {
+            logf("FAIL  disc.media_dir                 VirtualProtect failed");
+            fail_count++;
+        }
     }
 
     static const BYTE exp_ow[] = { 0x88, 0x9E, 0x9D, 0x08, 0x00, 0x00 };
@@ -2206,15 +2300,16 @@ static void patch_misc(int& ok_count, int& fail_count) {
     auto P = [&](bool r) { (r ? ok_count : fail_count)++; };
 
     if (!g_cfg.autosave) {
-        BYTE* p = g_base + 0x1599F8;
+        const DWORD save_rva = resolve_site("misc.no_autosave", 0x1599F8);
+        BYTE* p = g_base + save_rva;
         static const BYTE exp_tail[] = { 0xC6, 0x82, 0x58, 0x63, 0x00, 0x00, 0x01 };
-        if (memcmp(g_base + 0x1599FE, exp_tail, 7) == 0) {
+        if (memcmp(p + 6, exp_tail, 7) == 0) {
             DWORD old = 0;
             if (VirtualProtect(p, 13, PAGE_EXECUTE_READWRITE, &old)) {
                 memset(p, 0x90, 13);
                 FlushInstructionCache(GetCurrentProcess(), p, 13);
                 VirtualProtect(p, 13, old, &old);
-                logf("ok    %-24s rva 0x1599F8 (13 bytes)", "misc.no_autosave");
+                logf("ok    %-24s rva 0x%06lX (13 bytes)", "misc.no_autosave", (unsigned long)save_rva);
                 ok_count++;
             } else { fail_count++; }
         } else {
@@ -2296,15 +2391,33 @@ static void install_core_hooks(int& ok_count, int& fail_count, const bool is_win
     auto P = [&](bool r) { (r ? ok_count : fail_count)++; };
 
     // Cursor clipping follows the client area instead of the desktop.
+    // The hook site is `call dword ptr [IAT]`; 0xC bytes earlier sits
+    // `mov edx, [main_hwnd_global]`, whose operand gives us that global.
+    const DWORD clip_rva = resolve_site("hook.cursor_clip", 0x270991);
     DWORD hwnd_var = 0;
-    memcpy(&hwnd_var, g_base + 0x270987, 4);
-    g_clip_cursor_var = static_cast<DWORD>(reinterpret_cast<uintptr_t>(g_base) + (hwnd_var - 0x400000));
+    bool clip_data_ok = false;
+    if (clip_rva >= 0x10) {
+        const BYTE* mov = g_base + clip_rva - 0xC;
+        if (mov[0] == 0x8B && mov[1] == 0x15) {
+            memcpy(&hwnd_var, mov + 2, 4);
+            clip_data_ok = true;
+        }
+    }
+    if (clip_data_ok) {
+        g_clip_cursor_var = static_cast<DWORD>(reinterpret_cast<uintptr_t>(g_base) + (hwnd_var - g_image_base));
+        g_main_hwnd_ptr = reinterpret_cast<HWND*>(g_base + (hwnd_var - g_image_base));
+    } else {
+        g_clip_cursor_var = 0;
+        g_main_hwnd_ptr = nullptr;
+    }
     // Site is `call dword ptr [0x7082e0]`; only the opcode bytes are stable under ASLR.
-    if (g_cfg.cursor_fix) {
+    if (g_cfg.cursor_fix && clip_data_ok) {
         static const BYTE exp_cur[] = { 0xFF, 0x15 };
         P(install_hook("hook.cursor_clip", 0x270991, exp_cur, 2, &hk_clip_cursor, 6, &g_ret_cursor));
-    } else {
+    } else if (!g_cfg.cursor_fix) {
         logf("skip  hook.cursor_clip            (cursor_fix=0)");
+    } else {
+        logf("FAIL  hook.cursor_clip            main-window global not found before the site");
     }
 
     // Window position adjustments for borderless / windowed.
@@ -2316,14 +2429,32 @@ static void install_core_hooks(int& ok_count, int& fail_count, const bool is_win
     }
 
     // Timer resolution boost around the game's main loop.
+    const DWORD timer_start_rva = resolve_site("hook.timer_start", 0x1C6914);
     DWORD counter_va = 0;
-    memcpy(&counter_va, g_base + 0x1C6916, 4);
-    g_fpsfix_counter = static_cast<DWORD>(reinterpret_cast<uintptr_t>(g_base) + (counter_va - 0x400000));
-    g_fpsfix_cleanup = static_cast<DWORD>(reinterpret_cast<uintptr_t>(g_base) + 0x1C5170);
-    static const BYTE exp_ff1[] = { 0x83, 0x05 };   // operand contains an absolute address; check opcode only
-    P(install_hook("hook.timer_start", 0x1C6914, exp_ff1, 2, &hk_fpsfix1, 7, &g_ret_fpsfix1));
-    static const BYTE exp_ff2[] = { 0xE8, 0x39, 0xE8, 0xFF, 0xFF };
-    P(install_hook("hook.timer_stop", 0x1C6932, exp_ff2, 5, &hk_fpsfix2, 5, &g_ret_fpsfix2));
+    memcpy(&counter_va, g_base + timer_start_rva + 2, 4);
+    g_fpsfix_counter = static_cast<DWORD>(reinterpret_cast<uintptr_t>(g_base) + (counter_va - g_image_base));
+    bool timer_hooks = true;
+    if (g_compat_active) {
+        const RmSiteDef* sc = find_support_sig("support.timer_cleanup");
+        unsigned long found = 0;
+        if (sc && rm_scan_site_mem(g_base, g_image_size, sc, &found) == 1) {
+            g_fpsfix_cleanup = static_cast<DWORD>(reinterpret_cast<uintptr_t>(g_base) + found);
+            logf("reloc support.timer_cleanup          rva 0x%06lX -> 0x%06lX", sc->rva, found);
+        } else {
+            timer_hooks = false;
+            logf("FAIL  support.timer_cleanup          signature not unique (compat mode)");
+        }
+    } else {
+        g_fpsfix_cleanup = static_cast<DWORD>(reinterpret_cast<uintptr_t>(g_base) + 0x1C5170);
+    }
+    if (timer_hooks) {
+        static const BYTE exp_ff1[] = { 0x83, 0x05 };   // operand contains an absolute address; check opcode only
+        P(install_hook("hook.timer_start", 0x1C6914, exp_ff1, 2, &hk_fpsfix1, 7, &g_ret_fpsfix1));
+        static const BYTE exp_ff2[] = { 0xE8, 0x39, 0xE8, 0xFF, 0xFF };
+        P(install_hook("hook.timer_stop", 0x1C6932, exp_ff2, 5, &hk_fpsfix2, 5, &g_ret_fpsfix2));
+    } else {
+        fail_count++;
+    }
 
     if (g_cfg.bugfix_shadows) {
         static const BYTE exp_dc[] = { 0x8B, 0x06, 0x8B, 0x90, 0x88, 0x00, 0x00, 0x00, 0x6A, 0x02 };
@@ -2480,6 +2611,7 @@ static int __cdecl hk_codec_stereo(const unsigned char* s0, void* d0, int a3, in
 
 static bool install_audio_hook() {
     if (!g_cfg.hq_audio) { logf("skip  audio.hq        disabled (hq_audio=0)"); return false; }
+    if (g_compat_active) { logf("skip  audio.hq        (compat mode: codec table address unknown)"); return false; }
     std::string path = g_dir + "\\_extras\\audio_hq\\audio_hq.dat";
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) {
@@ -2553,16 +2685,16 @@ static DWORD WINAPI init_thread(LPVOID) {
         return 0;
     }
     auto nt = reinterpret_cast<IMAGE_NT_HEADERS32*>(g_base + dos->e_lfanew);
-    logf("size_of_image = 0x%X (expected 0x45E000)", nt->OptionalHeader.SizeOfImage);
-    if (nt->OptionalHeader.SizeOfImage != 0x45E000) {
-        logf("WARNING unexpected game build - patches will be skipped where bytes don't match");
-    }
+    g_image_base = nt->OptionalHeader.ImageBase;
+    g_image_size = nt->OptionalHeader.SizeOfImage;
+    logf("size_of_image = 0x%lX (expected 0x45E000)", (unsigned long)g_image_size);
 
     char cfg_path[MAX_PATH]{};
     snprintf(cfg_path, sizeof(cfg_path), "%s\\remymaster.ini", g_dir.c_str());
     load_config(cfg_path);
     {
         // Debug-only override: the launcher rewrites remymaster.ini without unknown keys.
+        { char envc[8]{}; if (GetEnvironmentVariableA("REMYMASTER_COMPAT", envc, sizeof(envc)) > 0) g_cfg.compat_mode = atoi(envc) ? 1 : 0; }
         char envbb[MAX_PATH]{};
         if (GetEnvironmentVariableA("REMYMASTER_BBDUMP", envbb, MAX_PATH) > 0) g_cfg.bbdump = envbb;
         char envsim[16]{};
@@ -2603,6 +2735,66 @@ static DWORD WINAPI init_thread(LPVOID) {
         if (!g_hd2d_dir.empty()) logf("info  2D texture pack enabled        %s", g_hd2d_dir.c_str());
         else if (g_cfg.hd_textures) logf("info  2D texture pack                not installed (_hd_2d missing) - original 2D art");
     }
+
+    // ---- build fingerprint + site layout (multi-build support) ----
+    {
+        char overlay_path[MAX_PATH]{};
+        snprintf(overlay_path, sizeof(overlay_path), "%s\\overlay.exe", g_game_dir.c_str());
+        char sha[65]{};
+        unsigned long long fsize = 0;
+        const bool have_sha = rm_sha256_file(overlay_path, sha, &fsize);
+        const RmKnownBuild* known = nullptr;
+        if (have_sha) {
+            for (int i = 0; i < kRmKnownBuildCount; ++i)
+                if (kRmKnownBuilds[i].size == fsize && strcmp(kRmKnownBuilds[i].sha256, sha) == 0) { known = &kRmKnownBuilds[i]; break; }
+        }
+        const int layout_matches = rm_layout_matches(g_base, g_image_size);
+        g_build_known = (known != nullptr) || (layout_matches == kRmSiteCount);
+        for (int i = 0; i < kRmSiteCount; ++i) { g_site_rva[i] = kRmSites[i].rva; g_site_ok[i] = true; }
+        if (known) {
+            logf("build: %s (sha256 %s, %llu bytes)", known->label, sha, fsize);
+        } else if (have_sha) {
+            logf("build: hash not in tested list (sha256 %s, %llu bytes)", sha, fsize);
+            logf("note  build check                    %d/%d patch sites match the retail layout at the expected RVAs", layout_matches, kRmSiteCount);
+        } else {
+            logf("build: overlay.exe hash unavailable; %d/%d patch sites match the retail layout at the expected RVAs", layout_matches, kRmSiteCount);
+        }
+        if (g_build_known) {
+            if (!known) logf("info  build layout                same patch-site layout as retail -> normal mode");
+        } else if (!g_cfg.compat_mode) {
+            logf("WARNING unknown build layout - all patches skipped, game runs vanilla");
+            logf("note  build check                    run RemyMaster-Doctor.exe and share RemyMaster-diagnostics.txt so this build can be added");
+            logf("done: 0 ok, 0 failed");
+            logf("READY");
+            signal_ready();
+            HANDLE fth0 = CreateThread(nullptr, 0, focus_thread, nullptr, 0, nullptr);
+            if (fth0) CloseHandle(fth0);
+            Sleep(500);
+            return 0;
+        } else {
+            // Opt-in compat mode: relocate every patch site by signature before
+            // any bytes are written (signatures need the pristine image).
+            g_compat_active = true;
+            int reloc = 0, missing = 0;
+            for (int i = 0; i < kRmSiteCount; ++i) {
+                const RmSiteDef& s = kRmSites[i];
+                if ((unsigned long)s.rva + s.sig_len <= g_image_size && rm_sig_matches(g_base + s.rva, &s)) continue;
+                unsigned long found = 0;
+                if (rm_scan_site_mem(g_base, g_image_size, &s, &found) == 1) {
+                    g_site_rva[i] = found;
+                    ++reloc;
+                    logf("reloc %-26s rva 0x%06lX -> 0x%06lX (signature)", s.name, s.rva, found);
+                } else {
+                    g_site_ok[i] = false;
+                    ++missing;
+                    logf("FAIL  %-26s signature %s - site skipped", s.name,
+                         rm_scan_site_mem(g_base, g_image_size, &s, &found) == 0 ? "not found" : "matches more than once");
+                }
+            }
+            logf("info  compat_mode                  ON: relocated %d sites, %d skipped (experimental - report results)", reloc, missing);
+        }
+    }
+
     logf("config: mode=%s %dx%d fov=%d uncap_fps=%d fps_limit=%d far_view=%d fog=%d autosave=%d popup=%d console=%d no_bonks=%d shadow_fix=%d invert_y=%d cursor_fix=%d run_unfocused=%d hd_textures=%d vsync=%d aniso=%d fps_counter=%d text_scale=%.2f",
          g_cfg.mode.c_str(), g_cfg.width, g_cfg.height, g_cfg.fov, g_cfg.uncap_fps, g_cfg.fps_limit,
          g_cfg.far_view, g_cfg.fog, g_cfg.autosave, g_cfg.popup_menu, g_cfg.console, g_cfg.no_bonks, g_cfg.bugfix_shadows,
