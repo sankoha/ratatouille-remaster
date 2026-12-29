@@ -46,7 +46,7 @@ Start-Sleep -Milliseconds 1800
 $h = [PW2]::FindWindow("RemyMasterWnd", "RemyMaster - Ratatouille Remaster")
 [PW2]::Focus($h) | Out-Null
 Start-Sleep -Milliseconds 300
-$lp = [IntPtr]((615 -shl 16) -bor 154)
+$lp = [IntPtr]((677 -shl 16) -bor 154)
 [PW2]::PostMessage($h, 0x0201, [IntPtr]1, $lp) | Out-Null
 [PW2]::PostMessage($h, 0x0202, [IntPtr]0, $lp) | Out-Null
 $ov = $null

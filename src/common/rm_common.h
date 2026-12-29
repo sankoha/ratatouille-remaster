@@ -131,7 +131,7 @@ static const RmKnownBuild kRmKnownBuilds[] = {
         4339232ULL,
         "93b29ac6df5f12a1c2af894cb2b44fe037d39e26c7fa08a50137410d4d943a47",
         0x45E000u,
-        "Common 2007 PC no-CD executable (TNT Forever! header marker); all 49 sites at the verified RVAs; stability matrix 4/4."
+        "Common 2007 PC no-CD executable (TNT Forever! header marker); all 50 sites at the verified RVAs; stability matrix 4/4."
     },
     {
         "pc-2007-disc",
@@ -139,7 +139,7 @@ static const RmKnownBuild kRmKnownBuilds[] = {
         4339232ULL,
         "62488a0178be255bb15e37d2d88c90746b0f6602ddccd3340575e0728437ca73",
         0x45E000u,
-        "Unmodified retail disc executable; 48/49 sites at the verified RVAs; disc.bypass3 is already applied (EB); stability matrix 4/4."
+        "Unmodified 2007 PC disc executable; 49/50 sites at the verified RVAs; disc.bypass3 is already applied (EB); stability matrix 4/4."
     },
 };
 static const int kRmKnownBuildCount = static_cast<int>(sizeof(kRmKnownBuilds) / sizeof(kRmKnownBuilds[0]));

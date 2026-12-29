@@ -19,15 +19,17 @@
 
 It installs into your own game folder. **No game files are included** — you need your own copy of Ratatouille for PC.
 
+> **1.3 is in development.** Launcher **v0.9** adds quick presets, a profile reset and a Windows display-scaling warning; hook **v0.12** adds cursor auto-hide and a more legible FPS counter (50 patch sites, `35 ok, 0 failed` on both verified builds). **The download below is still the public 1.2 release** — 1.3 is not published until the remaining release-gate items in [ROADMAP.md](ROADMAP.md) are done.
+
 ## ✨ Features
 
 - 🖥️ **4K and ultrawide** — 3840×2160, 3440×1440, 2560×1440, 1920×1080, or your desktop resolution; borderless, windowed or fullscreen
-- ⚡ **Smooth and uncapped** — optional FPS cap (default 165), VSync toggle, wider FOV (95 / 100 / 112)
+- ⚡ **Smooth and uncapped** — optional FPS cap (default 165), VSync toggle, wider FOV (95 / 100 / 112), on-screen FPS counter that scales with resolution
 - 🎨 **HD art** — 326 AI-upscaled 3D textures plus 6 HD menu and UI images
 - 🎬 **Optional HD cutscenes** — all 26 cutscenes upscaled to 2048 px
 - 🎵 **Remastered audio** — 18 music tracks and 270 dialogue lines in clean 48 kHz / 16-bit quality
-- 🛠️ **Modern PC fixes** — gamepad confirm/jump, alt-tab crash fix, save/profile fix, disc-free launch, tutorial popup fix
-- 🎛️ **Easy launcher** — set your options, press Play, done. Safe defaults on any monitor.
+- 🛠️ **Modern PC fixes** — gamepad confirm/jump, alt-tab crash fix, save/profile fix, disc-free launch, tutorial popup fix, cursor clipping + auto-hide
+- 🎛️ **Easy launcher** — one-click **Performance / Balanced / Quality** presets, **Reset profile**, a warning when Windows display scaling shrinks Desktop (auto), and a Play button that remembers your last settings. Safe defaults on any monitor.
 
 ## 📥 Download
 
@@ -39,6 +41,8 @@ Head to the **[Releases page](https://github.com/sankoha/ratatouille-remaster/re
 | **`RemyMaster-1.0-HD-Cutscenes.part1–4.rar`** | ~7.1 GB total | **Optional.** All 26 cutscenes upscaled to 2048 px. Unchanged since 1.0 — get it from the [v1.0 release](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0). |
 
 The Core download is a complete remaster on its own. Skip the big cutscene pack if you are happy with the original cutscenes — the game still works normally.
+
+Want to see it first? The **[gallery](docs/GALLERY.md)** shows the launcher, the chef's-seal art before/after and HD samples from the packs.
 
 ## ✅ What you need
 
@@ -85,7 +89,10 @@ So both 2007 executables above get the full remaster; other copies are **safe** 
 | Doc | What's inside |
 |---|---|
 | [INSTALL.md](INSTALL.md) | Step-by-step install, optional HD cutscenes, repair, uninstall, troubleshooting, FAQ |
+| [docs/GALLERY.md](docs/GALLERY.md) | Launcher, before/after chef's seal, HD pack and cutscene samples |
 | [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md) | Verified game builds and how build checking works |
+| [docs/CUTSCENE-SUPPLY.md](docs/CUTSCENE-SUPPLY.md) | How owners of other releases can supply the original `.bik` movies for HD cutscenes |
+| [docs/LOCALISATION.md](docs/LOCALISATION.md) | What is known (and not yet tested) for non-English copies |
 | [docs/MANUAL.md](docs/MANUAL.md) | Full technical manual: every feature, fix, patch and tool |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
 | [ROADMAP.md](ROADMAP.md) | What's planned next |
@@ -106,7 +113,7 @@ Our own code is released under the MIT License — see [LICENSE](LICENSE).
 - `src/common/` — shared build fingerprint, signature table and PE/IAT helpers
 - `src/doctor/` — `RemyMaster-Doctor.exe`: build and installation report
 - `src/binkw32/` — HD cutscene proxy
-- `tools/` — texture/audio/cutscene pipelines, `gen_sites.py`, `stability_matrix.ps1`, `check_build_report.py`
+- `tools/` — texture/audio/cutscene pipelines, `gen_sites.py`, `stability_matrix.ps1`, `check_build_report.py`, `make_release.ps1`, flow probes
 - `docs/` — manual and tested-builds table; `packaging/` — player release files
 - `_hd/`, `_hd_2d/`, `build/` — generated HD packs and compiled binaries
 

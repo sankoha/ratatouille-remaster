@@ -54,7 +54,7 @@ $p = Start-Process -FilePath "$root\RemyMaster.exe" -WorkingDirectory $root -Pas
 Start-Sleep -Milliseconds 1800
 $h = [GI]::FindWindow("RemyMasterWnd", "RemyMaster - Ratatouille Remaster")
 if ($h -eq [IntPtr]::Zero) { "launcher window not found"; exit 1 }
-$lp = [IntPtr]((615 -shl 16) -bor 154)
+$lp = [IntPtr]((677 -shl 16) -bor 154)
 [GI]::PostMessage($h, 0x0201, [IntPtr]1, $lp) | Out-Null
 [GI]::PostMessage($h, 0x0202, [IntPtr]0, $lp) | Out-Null
 $ov = $null

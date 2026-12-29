@@ -1,4 +1,4 @@
-// RemyMaster launcher for Ratatouille PC (overlay.exe, 2007 build).
+﻿// RemyMaster launcher for Ratatouille PC (overlay.exe, 2007 build).
 // A fully custom-drawn "Paris bistro" themed settings window: no native
 // controls, GDI+ anti-aliased double-buffered painting, own dropdowns /
 // slider / checkboxes. It edits remymaster.ini, then injects remymaster.dll
@@ -50,7 +50,7 @@ static Font* g_fDDItem = nullptr;
 static Image* g_remy = nullptr;
 static HICON g_icon = nullptr;
 
-static const int W = 820, H = 806;
+static const int W = 820, H = 862;
 
 // Palette (bistro / cookbook)
 static inline Color RGBA(int r, int g, int b, int a = 255) { return Color((BYTE)a, (BYTE)r, (BYTE)g, (BYTE)b); }
@@ -94,12 +94,16 @@ static Settings g_s;
 
 // Layout
 static const Box rClose{778, 12, 28, 28};
-static const Box rPlay{24, 588, 260, 54};
-static const Box rSave{298, 598, 136, 34};
-static const Box rDDMode{210, 186, 182, 28};
-static const Box rDDRes{210, 222, 182, 28};
-static const Box rStepWM{96, 260, 24, 26}, rStepWP{172, 260, 24, 26}, rStepHM{218, 260, 24, 26}, rStepHP{294, 260, 24, 26};
-static const Box rWval{122, 260, 48, 26}, rHval{244, 260, 48, 26};
+static const Box rPresetCard{24, 600, 772, 42};
+static const Box rPreset[3]{{150, 608, 108, 26}, {264, 608, 96, 26}, {366, 608, 88, 26}};
+static const Box rPlay{24, 650, 260, 54};
+static const Box rSave{298, 660, 128, 34};
+static const Box rReset{434, 660, 112, 34};
+static const Box rScaleWarn{40, 278, 352, 26};
+static const Box rDDMode{210, 180, 182, 28};
+static const Box rDDRes{210, 216, 182, 28};
+static const Box rStepWM{96, 250, 24, 26}, rStepWP{172, 250, 24, 26}, rStepHM{218, 250, 24, 26}, rStepHP{294, 250, 24, 26};
+static const Box rWval{122, 250, 48, 26}, rHval{244, 250, 48, 26};
 static const Box rSlider{40, 370, 328, 34};
 static const int SL_X0 = 56, SL_X1 = 356, SL_Y = 386, SL_MIN = 60, SL_MAX = 130;
 static const Box rFovChip[3] = {{40, 420, 106, 24}, {155, 420, 106, 24}, {270, 420, 106, 24}};
@@ -110,13 +114,13 @@ static const int CHK_X = 446, CHK_Y0 = 172, CHK_DY = 21;
 static const int kChkCount = 15;
 static const wchar_t* kChkLabel[kChkCount] = {
     L"HD texture pack (4\u00D7 upscale)", L"Far view distance + max LOD", L"Distance fog", L"Automatic saving",
-    L"Shadow draw-order bugfix", L"Fix cursor clipping (borderless)", L"Invert vertical look", L"Disable bonks",
+    L"Shadow draw-order bugfix", L"Cursor fixes (clip + auto-hide)", L"Invert vertical look", L"Disable bonks",
     L"Developer pop-up menu", L"Developer console", L"Keep running when alt-tabbed",
     L"VSync (lock to display refresh)", L"16\u00D7 anisotropic filtering", L"In-game FPS counter",
     L"Compatibility mode (untested builds)"};
 static int g_chk_dummy = 0;
-static const Box rDiag{100, 654, 170, 18}; // "Save build report" link in the log header
-static const wchar_t* kLauncherVer = L"v0.8";
+static const Box rDiag{100, 716, 170, 18}; // "Save build report" link in the log header
+static const wchar_t* kLauncherVer = L"v0.9";
 
 // Build fingerprint state (multi-build support). The launcher reads overlay.exe
 // once at startup to show the build verdict; "Save build report" writes the
@@ -135,7 +139,10 @@ enum {
     H_FOV0 = H_CHK0 + kChkCount, // H_FOV0 + 0..2
     H_UNC = H_FOV0 + 3,
     H_FPS0 = H_UNC + 1,         // H_FPS0 + 0..4
-    H_DIAG = H_FPS0 + 5
+    H_DIAG = H_FPS0 + 5,
+    H_PRESET0 = H_DIAG + 1,     // H_PRESET0 + 0..2 (Performance / Balanced / Quality)
+    H_RESET = H_PRESET0 + 3,    // profile reset button
+    H_SCALEWARN = H_RESET + 1   // display-scaling warning line in the Display card
 };
 static int g_hover = H_NONE;
 static int g_down = H_NONE;
@@ -228,7 +235,7 @@ static void load_ini(Settings& s) {
         else if (k == "no_bonks") s.no_bonks = atoi(v.c_str());
         else if (k == "bugfix_shadows") s.bugfix_shadows = atoi(v.c_str());
         else if (k == "invert_y") s.invert_y = atoi(v.c_str());
-        else if (k == "cursor_fix") s.cursor_fix = atoi(v.c_str());
+        else if (k == "cursor_fix" || k == "cursor_autohide") s.cursor_fix = atoi(v.c_str()) ? 1 : 0;
         else if (k == "run_unfocused") s.run_unfocused = atoi(v.c_str());
         else if (k == "hd_textures") s.hd_textures = atoi(v.c_str());
         else if (k == "vsync") s.vsync = atoi(v.c_str());
@@ -277,7 +284,10 @@ static bool save_ini(const Settings& s) {
         "no_bonks=%d\n"
         "bugfix_shadows=%d\n"
         "invert_y=%d\n"
+        "; Cursor fixes: confine the cursor to the window in borderless and hide the OS\n"
+        "; cursor during gameplay; the game draws its own menu pointer (1 = on).\n"
         "cursor_fix=%d\n"
+        "cursor_autohide=%d\n"
         "; Keep the game running when alt-tabbed (1 = on).\n"
         "run_unfocused=%d\n"
         "; HD texture pack: 4x upscaled textures from the _hd folder (1 = on).\n"
@@ -302,7 +312,7 @@ static bool save_ini(const Settings& s) {
         s.width, s.height, s.fov, s.uncap_fps ? 1 : 0, std::max(0, s.fps_limit),
         s.far_view ? 1 : 0, s.fog ? 1 : 0, s.autosave ? 1 : 0, s.popup_menu ? 1 : 0,
         s.console ? 1 : 0, s.no_bonks ? 1 : 0, s.bugfix_shadows ? 1 : 0, s.invert_y ? 1 : 0,
-        s.cursor_fix ? 1 : 0, s.run_unfocused ? 1 : 0, s.hd_textures ? 1 : 0,
+        s.cursor_fix ? 1 : 0, s.cursor_fix ? 1 : 0, s.run_unfocused ? 1 : 0, s.hd_textures ? 1 : 0,
         s.vsync ? 1 : 0, s.aniso ? 1 : 0, s.fps_counter ? 1 : 0, s.hq_audio ? 1 : 0, s.pad_cam_speed, s.text_scale,
         s.compat_mode ? 1 : 0);
     fclose(f);
@@ -332,6 +342,71 @@ static int* chk_field(int i) {
 }
 static bool chk_is_on(int i) {
     return *chk_field(i) != 0;
+}
+
+// ---------------------------------------------------------------------------
+// Quick presets + profile reset
+// ---------------------------------------------------------------------------
+// Presets only touch the option groups that belong together; window mode,
+// resolution, FOV, saving and the gamepad options are left alone.
+static void apply_preset(int p) {
+    if (p == 0) {            // Performance: original textures, shorter view, unlimited FPS
+        g_s.hd_textures = 0; g_s.far_view = 0; g_s.aniso = 0;
+        g_s.uncap_fps = 1; g_s.fps_limit = 0; g_s.vsync = 0;
+    } else if (p == 1) {     // Balanced (launcher defaults): HD art on, 165 FPS limiter
+        g_s.hd_textures = 1; g_s.far_view = 1; g_s.aniso = 1;
+        g_s.uncap_fps = 1; g_s.fps_limit = 165; g_s.vsync = 0;
+    } else {                 // Quality: HD art, max LOD, VSync, uncapped
+        g_s.hd_textures = 1; g_s.far_view = 1; g_s.aniso = 1;
+        g_s.uncap_fps = 1; g_s.fps_limit = 0; g_s.vsync = 1;
+    }
+}
+static int active_preset(const Settings& s) {
+    if (!s.hd_textures && !s.far_view && !s.aniso && s.uncap_fps && s.fps_limit == 0 && !s.vsync) return 0;
+    if (s.hd_textures && s.far_view && s.aniso && s.uncap_fps && s.fps_limit == 165 && !s.vsync) return 1;
+    if (s.hd_textures && s.far_view && s.aniso && s.uncap_fps && s.fps_limit == 0 && s.vsync) return 2;
+    return -1;
+}
+static void reset_profile(Settings& s) {
+    s = Settings();
+    s.text_scale = 1.0f;
+    sync_res_idx(s);
+}
+
+// ---------------------------------------------------------------------------
+// Display scaling check
+// ---------------------------------------------------------------------------
+// The launcher is DPI-aware (SetProcessDPIAware), so GetSystemMetrics returns
+// the real panel pixels. The 2007 game is not DPI-aware: in "Desktop (auto)"
+// Windows hands it the virtualised (scaled) desktop instead, e.g. 2560x1440
+// on a 3840x2160 panel at 150%. Warn about that and offer the full panel size.
+static int g_force_scale_pct = 0; // REMYMASTER_UI_DUMP_SCALE: simulate scaling in UI dumps
+struct DeskInfo { int phys_w, phys_h, scale_pct, game_w, game_h; };
+static DeskInfo get_desk_info() {
+    DeskInfo d{};
+    d.phys_w = GetSystemMetrics(SM_CXSCREEN);
+    d.phys_h = GetSystemMetrics(SM_CYSCREEN);
+    int dpi = 0;
+    typedef UINT(WINAPI * GetDpiForSystemFn)();
+    HMODULE u32 = GetModuleHandleW(L"user32.dll");
+    GetDpiForSystemFn fn = u32 ? reinterpret_cast<GetDpiForSystemFn>(GetProcAddress(u32, "GetDpiForSystem")) : nullptr;
+    if (fn) dpi = (int)fn();
+    if (dpi <= 0) {
+        HDC dc = GetDC(nullptr);
+        dpi = dc ? GetDeviceCaps(dc, LOGPIXELSX) : 96;
+        if (dc) ReleaseDC(nullptr, dc);
+    }
+    if (dpi <= 0) dpi = 96;
+    int scale = MulDiv(100, dpi, 96);
+    if (scale < 100) scale = 100;
+    if (g_force_scale_pct >= 100) scale = g_force_scale_pct;
+    d.scale_pct = scale;
+    d.game_w = MulDiv(d.phys_w, 100, scale);
+    d.game_h = MulDiv(d.phys_h, 100, scale);
+    return d;
+}
+static bool desktop_shrunk(const DeskInfo& d) {
+    return d.scale_pct >= 110 && (d.game_w + 8 < d.phys_w || d.game_h + 8 < d.phys_h);
 }
 
 // ---------------------------------------------------------------------------
@@ -378,7 +453,7 @@ static bool save_build_report(std::string& err, std::string& out_path) {
     OSVERSIONINFOA os{}; os.dwOSVersionInfoSize = sizeof(os); GetVersionExA(&os);
     fprintf(f, "RemyMaster build report (launcher)\n");
     fprintf(f, "Generated: %04d-%02d-%02d %02d:%02d:%02d (local time)\n", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
-    fprintf(f, "Launcher:  RemyMaster.exe v0.8 (RemyMaster 1.2) (%llu bytes, sha256 %s)\n", self_size, self_sha);
+    fprintf(f, "Launcher:  RemyMaster.exe v0.9 (RemyMaster 1.3) (%llu bytes, sha256 %s)\n", self_size, self_sha);
     fprintf(f, "System:    Windows %lu.%lu build %lu  |  desktop %dx%d\n", os.dwMajorVersion, os.dwMinorVersion, os.dwBuildNumber, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
     fprintf(f, "Suite dir: %s\n", g_dir.c_str());
     fprintf(f, "Game dir:  %s\n", g_game_dir.c_str());
@@ -712,19 +787,30 @@ static void paint(HDC hdc) {
     draw_card(g, {428, 144, 368, 356}, L"ENHANCEMENTS");
 
     // Display card
-    dtext(g, L"Window mode", g_fBody, C_INK, 40.0f, 186.0f, 160.0f, 28.0f);
+    dtext(g, L"Window mode", g_fBody, C_INK, 40.0f, 180.0f, 160.0f, 28.0f);
     draw_dropdown(g, rDDMode, kModeNames[mode_index(g_s)], g_hover == H_DDMODE, g_dd == 1);
-    dtext(g, L"Resolution", g_fBody, C_INK, 40.0f, 222.0f, 160.0f, 28.0f);
+    dtext(g, L"Resolution", g_fBody, C_INK, 40.0f, 216.0f, 160.0f, 28.0f);
     draw_dropdown(g, rDDRes, kRes[std::clamp(g_s.res_idx, 0, kResCount - 1)].shortLabel, g_hover == H_DDRES, g_dd == 2);
-    dtext(g, L"Size", g_fBody, C_INK, 40.0f, 260.0f, 50.0f, 26.0f);
+    dtext(g, L"Size", g_fBody, C_INK, 40.0f, 250.0f, 50.0f, 26.0f);
     draw_step(g, rStepWM, L"\u2212", g_hover == H_STEP_WM);
     draw_step(g, rStepWP, L"+", g_hover == H_STEP_WP);
     draw_step(g, rStepHM, L"\u2212", g_hover == H_STEP_HM);
     draw_step(g, rStepHP, L"+", g_hover == H_STEP_HP);
     dtext(g, std::to_wstring(g_s.width), g_fBodyBold, g_s.width == 0 ? C_MUTED : C_INK, (float)rWval.x, (float)rWval.y - 1.0f, (float)rWval.w, (float)rWval.h, StringAlignmentCenter, StringAlignmentCenter);
     dtext(g, std::to_wstring(g_s.height), g_fBodyBold, g_s.height == 0 ? C_MUTED : C_INK, (float)rHval.x, (float)rHval.y - 1.0f, (float)rHval.w, (float)rHval.h, StringAlignmentCenter, StringAlignmentCenter);
-    dtext(g, L"\u00D7", g_fBody, C_MUTED, 198.0f, 260.0f, 16.0f, 26.0f, StringAlignmentCenter, StringAlignmentCenter);
-    dtext(g, L"Pixels  \u00B7  0 = desktop resolution", g_fSmall, C_MUTED, 40.0f, 289.0f, 340.0f, 16.0f);
+    dtext(g, L"\u00D7", g_fBody, C_MUTED, 198.0f, 250.0f, 16.0f, 26.0f, StringAlignmentCenter, StringAlignmentCenter);
+    {
+        const DeskInfo desk = get_desk_info();
+        if ((g_s.width == 0 || g_s.height == 0) && desktop_shrunk(desk)) {
+            wchar_t l1[128], l2[128];
+            swprintf(l1, 128, L"Windows display scaling %d%%  \u00B7  Desktop (auto) = %d \u00D7 %d", desk.scale_pct, desk.game_w, desk.game_h);
+            swprintf(l2, 128, L"Click to use the full panel: %d \u00D7 %d", desk.phys_w, desk.phys_h);
+            dtext(g, l1, g_fSmall, C_RED, 40.0f, 279.0f, 352.0f, 13.0f, StringAlignmentNear, StringAlignmentCenter, true);
+            dtext(g, l2, g_fSmallBold, g_hover == H_SCALEWARN ? C_RED : C_BURG, 40.0f, 292.0f, 352.0f, 13.0f, StringAlignmentNear, StringAlignmentCenter, true);
+        } else {
+            dtext(g, L"Pixels  \u00B7  0 = desktop resolution", g_fSmall, C_MUTED, 40.0f, 289.0f, 340.0f, 16.0f);
+        }
+    }
 
     // FOV card
     dtext(g, std::to_wstring(g_s.fov) + L"\u00B0", g_fValue, C_BURG, 316.0f, 323.0f, 76.0f, 24.0f, StringAlignmentFar, StringAlignmentCenter);
@@ -790,6 +876,20 @@ static void paint(HDC hdc) {
         dtext(g, g_build_line, g_fSmallBold, bc, 458.0f, 537.0f, 328.0f, 18.0f, StringAlignmentNear, StringAlignmentCenter, true);
     }
 
+    // ---- quick presets strip ----
+    {
+        const Box& pc = rPresetCard;
+        fill_round(g, pc.x + 1.0f, pc.y + 3.0f, (float)pc.w, (float)pc.h, 11.0f, RGBA(120, 96, 56, 30));
+        fill_round_grad(g, (float)pc.x, (float)pc.y, (float)pc.w, (float)pc.h, 11.0f, RGBA(251, 243, 226), RGBA(245, 232, 206));
+        stroke_round(g, (float)pc.x, (float)pc.y, (float)pc.w, (float)pc.h, 11.0f, RGBA(204, 178, 128), 1.2f);
+        dtext(g, L"QUICK PRESETS", g_fCaps, C_BURG, 40.0f, 608.0f, 106.0f, 26.0f);
+        static const wchar_t* pn[3] = {L"Performance", L"Balanced", L"Quality"};
+        const int act = active_preset(g_s);
+        for (int i = 0; i < 3; ++i)
+            draw_chip(g, rPreset[i], pn[i], act == i, g_hover == H_PRESET0 + i);
+        dtext(g, L"One click sets a coherent group of options", g_fSmall, C_MUTED, 466.0f, 608.0f, 318.0f, 26.0f);
+    }
+
     // ---- bottom bar ----
     {
         bool hov = (g_hover == H_PLAY) && !g_proc, down = (g_down == H_PLAY) && !g_proc;
@@ -816,15 +916,22 @@ static void paint(HDC hdc) {
         stroke_round(g, (float)rSave.x, (float)rSave.y, (float)rSave.w, (float)rSave.h, 9.0f, hov ? C_GOLD : RGBA(170, 144, 100), 1.2f);
         dtext(g, L"Save settings", g_fButtonSmall, hov ? C_CREAM : C_BURG, (float)rSave.x, (float)rSave.y - 1.0f, (float)rSave.w, (float)rSave.h, StringAlignmentCenter, StringAlignmentCenter);
     }
-    dtext(g, g_status, g_fSmall, g_status_kind == 1 ? C_GREEN : (g_status_kind == 2 ? RGBA(170, 36, 24) : C_MUTED), 446.0f, 590.0f, 350.0f, 40.0f, StringAlignmentNear, StringAlignmentCenter, true);
+    {
+        bool hov = (g_hover == H_RESET);
+        if (hov) fill_round_grad(g, (float)rReset.x, (float)rReset.y, (float)rReset.w, (float)rReset.h, 9.0f, RGBA(150, 36, 28), RGBA(112, 24, 20));
+        else fill_round(g, (float)rReset.x, (float)rReset.y, (float)rReset.w, (float)rReset.h, 9.0f, RGBA(255, 252, 246));
+        stroke_round(g, (float)rReset.x, (float)rReset.y, (float)rReset.w, (float)rReset.h, 9.0f, hov ? C_GOLD : RGBA(170, 144, 100), 1.2f);
+        dtext(g, L"Reset profile", g_fButtonSmall, hov ? C_CREAM : C_BURG, (float)rReset.x, (float)rReset.y - 1.0f, (float)rReset.w, (float)rReset.h, StringAlignmentCenter, StringAlignmentCenter);
+    }
+    dtext(g, g_status, g_fSmall, g_status_kind == 1 ? C_GREEN : (g_status_kind == 2 ? RGBA(170, 36, 24) : C_MUTED), 556.0f, 650.0f, 240.0f, 54.0f, StringAlignmentNear, StringAlignmentCenter, true);
 
     // ---- log panel ----
     {
-        Box lp{24, 650, 772, 140};
+        Box lp{24, 712, 772, 136};
         fill_round(g, lp.x + 1.0f, lp.y + 3.0f, (float)lp.w, (float)lp.h, 9.0f, RGBA(120, 96, 56, 40));
         fill_round_grad(g, (float)lp.x, (float)lp.y, (float)lp.w, (float)lp.h, 9.0f, RGBA(40, 26, 20), RGBA(26, 17, 13));
         stroke_round(g, (float)lp.x, (float)lp.y, (float)lp.w, (float)lp.h, 9.0f, C_GOLD_DIM, 1.2f);
-        dtext(g, L"LOG", g_fCaps, C_GOLD, 38.0f, 656.0f, 60.0f, 14.0f);
+        dtext(g, L"LOG", g_fCaps, C_GOLD, 38.0f, 718.0f, 60.0f, 14.0f);
         {
             bool hov = (g_hover == H_DIAG);
             dtext(g, L"Save build report", g_fSmallBold, hov ? C_GOLD_LIGHT : C_GOLD, (float)rDiag.x, (float)rDiag.y, (float)rDiag.w, (float)rDiag.h, StringAlignmentNear, StringAlignmentCenter);
@@ -833,9 +940,9 @@ static void paint(HDC hdc) {
                 g.DrawLine(&up, (float)rDiag.x, (float)(rDiag.y + rDiag.h - 1), (float)(rDiag.x + rDiag.w - 4), (float)(rDiag.y + rDiag.h - 1));
             }
         }
-        dtext(g, L"remymaster.log", g_fSmall, RGBA(150, 124, 96), (float)lp.x + lp.w - 176.0f, 656.0f, 162.0f, 14.0f, StringAlignmentFar, StringAlignmentCenter);
+        dtext(g, L"remymaster.log", g_fSmall, RGBA(150, 124, 96), (float)lp.x + lp.w - 176.0f, 718.0f, 162.0f, 14.0f, StringAlignmentFar, StringAlignmentCenter);
         Pen sp(RGBA(74, 54, 40), 1.0f);
-        g.DrawLine(&sp, 38.0f, 676.0f, (float)(lp.x + lp.w - 14), 676.0f);
+        g.DrawLine(&sp, 38.0f, 738.0f, (float)(lp.x + lp.w - 14), 738.0f);
 
         std::vector<std::wstring> ls;
         if (g_log_text.empty()) ls.push_back(L"(no remymaster.log yet - it is written when the game starts)");
@@ -858,7 +965,7 @@ static void paint(HDC hdc) {
             else if (ls[i].rfind(L"READY", 0) == 0) c = C_GOLD_LIGHT;
             else if (ls[i].rfind(L"config:", 0) == 0) c = RGBA(186, 164, 132);
             SolidBrush tb(c);
-            g.DrawString(ls[i].c_str(), (INT)ls[i].size(), g_fLog, PointF(38.0f, 682.0f + i * (float)line_h), &tb);
+            g.DrawString(ls[i].c_str(), (INT)ls[i].size(), g_fLog, PointF(38.0f, 744.0f + i * (float)line_h), &tb);
         }
     }
 
@@ -910,7 +1017,7 @@ static void tick() {
             CloseHandle(g_proc);
             g_proc = nullptr;
             g_pid = 0;
-            set_status(L"Game closed. Ready when you are, chef.", 1);
+            set_status(L"Game closed. Ready when you are.", 1);
         }
     }
     refresh_log();
@@ -1039,6 +1146,9 @@ static int hit_test(int x, int y) {
     for (int i = 0; i < 3; ++i) if (in_rect(rFovChip[i], x, y)) return H_FOV0 + i;
     if (in_rect(rUncap, x, y)) return H_UNC;
     for (int i = 0; i < 5; ++i) if (in_rect(rFpsChip[i], x, y)) return H_FPS0 + i;
+    for (int i = 0; i < 3; ++i) if (in_rect(rPreset[i], x, y)) return H_PRESET0 + i;
+    if (in_rect(rReset, x, y)) return H_RESET;
+    if ((g_s.width == 0 || g_s.height == 0) && desktop_shrunk(get_desk_info()) && in_rect(rScaleWarn, x, y)) return H_SCALEWARN;
     for (int i = 0; i < kChkCount; ++i) {
         Box row{CHK_X - 6, CHK_Y0 + i * CHK_DY - 3, 356, CHK_DY};
         if (in_rect(row, x, y)) return H_CHK0 + i;
@@ -1085,10 +1195,38 @@ static void click(int x, int y) {
     if (h == H_DIAG) {
         std::string err, path;
         if (save_build_report(err, path)) {
-            set_status(L"Build report saved: RemyMaster-diagnostics.txt", 1);
+            set_status(L"Build report saved: diagnostics.txt", 1);
         } else {
             std::wstring werr(err.begin(), err.end());
             set_status(L"Could not save build report: " + werr, 2);
+        }
+        InvalidateRect(g_hwnd, nullptr, FALSE);
+        return;
+    }
+    if (h >= H_PRESET0 && h < H_PRESET0 + 3) {
+        static const wchar_t* pn[3] = {L"Performance", L"Balanced", L"Quality"};
+        const int idx = h - H_PRESET0;
+        apply_preset(idx);
+        set_status(std::wstring(L"Preset applied: ") + pn[idx] + L". Press Play or Save settings to keep it.", 1);
+        InvalidateRect(g_hwnd, nullptr, FALSE);
+        return;
+    }
+    if (h == H_RESET) {
+        reset_profile(g_s);
+        const bool ok = save_ini(g_s);
+        set_status(ok ? L"Profile reset to launcher defaults (saved)." : L"Profile reset, but remymaster.ini could not be written.", ok ? 1 : 2);
+        InvalidateRect(g_hwnd, nullptr, FALSE);
+        return;
+    }
+    if (h == H_SCALEWARN) {
+        const DeskInfo d = get_desk_info();
+        if (d.phys_w > 0 && d.phys_h > 0) {
+            g_s.width = d.phys_w;
+            g_s.height = d.phys_h;
+            sync_res_idx(g_s);
+            wchar_t buf[128];
+            swprintf(buf, 128, L"Resolution set to %d \u00D7 %d (full panel). Press Play or Save settings.", d.phys_w, d.phys_h);
+            set_status(buf, 1);
         }
         InvalidateRect(g_hwnd, nullptr, FALSE);
         return;
@@ -1313,6 +1451,10 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int) {
     else if (file_exists(g_dir + "\\Rat\\overlay.exe")) g_game_dir = g_dir + "\\Rat";
     check_build();
     SetProcessDPIAware();
+    {
+        char sc[16]{};
+        if (GetEnvironmentVariableA("REMYMASTER_UI_DUMP_SCALE", sc, sizeof(sc)) > 0) g_force_scale_pct = atoi(sc);
+    }
 
     {
         HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -1356,6 +1498,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int) {
             HBITMAP dib = CreateDIBSection(sdc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
             if (dib && bits) {
                 HGDIOBJ old = SelectObject(mem, dib);
+                refresh_log(); // no window/timer in dump mode: load the log before painting
                 paint(mem);
                 GdiFlush();
                 FILE* f = _wfopen(dump, L"wb");

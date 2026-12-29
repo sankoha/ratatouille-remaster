@@ -48,7 +48,7 @@ if ($h -eq [IntPtr]::Zero) { "launcher window not found"; exit 1 }
 [FC]::Focus($h) | Out-Null
 Start-Sleep -Milliseconds 250
 "launcher focused: fg=" + [FC]::Fg()
-$lp = [IntPtr]((615 -shl 16) -bor 154)
+$lp = [IntPtr]((677 -shl 16) -bor 154)
 [FC]::PostMessage($h, 0x0201, [IntPtr]1, $lp) | Out-Null
 [FC]::PostMessage($h, 0x0202, [IntPtr]0, $lp) | Out-Null
 "clicked Play; launcher=" + [FC]::Info($h)

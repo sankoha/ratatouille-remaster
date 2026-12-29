@@ -73,7 +73,7 @@ if (-not $NoLaunch) {
   [BBI]::Focus($h) | Out-Null
   Start-Sleep -Milliseconds 250
   if ($Cursor -match '^(-?\d+),(-?\d+)$') { [BBI]::SetCursorPos([int]$Matches[1], [int]$Matches[2]) | Out-Null; Start-Sleep -Milliseconds 100 }
-  $lp = [IntPtr]((615 -shl 16) -bor 154)
+  $lp = [IntPtr]((677 -shl 16) -bor 154)
   [BBI]::PostMessage($h, 0x0201, [IntPtr]1, $lp) | Out-Null
   [BBI]::PostMessage($h, 0x0202, [IntPtr]0, $lp) | Out-Null
   $ov = $null

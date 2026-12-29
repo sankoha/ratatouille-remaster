@@ -9,33 +9,46 @@ Our own remaster tooling for the 2007 Asobo/THQ PC release of Ratatouille
 (`overlay.exe`, the PS2-style game: farm → stream → … → kitchen).
 Built from scratch in this folder.
 
-**Version 1.2 "Verified Builds" — 2026-12-28.** Launcher **v0.8** + hook DLL
-**v0.11** + `RemyMaster-Doctor.exe` v1.2. Both 2007 PC executables are now
-verified: the common **2007 PC no-CD variant** (`93B29AC6...D943A47`, 49/49
-sites; labelled "Retail 2007 PC" in 1.1) and the unmodified **2007 PC original
-disc** executable (`62488A01...37CA73`, 48/49 sites; its `disc.bypass3` byte is
-already patched, so it is accepted as `already applied` instead of `FAIL`).
-Build labels were corrected in launcher, hook and Doctor; both builds pass the
-4-profile stability matrix (34 ok, 0 failed). Adds `tools\check_build_report.py`
-and the GitHub **Build report / unsupported copy** issue form. Everything from
-1.1/1.0 is unchanged: safe multi-build handling (SHA-256 fingerprint + 49-site
-layout check + vanilla safe mode + opt-in compatibility mode), Doctor/launcher
-build reports, installer helpers (`install.bat` repair, `cutscenes.bat`,
-`uninstall.bat`), `tools\stability_matrix.ps1`, D3D9 device hooks +
-dialog-gated runtime 2D/UI bitmap overrides, 4× HD textures = our pure-AI v4
-pack (326 DDS, cut-out fix) + `_hd_2d\` (6 AI-upscaled 2D bitmaps), all 26
-cutscenes restored and AI-upscaled (38,197 frames, Bink proxy v0.7), audio
-remaster, 4K UHD (3840×2160) / 3440×1440 ultrawide / 165 fps support, in-game
-modern toggles. HD/crisp text, remaining HUD art and quality presets stay in
-the roadmap.
+**Development: 1.3 (not released) — launcher v0.9 + hook DLL v0.12 +
+`RemyMaster-Doctor.exe` v1.3.** 1.3 is being prepared on a branch. It adds
+QUICK PRESETS, **Reset profile**, a Windows display-scaling warning, cursor
+auto-hide (`cursor_autohide=1`, site `cursor.auto_hide` at RVA `0x254711`), a
+scaled FPS overlay with a dark backdrop, `tools\make_release.ps1` and the
+gallery / cutscene-supply / localisation docs. With the extra site both
+verified builds now have **50 patch sites** and log `done: 35 ok, 0 failed`
+(no-CD 50/50, original disc 49/50). Both pass the 4-profile stability matrix
+4/4 (2026-12-29, isolated copies). **1.3 has not been published**: the full
+play-through, HD/crisp text, remaining HD 2D/UI art and the 21:9 HUD layout
+are still open (see `ROADMAP.md`).
 
-**Player releases (2026-12-28):** 1.2 is `RemyMaster-1.2-Core.rar`; 1.1
-(`RemyMaster-1.1-Core.rar`) and 1.0 (`RemyMaster-1.0-Core.rar`) remain
-published unchanged. The optional HD-cutscene volumes
-`RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` are unchanged since
-1.0 and stay on the v1.0 release page. Summaries are in `CHANGELOG.md`;
-remaining work is tracked in `ROADMAP.md`, verified builds in
-`docs/TESTED-BUILDS.md`.
+**Public release: 1.2 "Verified Builds" — 2026-12-28.** Launcher **v0.8** +
+hook DLL **v0.11** + `RemyMaster-Doctor.exe` v1.2. Both 2007 PC executables
+are verified: the common **2007 PC no-CD variant** (`93B29AC6...D943A47`,
+49/49 sites in 1.2; labelled "Retail 2007 PC" in 1.1) and the unmodified
+**2007 PC original disc** executable (`62488A01...37CA73`, 48/49 sites in
+1.2; its `disc.bypass3` byte is already patched, so it is accepted as
+`already applied` instead of `FAIL`). Build labels were corrected in launcher,
+hook and Doctor; both builds passed the 4-profile stability matrix (34 ok,
+0 failed). Added `tools\check_build_report.py` and the GitHub **Build report /
+unsupported copy** issue form. Everything from 1.1/1.0 is unchanged: safe
+multi-build handling (SHA-256 fingerprint + masked layout check + vanilla
+safe mode + opt-in compatibility mode), Doctor/launcher build reports,
+installer helpers (`install.bat` repair, `cutscenes.bat`, `uninstall.bat`),
+`tools\stability_matrix.ps1`, D3D9 device hooks + dialog-gated runtime 2D/UI
+bitmap overrides, 4× HD textures = our pure-AI v4 pack (326 DDS, cut-out fix)
++ `_hd_2d\` (6 AI-upscaled 2D bitmaps), all 26 cutscenes restored and
+AI-upscaled (38,197 frames, Bink proxy v0.7), audio remaster, 4K UHD
+(3840×2160) / 3440×1440 ultrawide / 165 fps support, in-game modern toggles.
+
+**Player releases:** the public release is 1.2
+(`RemyMaster-1.2-Core.rar`); 1.1 (`RemyMaster-1.1-Core.rar`) and 1.0
+(`RemyMaster-1.0-Core.rar`) remain published unchanged. The optional
+HD-cutscene volumes `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` are
+unchanged since 1.0 and stay on the v1.0 release page. Summaries are in
+`CHANGELOG.md`; remaining work is tracked in `ROADMAP.md`, verified builds in
+`docs/TESTED-BUILDS.md`, localisation notes in `docs/LOCALISATION.md`,
+cutscene supply in `docs/CUTSCENE-SUPPLY.md` and pictures in
+`docs/GALLERY.md`.
 
 > **Text size (fixed 2026-12-26 evening):** the experimental **2× UI text
 > scaling at 1440p is retired and off.** It scaled every glyph in the draw
@@ -73,16 +86,18 @@ are listed in the release manifest):
 
 | File | Size | What it is |
 |---|---|---|
-| `RemyMaster-1.2-Core.rar` | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.8, hook `remymaster.dll` v0.11, `RemyMaster-Doctor.exe` v1.2, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `TESTED-BUILDS.md`, `CHANGELOG.md`, `ROADMAP.md`, `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
+| `RemyMaster-1.2-Core.rar` (public release; **1.3 is not published yet**) | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.8, hook `remymaster.dll` v0.11, `RemyMaster-Doctor.exe` v1.2, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `TESTED-BUILDS.md`, `CHANGELOG.md`, `ROADMAP.md`, `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
 | `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (v1.0 release page; unchanged) | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
 
-> **Supported PC builds (v1.2).** Two 2007 PC executables are verified, both
-> `Rat\overlay.exe`, 4,339,232 bytes, `SizeOfImage 0x45E000`, 49 patch sites:
+> **Supported PC builds (1.2 public / 1.3 development).** Two 2007 PC
+> executables are verified, both `Rat\overlay.exe`, 4,339,232 bytes,
+> `SizeOfImage 0x45E000`. 1.3 adds one site (`cursor.auto_hide`), so the
+> tables below show **50 patch sites** (1.2: 49):
 >
-> | Build (v1.2 label) | SHA-256 | Sites at verified RVAs | Notes |
+> | Build (1.2+ label) | SHA-256 | Sites at verified RVAs | Notes |
 > |---|---|---|---|
-> | **2007 PC no-CD variant** (1.1 called it "Retail 2007 PC") | `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47` | 49/49 | `TNT Forever!` header marker; modified disc-check code. 4/4 stability profiles PASS. |
-> | **2007 PC original disc** | `62488A0178BE255BB15E37D2D88C90746B0F6602DDCCD3340575E0728437CA73` | 48/49 | Unmodified disc executable; 50 bytes differ from the no-CD file around the header/disc check. `disc.bypass3` at RVA `0x255015` is already `EB 7D ...` (the target byte), logged as `already applied (no change needed)`. 4/4 stability profiles PASS. |
+> | **2007 PC no-CD variant** (1.1 called it "Retail 2007 PC") | `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47` | 50/50 (49/49 in 1.2) | `TNT Forever!` header marker; modified disc-check code. 4/4 stability profiles PASS (`35 ok` in 1.3, `34 ok` in 1.2). |
+> | **2007 PC original disc** | `62488A0178BE255BB15E37D2D88C90746B0F6602DDCCD3340575E0728437CA73` | 49/50 (48/49 in 1.2) | Unmodified disc executable; 50 bytes differ from the no-CD file around the header/disc check. `disc.bypass3` at RVA `0x255015` is already `EB 7D ...` (the target byte), logged as `already applied (no change needed)`. 4/4 stability profiles PASS (`35 ok` in 1.3, `34 ok` in 1.2). Full play-through still outstanding for both builds. |
 >
 > Any other layout runs **vanilla safe mode** by default (nothing written, log
 > says `WARNING unknown build layout - all patches skipped`), with an opt-in
@@ -129,11 +144,11 @@ test suites exist only in the developer's folder.
 ```
 G:\Games\Ratatouille\
   RemyMaster.exe          launcher + settings GUI   <- double-click this
-  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.2)
+  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.3 in 1.3; v1.2 in 1.2)
   remymaster.dll          runtime hook (x86, injected by the launcher)
   remymaster.ini          settings (the launcher writes it; editable by hand)
   remymaster.log          written by the hook on every launch
-  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.2)
+  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.3 in 1.3; v1.2 in 1.2)
   install.bat             install / repair helper
   cutscenes.bat           HD cutscene helper (/on, /off, /status)
   uninstall.bat           clean removal helper (v1.1)
@@ -173,21 +188,26 @@ Double-click **`RemyMaster.exe`** in `G:\Games\Ratatouille`.
 The window is a custom-drawn "Paris bistro / cookbook" launcher (GDI+
 anti-aliased, no native controls): burgundy banner with a gold chef's-seal
 medallion holding Remy, parchment cards for **Display**, **Field of View**,
-**Performance** and **Enhancements**, a live **LOG** panel, and a **Play
+**Performance** and **Enhancements**, a **QUICK PRESETS** strip
+(Performance / Balanced / Quality), a live **LOG** panel, and a **Play
 Ratatouille** button that saves the settings, injects the DLL and starts the
-game. Drag the banner to move the window, Enter = Play, Esc = close.
+game. v0.9 also has **Save settings**, **Reset profile** and the
+**Save build report** link. Drag the banner to move the window, Enter = Play,
+Esc = close.
 
 Don't run `Rat\overlay.exe` directly (it skips the remaster patches).
 
 `remymaster.log` is written next to the DLL on every launch. A good run ends with:
 
 ```
-done: 34 ok, 0 failed
+done: 35 ok, 0 failed
 READY
 ```
 
-(Hook v0.11 + launcher v0.8: 34 with the anisotropic sampler, FPS overlay and
-audio hooks; 32 when `aniso=0`/`fps_counter=0`. The dormant text-scale hooks
+(1.3 development: hook v0.12 + launcher v0.9, 35 with `cursor.auto_hide`, the
+anisotropic sampler, FPS overlay and audio hooks; 34 in 1.2 with hook v0.11 +
+launcher v0.8 and no `cursor.auto_hide`; minus one each when
+`aniso=0`/`fps_counter=0`/`cursor_autohide=0`. The dormant text-scale hooks
 are not installed at `text_scale=1.00`. On a verified or verified-layout
 build a `FAIL` line means a patch found unexpected bytes and was skipped
 (a site whose bytes already equal the target is accepted as `already
@@ -293,6 +313,23 @@ tells you up front when `overlay.exe` is already running.
 
 ## What the launcher can change
 
+**Launcher v0.9 additions (1.3 development):** the **QUICK PRESETS** strip
+above Play applies one of three coherent groups (the active one is highlighted
+when the current options match it exactly):
+
+| Preset | HD textures | Far view | Anisotropic | Uncapped | FPS limit | VSync |
+|---|---|---|---|---|---|---|
+| **Performance** | off | off | off | on | 0 (unlimited) | off |
+| **Balanced** (shipped defaults) | on | on | on | on | 165 | off |
+| **Quality** | on | on | on | on | 0 (unlimited) | on |
+
+Presets only touch those six keys; Fog, autosave, shadow fix, cursor fixes,
+alt-tab, FPS counter, audio and camera speed keep their values. A status line
+says `Preset applied: <name>. Press Play or Save settings to keep it.`
+**Reset profile** restores every launcher option to the shipped defaults
+(including `text_scale=1.00`) and saves `remymaster.ini` immediately
+(`Profile reset to launcher defaults (saved).`).
+
 | UI | INI key | Notes |
 |---|---|---|
 | HD texture pack | `hd_textures` | 4× upscaled textures from `_hd\` (on by default; silently falls back to the original textures if `_hd\` is missing) |
@@ -307,7 +344,7 @@ tells you up front when `overlay.exe` is already running.
 | Distance fog | `fog` | uncheck = fog off |
 | Automatic saving | `autosave` | uncheck = checkpoints off |
 | Shadow bugfix | `bugfix_shadows` | deferred colour draw for shadow-casting meshes |
-| Cursor clipping fix | `cursor_fix` | confines the OS cursor to the game window in borderless; turn off if the mouse misbehaves |
+| Cursor fixes (clip + auto-hide) | `cursor_fix`, `cursor_autohide` | v0.9 row writes both keys from one checkbox (default on). `cursor_fix` confines the OS cursor to the game window in borderless; `cursor_autohide` NOPs the game's `WM_SETCURSOR` test/branch at `0x254711` (`cursor.auto_hide`, 9 bytes) so the OS cursor is always hidden and the game's own pointer is used. Set `cursor_autohide=0` (or untick the row) to get the Windows arrow back. Older configs with only `cursor_fix` load that value into the row. |
 | Keep running when alt-tabbed | `run_unfocused` | on by default; keeps the engine's frame loop running in the background instead of blocking in `GetMessage` (the old alt-tab freeze); turn off to restore pause-on-focus-loss |
 | Invert vertical look | `invert_y` | flips the Y axis |
 | Disable bonks | `no_bonks` | |
@@ -315,7 +352,7 @@ tells you up front when `overlay.exe` is already running.
 | Developer console | `console` | |
 | VSync (lock to display refresh) | `vsync` | off by default = the hook asks D3D9 for `D3DPRESENT_INTERVAL_IMMEDIATE` in `CreateDevice`/`Reset` so the limiter controls pacing (165 fps); tick = `INTERVAL_ONE` (present on vblank). Log: `info vsync create: interval 0x... -> 0x...` |
 | 16× anisotropic filtering | `aniso` | on by default; the hook's `SetSamplerState` (vtable[69]) raises `MAXANISOTROPY` to 16 and switches `LINEAR` min/mag/mip filters to `ANISOTROPIC`. Log: `ok aniso.sampler hook device vtable[69] -> ...` |
-| In-game FPS counter | `fps_counter` | on by default; our own D3D9 overlay, top-left corner, white text with a dark drop shadow, refreshed twice a second. Log: `ok fps.counter overlay glyph atlas 2048x32 ready` |
+| In-game FPS counter | `fps_counter` | on by default; our own D3D9 overlay, top-left corner, white text over a 60% black rectangular backdrop with a scaled dark drop shadow, refreshed twice a second. v0.12 scales text, backdrop and shadow with render height relative to 1080p (clamped 0.75×–2.4×). Log: `ok fps.counter overlay glyph atlas 2048x32 ready` |
 | Text size (retired) | `text_scale` | always `1.00` in launcher v0.6b (checkbox removed, ini value ignored). 2× scaling overflowed the fixed menu text boxes, so the engine's original text size/layout is used. Log: `info text.scale effective 1.00 = original text size (hooks not installed)` |
 | HQ audio (no checkbox) | `hq_audio` | on by default (see Audio remaster below); preserved when the launcher saves |
 | Gamepad camera speed (no control) | `pad_cam_speed` | `3.0` default, preserved when the launcher saves |
@@ -341,9 +378,36 @@ The game initialises its mouse as DirectInput non-exclusive foreground
 Play from the launcher now hands the foreground to the game window
 automatically (`focus_thread` in the hook), so both a wired and a wireless
 mouse work without clicking the game first. If a mouse still does not respond:
-click once inside the game window, or uncheck "Fix cursor clipping
-(borderless)" and relaunch. The keyboard's DirectInput flag is also relaxed
-from `0x16` to `0x06` so Alt+Tab / the Windows key work in borderless mode.
+click once inside the game window, or uncheck "Cursor fixes (clip + auto-hide)"
+(1.2 and earlier: "Fix cursor clipping (borderless)") and relaunch. The
+keyboard's DirectInput flag is also relaxed from `0x16` to `0x06` so Alt+Tab /
+the Windows key work in borderless mode.
+
+**Cursor auto-hide (hook v0.12, 1.3 development).** The game's
+`WM_SETCURSOR` handler at RVA `0x254711` normally tests the gameplay flag and
+only hides the OS cursor during gameplay; in menus it falls through to
+`DefWindowProc`, which shows the Windows arrow. The 9-byte sequence
+`F6 05 3C F9 7D 00 01 74 44` (`test byte ptr [0x7df93c], 1` / `je ...`) is
+NOPed, so the handler always calls `SetCursor(NULL)` and returns TRUE. The
+game draws its own golden-leaf pointer where a pointer is needed, and Windows
+still receives mouse positions and clicks. Set `cursor_autohide=0` to skip the
+site (`skip cursor.auto_hide (cursor_autohide=0)`, `done: 34 ok, 0 failed`).
+The site bytes are identical in both verified builds. Verified only by the
+boot/first-frame matrix so far; menu and gameplay cursor behaviour still needs
+a by-eye play-through.
+
+### Windows display scaling (launcher v0.9)
+
+The game is DPI-unaware while the launcher reads the real DPI
+(`GetDpiForSystem`, falling back to `GetDeviceCaps(LOGPIXELSX)`). When
+`Desktop (auto)` (`width=0`, `height=0`) is selected and Windows scaling is
+110% or more, Windows gives the game a smaller logical desktop size instead of
+the full panel; the Display card then shows two red lines: `Windows display
+scaling N% · Desktop (auto) = W × H` and `Click to use the full panel: W × H`.
+Clicking them sets Resolution to the full panel size (and syncs the width /
+height controls). `REMYMASTER_UI_DUMP_SCALE=<percent>` overrides the detected
+scaling for windowless UI dumps only, so the warning can be rendered and
+checked without changing Windows settings.
 
 ### Launcher rendering (text + medallion)
 
@@ -690,29 +754,30 @@ AI v4 | PS2 repaint for 8 matched textures — same artwork in every row;
 PS2 repaints carry the hand-painted detail, AI is a touch crisper on some
 stone/metal). They are 4× PC size and verified.
 
-### Multi-build support, Doctor and compatibility mode (v1.1, extended in v1.2)
+### Multi-build support, Doctor and compatibility mode (v1.1, extended in v1.2 and v1.3)
 
 **Files:** `src/common/rm_common.h` (header-only: SHA-256, PE32 parser, known
 build table, site signature matching/scanning, import-directory IAT lookup,
-`rm_analyze_file`), `src/common/sites_table.h` (generated: 49 patch sites +
-2 support signatures, each with RVA, overwrite/expected length, 32-byte-or-
-longer masked signature; 64 KB), `tools/gen_sites.py` (Capstone: parses
-`hook.cpp`'s `write_bytes`/`write_u16`/`write_u32`/`install_hook` calls and
-the inline `misc.no_autosave` site, wildcards absolute VA operands and
-context-relative branch offsets; all 49 signatures verified unique on the
-verified reference exe), `src/doctor/main.cpp`, `tools/stability_matrix.ps1`,
+`rm_analyze_file`), `src/common/sites_table.h` (generated: **50 patch sites** +
+2 support signatures in 1.3 (49 in 1.2), each with RVA, overwrite/expected
+length, 32-byte-or-longer masked signature; 64 KB), `tools/gen_sites.py`
+(Capstone: parses `hook.cpp`'s `write_bytes`/`write_u16`/`write_u32`/
+`write_byte`/`install_hook` calls and the inline `misc.no_autosave` site,
+wildcards absolute VA operands and context-relative branch offsets; all 50
+signatures verified unique on the verified reference exe),
+`src/doctor/main.cpp`, `tools/stability_matrix.ps1`,
 `tools/check_build_report.py`.
 
 **Verdicts at hook init (before any patch is applied):**
 
 1. `overlay.exe` is hashed (SHA-256 + size) and compared with
-   `kRmKnownBuilds` (v1.2: two verified entries, both 4,339,232 bytes,
+   `kRmKnownBuilds` (1.2 and 1.3: two verified entries, both 4,339,232 bytes,
    SizeOfImage `0x45E000`):
-   - `pc-2007-nocd` - "2007 PC no-CD variant", `93b29ac6…943a47`, 49/49
-     sites, `TNT Forever!` header marker and modified disc-check code (called
-     "Retail 2007 PC" in 1.1).
-   - `pc-2007-disc` - "2007 PC original disc", `62488a01…37ca73`, 48/49
-     sites, the unmodified disc executable.
+   - `pc-2007-nocd` - "2007 PC no-CD variant", `93b29ac6…943a47`, 50/50
+     sites in 1.3 (49/49 in 1.2), `TNT Forever!` header marker and modified
+     disc-check code (called "Retail 2007 PC" in 1.1).
+   - `pc-2007-disc` - "2007 PC original disc", `62488a01…37ca73`, 49/50
+     sites in 1.3 (48/49 in 1.2), the unmodified disc executable.
    A match logs `build: <label> (sha256 <hash>, 4339232 bytes) ...` and runs
    the normal patches. `write_bytes`/`write_u16`/`write_u32` accept a site
    whose bytes already equal the target bytes (`memcmp(p, data, len) == 0`)
@@ -720,8 +785,8 @@ verified reference exe), `src/doctor/main.cpp`, `tools/stability_matrix.ps1`,
    original disc executable this is what `disc.bypass3` (`EB 7D 8B C6 ...` at
    RVA `0x255015`) reports, while any other mismatch still logs `FAIL ...`
    and skips the site (verified builds are never patched blindly).
-2. Otherwise the in-memory image is checked at all 49 verified RVAs
-   (`rm_layout_matches`). All 49 matching logs `same patch-site layout as the
+2. Otherwise the in-memory image is checked at all 50 verified RVAs (49 in
+   1.2; `rm_layout_matches`). All matching logs `same patch-site layout as the
    verified builds -> normal mode` and every site runs at its verified RVA
    (file hash may differ, e.g. a repacked exe).
 3. Otherwise the build is unknown. With `compat_mode=0` (default) the hook
@@ -752,16 +817,16 @@ name and `XInputGetState` in `xinput*` by ordinal 2. On both verified builds
 these resolve to the same slots as before (`0x3083b4`, `0x3083c4`, `0x308050`,
 xinput); relocated builds now work without hard-coded slots.
 
-**Doctor tool (v1.2):** `RemyMaster-Doctor.exe [overlay.exe | game folder]
+**Doctor tool (v1.3; v1.2 in 1.2):** `RemyMaster-Doctor.exe [overlay.exe | game folder]
 [--out <file>] [--quiet] [--no-wait]` prints a plain-text report: tool hash
-(`Doctor: RemyMaster-Doctor.exe v1.2 (build fingerprint + diagnostics)`),
+(`Doctor: RemyMaster-Doctor.exe v1.3 (build fingerprint + diagnostics)` in 1.3; v1.2 in 1.2),
 Windows version/desktop, suite + game dir, overlay size/SHA-256, PE header
 fields (image base, SizeOfImage, timestamp, checksum), sites at the verified
 RVA, relocatable/missing per-site list, verdict line, and an installed-files
 table (hashes/sizes of `RemyMaster.exe`, `remymaster.dll`, `remymaster.ini`,
 `_bink_proxy\binkw32.dll`, `_hd`, `_hd_2d`, `_extras\audio_hq`, docs, Bink
 backup, ini compat flag). Verdicts: `VERIFIED BUILD - <label>` for a known
-hash (a verified build with fewer than 49 matching sites also lists the
+hash (a verified build with fewer than all matching sites also lists the
 differing site(s); `--verbose` adds the bytes at the verified RVA),
 `SAME PATCH-SITE LAYOUT AS THE VERIFIED BUILDS (file hash differs) - patches
 enabled`, or `UNKNOWN BUILD LAYOUT - ...`. The footer lists both verified
@@ -770,35 +835,43 @@ launcher's **Save build report** link writes the same information to
 `<suite>\RemyMaster-diagnostics.txt`. No game file contents are included
 beyond short site bytes in the Doctor report.
 
-**Launcher v0.8 build verdict + report:** at startup the launcher calls
+**Launcher v0.9 build verdict + report:** at startup the launcher calls
 `rm_analyze_file` once; the kitchen status card shows green
-`Build verified: 2007 PC no-CD variant (49/49 sites)` or
-`Build verified: 2007 PC original disc (48/49 sites)`, amber
-`Build: verified layout, untested file hash`, or red
-`Build: unknown layout (N/49) - vanilla safe mode`. Clicking **Save build
-report** (LOG header) writes `RemyMaster-diagnostics.txt` and shows a status
-message. The 15th checkbox **Compatibility mode (untested builds)** is saved
-as `compat_mode=0/1` in `remymaster.ini` (the launcher preserves and writes
-this key; existing keys unchanged). No effect on verified/layout-matching
-builds. v0.7 (1.1) had the same behaviour with the old "retail 2007 PC" /
-"retail layout" wording and only one verified build.
+`Build verified: 2007 PC no-CD variant (50/50 sites)` or
+`Build verified: 2007 PC original disc (49/50 sites)` (49/49 and 48/49 in
+v0.8), amber `Build: verified layout, untested file hash`, or red
+`Build: unknown layout (N/50) - vanilla safe mode` (N/49 in v0.8). Clicking
+**Save build report** (LOG header) writes `RemyMaster-diagnostics.txt` and
+shows a status message. The 15th checkbox **Compatibility mode (untested
+builds)** is saved as `compat_mode=0/1` in `remymaster.ini` (the launcher
+preserves and writes this key; existing keys unchanged). No effect on
+verified/layout-matching builds. v0.7 (1.1) had the same behaviour with the
+old "retail 2007 PC" / "retail layout" wording and only one verified build.
 
 **Stability matrix:** `tools\stability_matrix.ps1` copies `Rat\`,
 `LIBPC_Common\`, `_hd\`, `_hd_2d\`, `_extras\audio_hq\audio_hq.dat`,
 `_bink_proxy\binkw32.dll` and the build outputs into an isolated work folder
 (never the live install), then for each profile writes `remymaster.ini`, launches
 the launcher, clicks Play, waits for `READY` + `d3d9 device: WxH`, triggers a
-back-buffer dump via `REMYMASTER_BBDUMP`, and checks `done: 34 ok, 0 failed`,
-device size and BMP header size. Default profiles: `1080p-16x9:1920:1080:100`,
+back-buffer dump via `REMYMASTER_BBDUMP`, and checks `done: 35 ok, 0 failed`
+in 1.3 (`34 ok` in 1.2), device size and BMP header size. The profile ini now
+includes `cursor_autohide=1`; the Play click is at `(154, 677)` (1.3 layout).
+Default profiles: `1080p-16x9:1920:1080:100`,
 `1440p-16x9:2560:1440:100`, `1440p-21x9:3440:1440:112`,
-`2160p-4k:3840:2160:100`. Results v1.2 (2026-12-28, launcher v0.8 + hook
-v0.11), isolated copies on `E:`:
+`2160p-4k:3840:2160:100`. Results 1.3 development (2026-12-29, launcher v0.9
++ hook v0.12, final build), isolated copies on `E:`:
 
-- **2007 PC no-CD variant `93b29ac6...` (49/49):** all four PASS (34 ok, 0
-  failed, READY, device + dump exact match), `disc.bypass3` patched normally.
-- **2007 PC original disc `62488a01...` (48/49):** all four PASS (34 ok, 0
+- **2007 PC no-CD variant `93b29ac6...` (50/50):** all four PASS (35 ok, 0
+  failed, READY, device + dump exact match); `cursor.auto_hide` reports
+  `ok cursor.auto_hide rva 0x254711 (9 bytes)`, `disc.bypass3` is patched
+  normally.
+- **2007 PC original disc `62488a01...` (49/50):** all four PASS (35 ok, 0
   failed, READY, device + dump exact match); every run logs `ok disc.bypass3
-  rva 0x255015 already applied (no change needed)`.
+  rva 0x255015 already applied (no change needed)` and `ok cursor.auto_hide
+  rva 0x254711 (9 bytes)`.
+- **Results v1.2 (2026-12-28, launcher v0.8 + hook v0.11):** both builds
+  4/4 PASS with `34 ok, 0 failed`; no-CD 49/49, original disc 48/49 with the
+  same `disc.bypass3 ... already applied` line.
 - **1.1 results on the same original disc file:** unknown layout - vanilla
   safe mode `0 ok / 0 failed / READY` then the disc prompt ("Please insert the
   Disney/Pixar Ratatouille Game Disc.") with no D3D device created;
@@ -807,14 +880,31 @@ v0.11), isolated copies on `E:`:
   and already-applied handling.
 - **Synthetic unknown-layout validation (`overlay_cave.exe`, hook v0.10,
   1.1):** safe mode `0 ok / 0 failed / READY`; compat mode 3 sites relocated
-  by signature, 1 skipped, `33 ok / 0 failed / READY`, device 1920x1080.
-  Relocation logic is unchanged in v0.11.
+  by signature, 1 skipped, `33 ok / 0 failed / READY`, device 1920x1080
+  (historical 49-site table; not re-run on 1.3).
 
 Details and log excerpts in `docs/TESTED-BUILDS.md`.
 
 ### Launcher version
 
-`v0.8` (1.2) — accurate build labels: green `Build verified: 2007 PC no-CD
+`v0.9` (1.3 development) — **820×862** window. Adds the **QUICK PRESETS**
+strip (Performance / Balanced / Quality at y 608–634; active preset
+highlighted when options match), **Reset profile** next to Save, the
+**Windows display scaling** warning in the Display card, and renames the
+cursor row to **"Cursor fixes (clip + auto-hide)"** (writes `cursor_fix` and
+`cursor_autohide`; reads either). Display card rows moved up 6–10 px to make
+room for the two-line warning. Layout: Play `(24, 650, 260, 54)` (centre
+`(154, 677)`), Save `(298, 660, 128, 34)`, Reset `(434, 660, 112, 34)`,
+status text at x 556 width 240, log panel `(24, 712, 772, 136)` with
+`RemyMaster-diagnostics` link at `(100, 716, 170, 18)`, log separator y 738
+and log lines from y 744. Status messages are shorter (`Game closed. Ready
+when you are.`, `Build report saved: diagnostics.txt`); the diagnostics
+report starts `Launcher: RemyMaster.exe v0.9 (RemyMaster 1.3)`. The windowless
+dump now reloads the log before painting so `docs/launcher.png` shows the
+real status panel. Verify it with `REMYMASTER_UI_DUMP` and, for the warning,
+`REMYMASTER_UI_DUMP_SCALE=150`.
+
+`v0.8` (1.2, public) — accurate build labels: green `Build verified: 2007 PC no-CD
 variant (49/49 sites)` / `Build verified: 2007 PC original disc (48/49 sites)`,
 amber `Build: verified layout, untested file hash`; diagnostics report says
 `Launcher: RemyMaster.exe v0.8 (RemyMaster 1.2)` and lists the differing
@@ -910,8 +1000,11 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
       size`). Original 1× layout is back; a real large-text mode would need to
       reflow/scale the UI widget rectangles as well, not just glyphs. HUD /
       minimap / radar layout and bitmap UI are not scaled.
-- [ ] Cursor auto-hide during gameplay (cursor-hide patch `0x254711` not
-      applied yet; cursor clipping *is* fixed).
+- [~] Cursor auto-hide (hook v0.12, 1.3 development): `cursor_autohide=1`
+      NOPs the `WM_SETCURSOR` test/branch at `0x254711` (`cursor.auto_hide`,
+      9 bytes), applied on both verified builds and covered by the matrix;
+      cursor clipping *is* fixed too. Not yet confirmed by eye in menus and
+      gameplay.
 - [x] HD runtime 2D/UI bitmaps — **live with hook v0.9 (dialog-gated).**
       `_hd_2d\` (6 DDS: legal splash 2048², both RAT_LOGO plates 1024², gold
       menu frame 512², chef hat 128², loading painting 2048²). v0.7/v0.8
@@ -1026,18 +1119,24 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
       far view, fog, invert Y, cursor fix, alt-tab keep-alive, HD pack.
 - [~] In-game FPS counter overlay (`fps_counter`, default on) - our own D3D9
       overlay drawn top-left just before EndScene: GDI-rasterised glyph atlas
-      (`2048x32`, `A8R8G8B8` managed texture) + `DrawPrimitiveUP` quads, white
-      text with dark drop shadow, refreshed twice a second; every render /
-      texture-stage / sampler / shader / FVF state is saved and restored, the
-      draw is SEH-guarded and only happens while the render target is the back
-      buffer. Verified in a windowless D3D9 harness; in-game confirmation
+      (`2048x32`, `A8R8G8B8` managed texture, white cell after the glyphs for
+      the backdrop) + `DrawPrimitiveUP` quads, white text over a 60% black
+      backdrop with dark drop shadow, refreshed twice a second. v0.12 scales
+      text/backdrop/shadow with render height relative to 1080p (0.75x-2.4x).
+      Every render / texture-stage / sampler / shader / FVF state is saved and
+      restored, the draw is SEH-guarded and only happens while the render
+      target is the back buffer. Validated in a windowless D3D9 harness and in
+      first-frame dumps at 1080p, 1440p and 4K; in-motion confirmation by eye
       pending.
 - [ ] RatataR extras not planned: speedrun mode, Discord Rich Presence,
       multiple instances, empty/banned save-name bypass.
 - [x] Pristine original backup + SHA-256 manifest + per-release build
       archives under `backup\builds\`.
-- [ ] Before/after gallery page - the HD comparison sheets already exist under
-      `_source-art\extras\`.
+- [x] Gallery page (`docs/GALLERY.md`, 1.3 development) - launcher, chef's-seal
+      art before/after and HD samples under `docs/gallery/`; the full local
+      comparison sheets stay under `_source-art\extras\` and are not shipped.
+- [x] `tools\make_release.ps1` (1.3 development) - build, optional matrix,
+      stage, RAR5, archive test, SHA-256 manifest.
 
 ## Known gaps / roadmap
 
@@ -1060,31 +1159,38 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
   Making it crisp needs a real HD font path (higher-resolution glyph atlas or a
   replacement text renderer that reproduces the engine's pen positions,
   colours and clip boxes), not more glyph scaling.
+- **Done in 1.3 development:** cursor auto-hide (`cursor_autohide`,
+  site `cursor.auto_hide` at `0x254711`), FPS-counter scaling + dark backdrop,
+  launcher quality presets, profile reset, the display-scaling warning and
+  `docs\GALLERY.md`. Still unconfirmed **by eye** for the new options: cursor
+  auto-hide in menus/gameplay, the FPS counter in motion, VSync on a VRR
+  display and the scaling warning on real HiDPI hardware.
 - **Still open elsewhere:** HUD / minimap / radar layout for 21:9 (the
-  original stretches them with the aspect), cursor auto-hide (`0x254711`),
-  a real HD/large-text mode that also reflows menu boxes (`text_scale` retired),
-  in-game FPS counter legibility and VSync toggle unconfirmed by eye, more
-  spotlight/lighting tweaks beyond the shadow draw-order bugfix, ReShade/SMAA
-  preset not built, gamepad remapping UI / rumble / PlayStation prompts, HDR
-  (D3D9, driver-side only), surround / higher-rate audio (source is 32/28 kHz
-  ADPCM), model/animation remaster (out of scope), before/after gallery page
-  (comparison sheets exist under `_source-art\extras\`).
-- **Text size:** original 1× is the only supported size in launcher v0.6b
-  (`text_scale=1.00`). Do not set `text_scale` above 1.0 by hand: the hook
+  original stretches them with the aspect), a real HD/large-text mode that
+  also reflows menu boxes (`text_scale` retired), a full human play-through
+  of both verified builds, more spotlight/lighting tweaks beyond the shadow
+  draw-order bugfix, ReShade/SMAA preset not built, gamepad remapping UI /
+  rumble / PlayStation prompts, HDR (D3D9, driver-side only), surround /
+  higher-rate audio (source is 32/28 kHz ADPCM), model/animation remaster (out
+  of scope), a real scripted full play-through test (the matrix covers boot +
+  first frame; `tools\probe_flow.ps1` is still a developer probe).
+- **Text size:** original 1× is the only supported size in launcher v0.6b and
+  later (v0.9 included; `text_scale=1.00`). Do not set `text_scale` above 1.0 by hand: the hook
   will scale glyphs again and the fixed menus will clip and drift right.
 - **2D override rollback:** delete `_hd_2d\` or untick HD texture pack and
   relaunch; hook v0.9 then binds originals everywhere. Do not redeploy the
   archived v0.7/v0.8 DLLs — they lack the dialog gate.
-- **Version support (updated in 1.2):** two verified builds, both
-  `overlay.exe` 4,339,232 bytes - the common **2007 PC no-CD variant**
-  (`93B29AC6…D943A47`, 49/49 sites; called "retail" in 1.1) and the
-  **2007 PC original disc** executable (`62488A01…37CA73`, 48/49 sites, its
+- **Version support (updated in 1.3 development):** two verified builds,
+  both `overlay.exe` 4,339,232 bytes - the common **2007 PC no-CD variant**
+  (`93B29AC6…D943A47`, 50/50 sites; called "retail" in 1.1) and the
+  **2007 PC original disc** executable (`62488A01…37CA73`, 49/50 sites, its
   `disc.bypass3` is already patched). Both pass the stability matrix 4/4
-  (1080p, 1440p, 3440×1440, 4K; 34 ok, 0 failed). Other layouts run vanilla
+  (1080p, 1440p, 3440×1440, 4K; 35 ok, 0 failed). Other layouts run vanilla
   safe mode by default or can try the opt-in Compatibility mode (signature
   relocation, ambiguous sites skipped). Real foreign builds (localisations,
   recompiles, demos) are still needed to move any other hash from
-  "experimental" to "verified" - see `docs/TESTED-BUILDS.md`.
+  "experimental" to "verified" - see `docs/TESTED-BUILDS.md` and
+  `docs/LOCALISATION.md`.
 
 ## Input and saves (latest fixes)
 
@@ -1140,7 +1246,7 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
   off). `REMYMASTER_PAD_SIM=1` pulses a virtual pad A for automated tests.
   Neither is needed for normal play. (`REMYMASTER_TEST_TITLE_A`,
   `REMYMASTER_2DDUMP` and `REMYMASTER_HD2D` existed only in the experimental
-  v0.7/v0.8 2D hooks; the live v0.6 hook does not read them.)
+  v0.7/v0.8 2D hooks; the gated v0.9+ hook does not read them.)
 
 ## Build
 
@@ -1151,10 +1257,31 @@ targets: launcher `RemyMaster.exe`, hook `remymaster.dll`, Doctor
 (obj/exe/dll) and are copied to `build\`. Redeploy to a suite = copy
 `RemyMaster.exe`, `remymaster.dll`, `RemyMaster-Doctor.exe` (and
 `remymaster.ini` if changed); the developer's live `G:\Games\Ratatouille` is
-not touched by the v1.1/v1.2 tests (use an isolated copy). Regenerate the
+not touched by the 1.1-1.3 tests (use an isolated copy). Regenerate the
 signature table after changing hook patch sites: `python tools\gen_sites.py`
 (needs Capstone + the verified reference exe; writes
-`src\common\sites_table.h`). The HD pack
+`src\common\sites_table.h`; if the default output is not writable in your
+environment, pass `--out <path>` and copy the result).
+
+**Release packaging (1.3):**
+`powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_release.ps1 -Version 1.3`
+runs `build.bat`, stages the Core package in
+`E:\RemyMaster-release\stage-1.3\RemyMaster-1.3`, refuses forbidden files
+(`overlay*.exe`, `*.bik`, logs, diagnostics, bmp/tmp/bak), writes
+`MANIFEST-<ver>.txt`, creates `RemyMaster-<ver>-Core.rar` with WinRAR
+`a -r -m5 -md32m`, tests it with `rar t`, writes `SHA256SUMS-<ver>.txt` and
+removes the stage unless `-KeepStage` is given. The stage is the 1.2 list
+plus a `docs\` mirror (manual, tested builds, gallery, cutscene supply,
+localisation, launcher and logo images) so the `docs/...` links work in the
+extracted package: 649 files, 8 folders, 418.6 MB; test archive 119,114,303
+bytes. Flags: `-SkipBuild`,
+`-SkipRar` (stage + manifest only), `-KeepStage`, `-AllowDirty` (local test
+without a clean git tree), `-RunMatrix` (4-profile matrix first), `-OutRoot`,
+`-GameSource`. It refuses to run while `overlay.exe` is active and checks
+that the Bink DLL in the game folder is the RemyMaster proxy (markers
+`remymaster-bink.ini` and `remy bink proxy`) before copying it to
+`_bink_proxy\`. The 7.6 GB cutscene volumes are **not** built by this script.
+The HD pack
 (`_hd\`) is generated, not
 compiled: `python tools\ai_pack.py` builds the pure-AI v4 pack from
 `_source-art\upscaled\`, and `ps2_pack.py` / `ps2_matches_csv.py` rebuild
@@ -1171,11 +1298,15 @@ scripts live in `tools\audio\`.
 ```
 ratatouille-remaster/                 (GitHub repository - our code, tools, docs and AI packs)
   README.md                 landing page (also packaging\README.md)
-  CHANGELOG.md              1.2 + 1.1 + 1.0 release summaries
-  ROADMAP.md                remaining (after 1.2) work list
+  CHANGELOG.md              1.3 (development) + 1.2 + 1.1 + 1.0 summaries
+  ROADMAP.md                what is done in 1.3 and what still blocks its release
   LICENSE                   MIT for code; fan-asset note for generated packs
   docs/MANUAL.md            this manual
   docs/TESTED-BUILDS.md     verified/tested overlay.exe builds + reporting guide
+  docs/GALLERY.md           pictures: launcher, before/after art, HD samples
+  docs/CUTSCENE-SUPPLY.md   supplying original .bik movies from your own copy
+  docs/LOCALISATION.md      non-English copies: what is known / untested
+  docs/gallery/             gallery images (generated derivatives, not MIT)
   remymaster.ini            developer's tuned config (3440x1440, fov 112, fps_limit 165);
                             release defaults live in packaging\remymaster.ini
                             packaging\remymaster.ini is the public default shipped in Core
@@ -1185,13 +1316,17 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   src/launcher/main.cpp     RemyMaster.exe: settings GUI + injector + build verdict/report
   src/hook/hook.cpp         remymaster.dll: build check, patches, D3D9 limiter, texture/2D override
   src/common/rm_common.h    shared SHA-256 / PE / build table / signatures / IAT helpers
-  src/common/sites_table.h  generated 49-site masked signature table
+  src/common/sites_table.h  generated 50-site masked signature table (49 in 1.2)
   src/doctor/main.cpp       RemyMaster-Doctor.exe: build + installation report
   src/binkw32/              HD cutscene proxy source (remy_binkw32_v07.cpp + build bat)
   tools/                    recon + signature verification + backup manifest tool + launcher test
     gen_sites.py            generates src/common/sites_table.h from hook.cpp + verified exe
     stability_matrix.ps1    isolated 1080p/1440p/3440x1440/4K boot + back-buffer matrix
     check_build_report.py   summarizes RemyMaster-diagnostics.txt + remymaster.log files
+    make_release.ps1        build + stage Core + RAR + test + SHA-256 manifest
+    probe_flow.ps1          dev probe: launch, scripted SendInput scancodes, frame captures
+    make_bb_sheet.py        contact sheet from probe frames
+    make_sheet.ps1          labelled contact sheet from arbitrary frames
     ddstool.py              own DDS reader/writer (DXT1/3/5 + A8R8G8B8, mips)
     dxtenc.py               own DXT1/DXT5 block compressor (numpy)
     upscale_tex.py          4x Lanczos HD texture pack builder (alpha bleed + unsharp)
@@ -1207,7 +1342,8 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   assets/remymaster-art.png original 256x256 Remy art (1024x1024 HD in remymaster-art-hd.png)
   _hd\                      HD 3D texture pack (326 DDS, pure-AI v4, 41.8 MB)
   _hd_2d\                   HD 2D/UI pack (6 DDS, dialog-gated, 43.1 MB)
-  build/                    RemyMaster.exe (v0.8), remymaster.dll (v0.11), RemyMaster-Doctor.exe (v1.2)
+  build/                    1.3 development: RemyMaster.exe (v0.9), remymaster.dll (v0.12), RemyMaster-Doctor.exe (v1.3)
+                            public 1.2 package: v0.8 / v0.11 / v1.2
 
 Developer-only folders (kept locally, excluded by .gitignore):
   backup/Ratatouille-original/   pristine original game (477 files) + manifest
@@ -1239,9 +1375,11 @@ lookup file is missing.
 - In-game audio remaster: **enabled & verified** (log: `ok audio.hq codec hook installed`); scope = declip + DC removal + loudness normalisation on the 32 kHz/28 kHz ADPCM source (sample-rate/lossless upgrade is out of reach of this source). Off with `hq_audio=0`.
 - `run_unfocused` alt-tab fix: user-verified working.
 - Gamepad right-stick camera: boosted (`pad_cam_speed=3`).
-- Advanced settings (`vsync`, `aniso`, `fps_counter`, launcher v0.5): implemented, built and deployed; the FPS overlay was validated in a windowless D3D9 harness (draws, state restored), **in-game legibility of the counter and the VSync toggle still unconfirmed by eye** (aniso is active by default).
+- Advanced settings (`vsync`, `aniso`, `fps_counter`): implemented and deployed. Hook v0.12 adds resolution-relative sizing and a 60% black backdrop to the FPS counter; first-frame dumps at 1080p, 1440p and 4K show it correctly (and the 1.3 matrix passes on both builds), but **legibility in motion and the VSync toggle are still unconfirmed by eye** (aniso is active by default).
+- Cursor auto-hide (`cursor_autohide`, hook v0.12, 1.3 development): patch applies on both verified builds (`ok cursor.auto_hide rva 0x254711 (9 bytes)`, matrix 4/4 each); **menu/gameplay behaviour with the hidden OS cursor is not yet confirmed by eye**.
+- Launcher v0.9 (1.3 development): presets, Reset profile and the display-scaling warning were checked with windowless UI dumps at 100% and simulated 150% scaling; the stability matrix launches through the launcher and clicks Play at `(154, 677)` at all four profiles.
 - Cutscene HD proxy v0.7: deployed and confirmed in game by the user after the 5 intro logos and `01INT` ("literally so good"); full 26-clip AI batch finished 2026-12-26 18:27 — 38,197 of 38,197 frames on disk (7.11 GB), every clip matches its BIK frame count (`tools\verify_cutscenes.py`, `_cutscenes\_pipeline.log` ends `=== pipeline done ok=True`).
-- Text scale (v0.6): 1080p fullscreen log shows `effective x1.000` / hooks not installed; 2× at 1440p is the default, not re-checked by eye since the height-adaptive change.
+- Text scale: the experimental 2× mode is **retired**; launcher v0.6b+ always writes `text_scale=1.00` (and v0.9 **Reset profile** restores 1.00 too). Keep it at 1.00 — values above 1 scale glyphs without reflowing the fixed menu boxes and menus clip. Text remains the original bitmap font; the HD/crisp font path is still open.
 - HD texture pack live = **pure-AI v4, 326 DDS** (`_hd\`, identical to `_extras\hd_v4_ai_baseline\`, SHA-256 verified 326/326). Trees/bushes look right again with it (user-confirmed after the rollback).
 - PS2 repaint pass (261 DDS): **rolled back, not live.** With the PS2 art the user still saw broken trees/bushes; the 44-file PC-alpha repair (`ps2_alpha_repair.py`) did not fix the look. Pure-AI pack restored in `_hd\`; the PS2 DDS stay in `_hd_ps2\` (not loaded) and `_extras\ps2_hd_packs\ps2_hd_pre_alpha_fix\` (pre-repair), report in `_hd_ps2\_ps2_alpha_fix_report.csv`.
-- 2D/UI bitmap override (hook v0.7/v0.8 + `_hd_2d\`, 6 HD bitmaps): **rolled back, not live.** It broke menu/UI text placement and turned the "Checking for Ratatouille saved games" box into the legal splash, and showed HD title logos in other UI/world overlays; bind-time validation did not stop it. Live hook is v0.6 (`D4CFEB55…DCDC02`, 208,384 B), live suite has no `_hd_2d\`; pack kept in `_extras\hd_2d_experimental\`, code/archives in `backup\builds\`.
+- 2D/UI bitmap override (hook v0.9+ + `_hd_2d\`, 6 HD bitmaps): **fixed and live** with dialog gating (see "2D / UI bitmap override" above). The 2.3 rollout with v0.7/v0.8 was rolled back because hash-only substitution leaked HD bitmaps into unrelated screens (legal plate in the "Checking for Ratatouille saved games" box, title logos in other UI); v0.9 gates each substitution to the dialog that owns it, and the 1.2/1.3 hook keeps that logic unchanged. If anything looks off, delete `_hd_2d\` or untick HD texture pack.

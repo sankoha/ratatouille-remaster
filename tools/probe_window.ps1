@@ -49,7 +49,7 @@ Start-Sleep -Milliseconds 1700
 $h = [PW]::FindWindow("RemyMasterWnd", "RemyMaster - Ratatouille Remaster")
 "launcher hwnd=$h"
 if ($h -ne [IntPtr]::Zero) {
-  $lp = [IntPtr]((615 -shl 16) -bor 154)   # Play button center
+  $lp = [IntPtr]((677 -shl 16) -bor 154)   # Play button center
   [PW]::PostMessage($h, 0x0201, [IntPtr]1, $lp) | Out-Null
   [PW]::PostMessage($h, 0x0202, [IntPtr]0, $lp) | Out-Null
 }

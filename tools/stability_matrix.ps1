@@ -94,7 +94,7 @@ function Write-ProfileIni([string]$ini, [int]$w, [int]$h, [int]$fov) {
         'uncap_fps=1',
         "fps_limit=$FpsLimit",
         'far_view=1', 'fog=1', 'autosave=1', 'popup_menu=0', 'console=0', 'no_bonks=0',
-        'bugfix_shadows=1', 'invert_y=0', 'cursor_fix=1', 'run_unfocused=1',
+        'bugfix_shadows=1', 'invert_y=0', 'cursor_fix=1', 'cursor_autohide=1', 'run_unfocused=1',
         'hd_textures=1', 'hq_audio=1', 'pad_cam_speed=3.0', 'vsync=0', 'aniso=1',
         'fps_counter=1', 'text_scale=1.0', 'compat_mode=0'
     )
@@ -114,7 +114,7 @@ function Invoke-ProfileOnce([string]$name, [int]$w, [int]$h, [int]$fov, [string]
         }
         if ($hwnd -eq [IntPtr]::Zero) { throw 'launcher window not found' }
         Start-Sleep -Milliseconds 900
-        $lp = [IntPtr]((615 -shl 16) -bor 154)
+        $lp = [IntPtr]((677 -shl 16) -bor 154)
         [RMStab]::PostMessage($hwnd, 0x0201, [IntPtr]1, $lp) | Out-Null
         [RMStab]::PostMessage($hwnd, 0x0202, [IntPtr]0, $lp) | Out-Null
         $deadline = (Get-Date).AddSeconds(20)

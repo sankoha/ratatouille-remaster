@@ -68,6 +68,7 @@ struct Config {
     int bugfix_shadows = 1;
     int invert_y = 0;
     int cursor_fix = 1;
+    int cursor_autohide = 1; // hide the OS cursor via the game's WM_SETCURSOR handler (menu pointer is drawn by the game)
     int run_unfocused = 1; // keep the game's frame loop running while alt-tabbed
     int hd_textures = 1; // use the HD pack in <suite>\_hd when present
     int hq_audio = 1; // in-game audio remaster from _extras/audio_hq (on; edit remymaster.ini hq_audio=0 to disable)
@@ -621,7 +622,8 @@ static void maybe_dump_backbuffer(IDirect3DDevice9* dev) {
 // ---------------------------------------------------------------------------
 static const int FPS_CELL_W = 16, FPS_CELL_H = 28, FPS_ATLAS_W = 2048, FPS_ATLAS_H = 32;
 static const int FPS_CH_FIRST = 32, FPS_CH_LAST = 126;
-static const float FPS_SCALE = 1.5f;
+static const int FPS_USED_W = (FPS_CH_LAST - FPS_CH_FIRST + 1) * FPS_CELL_W;
+static const float FPS_SCALE_BASE = 1.5f; // glyph scale at a 1080p render height
 static IDirect3DDevice9* g_fps_dev = nullptr;
 static IDirect3DTexture9* g_fps_tex = nullptr;
 static bool g_fps_build_failed = false;
@@ -682,6 +684,12 @@ static bool build_fps_atlas(IDirect3DDevice9* dev) {
         if (lum < 24) lum = 0;
         px[i] = (lum << 24) | 0x00FFFFFFu;
     }
+    // Solid white area after the last glyph cell: the backdrop plate samples
+    // this known opaque texel through the same texture (u = FPS white cell,
+    // v = 0.5) so no second texture or shader is needed for the plate.
+    for (int y = 0; y < FPS_ATLAS_H; ++y)
+        for (int x = FPS_USED_W; x < FPS_ATLAS_W; ++x)
+            px[(size_t)y * FPS_ATLAS_W + x] = 0xFFFFFFFFu;
     if (g_fps_tex) { g_fps_tex->Release(); g_fps_tex = nullptr; }
     HRESULT hr = dev->CreateTexture(FPS_ATLAS_W, FPS_ATLAS_H, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &g_fps_tex, nullptr);
     if (SUCCEEDED(hr) && g_fps_tex) {
@@ -739,12 +747,35 @@ static void draw_fps_overlay(IDirect3DDevice9* dev) {
     const int len = static_cast<int>(strlen(txt));
     if (len <= 0 || len > 24) return;
 
-    FpsVertex v[24 * 12];
+    FpsVertex v[24 * 12 + 8];
     int nv = 0;
-    const float x0 = 26.0f, y0 = 22.0f;
-    const float cw = FPS_CELL_W * FPS_SCALE, chh = FPS_CELL_H * FPS_SCALE;
+    // Scale with the render height so the counter keeps the same size relative
+    // to the HUD at 1080p, 1440p, 21:9 (1440p tall) and 4K.
+    D3DVIEWPORT9 vp{};
+    int rh = 1080;
+    if (SUCCEEDED(dev->GetViewport(&vp)) && vp.Height > 0) rh = static_cast<int>(vp.Height);
+    float ui = static_cast<float>(rh) / 1080.0f;
+    if (ui < 0.75f) ui = 0.75f;
+    if (ui > 2.4f) ui = 2.4f;
+    const float x0 = 26.0f * ui, y0 = 22.0f * ui;
+    const float cw = FPS_CELL_W * FPS_SCALE_BASE * ui, chh = FPS_CELL_H * FPS_SCALE_BASE * ui;
+    // Opaque dark plate behind the text (samples the solid white area) so the
+    // counter stays readable over bright scenes; 60% black, rounded corners are
+    // not possible with a single quad, so keep it a clean rectangle.
+    {
+        const float padx = 9.0f * ui, pady = 6.0f * ui;
+        const float px0 = x0 - padx, py0 = y0 - pady, px1 = x0 + len * cw + padx, py1 = y0 + chh + pady;
+        const DWORD pcol = 0x99000000u;
+        const float wu = (FPS_USED_W + FPS_CELL_W * 0.5f) / static_cast<float>(FPS_ATLAS_W), wv = 0.5f;
+        const FpsVertex pa{px0, py0, 0.0f, 1.0f, pcol, wu, wv};
+        const FpsVertex pb{px1, py0, 0.0f, 1.0f, pcol, wu, wv};
+        const FpsVertex pc{px1, py1, 0.0f, 1.0f, pcol, wu, wv};
+        const FpsVertex pd{px0, py1, 0.0f, 1.0f, pcol, wu, wv};
+        v[nv++] = pa; v[nv++] = pb; v[nv++] = pc;
+        v[nv++] = pa; v[nv++] = pc; v[nv++] = pd;
+    }
     for (int pass = 0; pass < 2; ++pass) { // 0 = shadow, 1 = white text (both in one draw call)
-        const float ox = x0 + (pass ? 0.0f : 3.0f), oy = y0 + (pass ? 0.0f : 3.0f);
+        const float ox = x0 + (pass ? 0.0f : 2.5f * ui), oy = y0 + (pass ? 0.0f : 2.5f * ui);
         const DWORD col = pass ? 0xFFFFFFFFu : 0xB4000000u;
         for (int i = 0; i < len; ++i) {
             const int c = static_cast<unsigned char>(txt[i]);
@@ -2133,6 +2164,7 @@ static void load_config(const std::string& path) {
         else if (k == "bugfix_shadows") g_cfg.bugfix_shadows = atoi(v.c_str());
         else if (k == "invert_y") g_cfg.invert_y = atoi(v.c_str());
         else if (k == "cursor_fix") g_cfg.cursor_fix = atoi(v.c_str());
+        else if (k == "cursor_autohide") g_cfg.cursor_autohide = atoi(v.c_str());
         else if (k == "run_unfocused") g_cfg.run_unfocused = atoi(v.c_str());
         else if (k == "hd_textures") g_cfg.hd_textures = atoi(v.c_str());
         else if (k == "hq_audio") g_cfg.hq_audio = atoi(v.c_str());
@@ -2427,6 +2459,24 @@ static void install_core_hooks(int& ok_count, int& fail_count, const bool is_win
         logf("FAIL  hook.cursor_clip            main-window global not found before the site");
     }
 
+    // Auto-hide the OS cursor. The game's own WM_SETCURSOR handler at
+    // 0x254711 (verified builds, identical bytes at the same RVA) does
+    //   test byte ptr [0x7df93c], 1     ; gameplay flag
+    //   je   DefWindowProc              ; not in gameplay -> class arrow
+    //   push 0 / call SetCursor(NULL)   ; hide + return TRUE
+    // NOP the test and the branch so every WM_SETCURSOR hides the OS cursor
+    // and returns TRUE. The game draws its own pointer (golden leaf) where a
+    // pointer is needed and Windows still reports mouse positions/clicks, so
+    // menus keep working. Disable with cursor_autohide=0 if a screen needs
+    // the OS arrow. Counts as one patch site (ok total 35 instead of 34).
+    if (g_cfg.cursor_autohide) {
+        static const BYTE exp_ch[] = { 0xF6, 0x05, 0x3C, 0xF9, 0x7D, 0x00, 0x01, 0x74, 0x44 };
+        static const BYTE nops9[] = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+        P(write_bytes("cursor.auto_hide", 0x254711, exp_ch, 9, nops9, 9));
+    } else {
+        logf("skip  cursor.auto_hide         (cursor_autohide=0)");
+    }
+
     // Window position adjustments for borderless / windowed.
     if (is_windowed) {
         static const BYTE exp_wp[] = { 0x6A, 0x00, 0x03, 0xC7, 0x50, 0x55 };
@@ -2681,7 +2731,7 @@ static DWORD WINAPI init_thread(LPVOID) {
         size_t p = e.find_last_of("\\/");
         g_game_dir = (p == std::string::npos) ? g_dir : e.substr(0, p);
     }
-    logf("RemyMaster hook v0.11 starting");
+    logf("RemyMaster hook v0.12 starting");
     logf("module base = %p  game dir = %s  suite dir = %s", g_base, g_game_dir.c_str(), g_dir.c_str());
 
     // sanity: overlay.exe has PE header at base and expected size of image
@@ -2802,10 +2852,10 @@ static DWORD WINAPI init_thread(LPVOID) {
         }
     }
 
-    logf("config: mode=%s %dx%d fov=%d uncap_fps=%d fps_limit=%d far_view=%d fog=%d autosave=%d popup=%d console=%d no_bonks=%d shadow_fix=%d invert_y=%d cursor_fix=%d run_unfocused=%d hd_textures=%d vsync=%d aniso=%d fps_counter=%d text_scale=%.2f",
+    logf("config: mode=%s %dx%d fov=%d uncap_fps=%d fps_limit=%d far_view=%d fog=%d autosave=%d popup=%d console=%d no_bonks=%d shadow_fix=%d invert_y=%d cursor_fix=%d cursor_autohide=%d run_unfocused=%d hd_textures=%d vsync=%d aniso=%d fps_counter=%d text_scale=%.2f",
          g_cfg.mode.c_str(), g_cfg.width, g_cfg.height, g_cfg.fov, g_cfg.uncap_fps, g_cfg.fps_limit,
          g_cfg.far_view, g_cfg.fog, g_cfg.autosave, g_cfg.popup_menu, g_cfg.console, g_cfg.no_bonks, g_cfg.bugfix_shadows,
-         g_cfg.invert_y, g_cfg.cursor_fix, g_cfg.run_unfocused, g_cfg.hd_textures,
+         g_cfg.invert_y, g_cfg.cursor_fix, g_cfg.cursor_autohide, g_cfg.run_unfocused, g_cfg.hd_textures,
          g_cfg.vsync, g_cfg.aniso, g_cfg.fps_counter, g_cfg.text_scale);
 
     const bool windowed_mode = (g_cfg.mode == "borderless" || g_cfg.mode == "windowed");

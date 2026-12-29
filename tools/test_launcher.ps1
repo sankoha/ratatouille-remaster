@@ -37,8 +37,8 @@ if ($hwnd -eq [IntPtr]::Zero) { "NO LAUNCHER WINDOW"; exit 1 }
 Start-Sleep -Milliseconds 400
 Shot $hwnd "$tmp\launcher_theme.png"
 
-# click the Play button (client coords: center of rect 24,588,260,54 in the 820x806 layout)
-$lp = [IntPtr]((615 -shl 16) -bor 154)
+# click the Play button (client coords: center of rect 24,650,260,54 in the 820x862 layout)
+$lp = [IntPtr]((677 -shl 16) -bor 154)
 [W]::PostMessage($hwnd, 0x0201, [IntPtr]1, $lp) | Out-Null   # WM_LBUTTONDOWN
 [W]::PostMessage($hwnd, 0x0202, [IntPtr]0, $lp) | Out-Null   # WM_LBUTTONUP
 Start-Sleep -Seconds 7
