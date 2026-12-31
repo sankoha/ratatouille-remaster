@@ -949,14 +949,49 @@ static void apply_present_interval(D3DPRESENT_PARAMETERS* pp, const char* where)
     }
 }
 
-// 16x anisotropic filtering: bump linear filters to anisotropic and raise the
-// anisotropy level to 16 on every sampler the game configures.
+// HD text Path A (v0.13 / 1.4): the engine loads its two bitmap-font pages
+// through the D3DX hook below. The HD overrides are uncompressed A8R8G8B8
+// atlases with a full mip chain; their pointers are remembered here so the
+// sampler state hook can force trilinear filtering on the stage that holds a
+// font page (the engine creates the font page with MipLevels=1 and no mip
+// filtering). Pointer list is filled in hk_d3dx_tex_from_mem_ex.
+static const int kFontMax = 16;
+static IDirect3DBaseTexture9* g_font_tex[kFontMax];
+static int g_font_tex_n = 0;
+static bool g_stage_font[16];
+static bool g_font_sampler_logged = false;
+static int g_font_filter_logs = 0;
+
+static bool font_tex_known(const IDirect3DBaseTexture9* tex) {
+    if (!tex) return false;
+    for (int i = 0; i < g_font_tex_n; ++i) if (g_font_tex[i] == tex) return true;
+    return false;
+}
+static bool font_tex_hash(const char* hash) {
+    return hash && (!strcmp(hash, "276e45a35bc0ecea") || !strcmp(hash, "5c33c32cec50b832"));
+}
+
+// 16x anisotropic filtering: bump linear min/mag filters to anisotropic and
+// raise the anisotropy level to 16 on every sampler the game configures.
+// The MIPFILTER is left valid (NONE/POINT/LINEAR only): v0.12 also mapped
+// MIPFILTER=LINEAR to D3DTEXF_ANISOTROPIC, which D3D9 rejects, so the call
+// failed and those samplers silently lost their mip chain. Fixed in v0.13.
 static HRESULT WINAPI hk_setsamplerstate(IDirect3DDevice9* dev, DWORD sampler, D3DSAMPLERSTATETYPE type, DWORD value) {
     if (g_cfg.aniso) {
         if (type == D3DSAMP_MAXANISOTROPY) {
             if (value < 16) value = 16;
-        } else if ((type == D3DSAMP_MINFILTER || type == D3DSAMP_MAGFILTER || type == D3DSAMP_MIPFILTER) &&
+        } else if ((type == D3DSAMP_MINFILTER || type == D3DSAMP_MAGFILTER) &&
                    value == D3DTEXF_LINEAR) {
+            value = D3DTEXF_ANISOTROPIC;
+        }
+    }
+    // HD text Path A: trilinear on the font-page stage (regardless of the
+    // aniso setting), so the uncompressed atlas minifies through its mips.
+    if (sampler < 16 && g_stage_font[sampler]) {
+        if (type == D3DSAMP_MIPFILTER && value != D3DTEXF_LINEAR) {
+            if (g_font_filter_logs < 8) { g_font_filter_logs++; logf("info  font.sampler                stage %lu mipfilter %lu -> LINEAR (HD font page)", (unsigned long)sampler, (unsigned long)value); }
+            value = D3DTEXF_LINEAR;
+        } else if (g_cfg.aniso && (type == D3DSAMP_MINFILTER || type == D3DSAMP_MAGFILTER) && value == D3DTEXF_POINT) {
             value = D3DTEXF_ANISOTROPIC;
         }
     }
@@ -1277,6 +1312,24 @@ static void twod_gate_log(const char* hash, int dialog, bool allow) {
 }
 
 static HRESULT WINAPI hk_settexture(IDirect3DDevice9* dev, DWORD stage, IDirect3DBaseTexture9* tex) {
+    // HD text Path A: remember which stage carries a font page. Set the sampler
+    // state here as well, in case the engine configured the sampler once at
+    // startup (before any font page was bound) and never touches it again.
+    const bool is_font = font_tex_known(tex);
+    if (stage < 16) g_stage_font[stage] = is_font;
+    if (is_font && g_orig_setsampler) {
+        g_orig_setsampler(dev, stage, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+        if (g_cfg.aniso) {
+            g_orig_setsampler(dev, stage, D3DSAMP_MINFILTER, D3DTEXF_ANISOTROPIC);
+            g_orig_setsampler(dev, stage, D3DSAMP_MAGFILTER, D3DTEXF_ANISOTROPIC);
+            g_orig_setsampler(dev, stage, D3DSAMP_MAXANISOTROPY, 16);
+        }
+        if (!g_font_sampler_logged) {
+            g_font_sampler_logged = true;
+            logf("ok    font.sampler                stage %lu -> trilinear%s (HD font page)", (unsigned long)stage,
+                 g_cfg.aniso ? " + anisotropic" : "");
+        }
+    }
     if (tex && g_texvt_hooked) {
         TwoDEntry* e = twod_find(reinterpret_cast<IDirect3DTexture9*>(tex));
         if (e && e->hd_match && g_orig_tex_lock) {
@@ -1335,15 +1388,18 @@ static void hook_device_vtable(IDirect3DDevice9* dev, const D3DPRESENT_PARAMETER
     release_edge_tmp();
     release_fps_overlay();
     if (vt == g_hooked_device_vt) return;
-    // IDirect3DDevice9::SetSamplerState is vtable slot 69.
-    if (g_cfg.aniso) {
+    // IDirect3DDevice9::SetSamplerState is vtable slot 69. Hooked when
+    // anisotropic filtering or the HD texture pack is on (HD font pages need
+    // trilinear mip filtering even with aniso=0).
+    if (g_cfg.aniso || g_cfg.hd_textures) {
         DWORD so = 0;
         if (VirtualProtect(&vt[69], sizeof(void*), PAGE_READWRITE, &so)) {
             g_orig_setsampler = reinterpret_cast<SetSamplerStateFn>(vt[69]);
             vt[69] = reinterpret_cast<void*>(&hk_setsamplerstate);
             VirtualProtect(&vt[69], sizeof(void*), so, &so);
             FlushInstructionCache(GetCurrentProcess(), &vt[69], sizeof(void*));
-            logf("ok    aniso.sampler hook              device vtable[69] -> %p (16x anisotropic, orig %p)", &hk_setsamplerstate, g_orig_setsampler);
+            logf("ok    aniso.sampler hook              device vtable[69] -> %p (%s, orig %p)", &hk_setsamplerstate,
+                 g_cfg.aniso ? "16x anisotropic + font trilinear" : "font trilinear", g_orig_setsampler);
         }
     }
     DWORD old = 0;
@@ -1503,6 +1559,8 @@ static HRESULT WINAPI hk_d3dx_tex_from_mem_ex(IDirect3DDevice9* dev, LPCVOID src
                                               D3DCOLOR colorkey, void* info, void* palette, IDirect3DTexture9** out_tex) {
     void* hd = nullptr;
     size_t hd_len = 0;
+    bool font_hd = false;
+    char font_hash[20] = {};
     if (src && src_size >= 4) {
         const unsigned long long h = fnv1a64(src, src_size);
         char hash[20];
@@ -1536,7 +1594,22 @@ static HRESULT WINAPI hk_d3dx_tex_from_mem_ex(IDirect3DDevice9* dev, LPCVOID src
             snprintf(path, sizeof(path), "%s\\%s.dds", g_texdir.c_str(), hash);
             if (read_whole_file(path, &hd, &hd_len)) {
                 g_tex_override_hits++;
-                if (g_tex_override_hits <= 60) logf("info  tex.hd                     %s -> %u bytes (was %u)", hash, (unsigned)hd_len, src_size);
+                const bool is_font = font_tex_hash(hash);
+                if (is_font && hd_len >= 128 && memcmp(hd, "DDS ", 4) == 0) {
+                    // HD text Path A: the engine asks D3DX for one mip level
+                    // (MipLevels=1 at the 0x676127 call site). Ask for the
+                    // complete chain instead so the HD atlas keeps its mips and
+                    // the sampler hook can filter through them.
+                    if (mips != 0) {
+                        logf("info  font.hd                    %s engine requested mips=%u -> full chain", hash, mips);
+                        mips = 0; // D3DX_DEFAULT: complete mip chain
+                    }
+                    font_hd = true;
+                    snprintf(font_hash, sizeof(font_hash), "%s", hash);
+                }
+                if (g_tex_override_hits <= 60 || is_font)
+                    logf("info  tex.hd                     %s -> %u bytes (was %u)%s", hash, (unsigned)hd_len, src_size,
+                         is_font ? " [font page]" : "");
                 src = hd; src_size = (UINT)hd_len;
             }
         }
@@ -1547,6 +1620,20 @@ static HRESULT WINAPI hk_d3dx_tex_from_mem_ex(IDirect3DDevice9* dev, LPCVOID src
     g_in_d3dx_tex = false;
     if (hd) free(hd);
     if (FAILED(hr) && g_tex_logs < 400) logf("FAIL  tex.load                     hr=0x%08lX", (unsigned long)hr);
+    if (SUCCEEDED(hr) && font_hd && out_tex && *out_tex) {
+        IDirect3DTexture9* ft = *out_tex;
+        if (g_font_tex_n < kFontMax) {
+            g_font_tex[g_font_tex_n++] = reinterpret_cast<IDirect3DBaseTexture9*>(ft);
+            D3DSURFACE_DESC sd{};
+            if (SUCCEEDED(ft->GetLevelDesc(0, &sd)))
+                logf("ok    font.hd                    %s %ux%u fmt=%u levels=%lu (uncompressed atlas, Path A)", font_hash,
+                     sd.Width, sd.Height, (unsigned)sd.Format, (unsigned long)ft->GetLevelCount());
+            else
+                logf("ok    font.hd                    %s levels=%lu (Path A)", font_hash, (unsigned long)ft->GetLevelCount());
+        }
+    } else if (FAILED(hr) && font_hd) {
+        logf("FAIL  font.hd                    %s could not load HD font page hr=0x%08lX", font_hash, (unsigned long)hr);
+    }
     return hr;
 }
 
@@ -2731,7 +2818,7 @@ static DWORD WINAPI init_thread(LPVOID) {
         size_t p = e.find_last_of("\\/");
         g_game_dir = (p == std::string::npos) ? g_dir : e.substr(0, p);
     }
-    logf("RemyMaster hook v0.12 starting");
+    logf("RemyMaster hook v0.13 starting");
     logf("module base = %p  game dir = %s  suite dir = %s", g_base, g_game_dir.c_str(), g_dir.c_str());
 
     // sanity: overlay.exe has PE header at base and expected size of image

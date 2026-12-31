@@ -5,17 +5,23 @@
 # writes a SHA-256 manifest. Nothing is uploaded automatically.
 #
 # Example:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_release.ps1 -Version 1.3
-#   ... -Version 1.3 -RunMatrix -KeepStage        # also run the 4-profile matrix
-#   ... -Version 1.3 -SkipRar                     # stage + manifest only (dry run)
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_release.ps1 -Version 1.5
+#   ... -Version 1.5 -RunMatrix -KeepStage        # also run the 4-profile matrix
+#   ... -Version 1.5 -SkipRar                     # stage + manifest only (dry run)
+#   ... -Version 1.5 -WithCutscenes -CutscenesSource G:\Games\Ratatouille\_cutscenes
+#                                                 # Core + the optional HD cutscene frames
 #
-# The staging list is the 1.2 release list plus the 1.3 docs mirror (649
-# files): the three built binaries, the shipped remymaster.ini, launcher art,
-# remymaster-bink.ini, the player docs/helpers, a docs\ folder (manual,
-# tested builds, gallery images, cutscene supply, localisation) so the
-# docs/... links work inside the extracted package too,
-# _bink_proxy\binkw32.dll (built from src\binkw32), _extras\audio_hq (from
-# the live game folder), _hd and _hd_2d (from the repo).
+# The staging list is the 1.2 release list plus the docs mirror: the three
+# built binaries, the shipped remymaster.ini, launcher art, remymaster-bink.ini,
+# the player docs/helpers, a docs\ folder (manual, tested builds, gallery
+# images, cutscene supply, localisation, ideas) so the docs/... links work
+# inside the extracted package too, _bink_proxy\binkw32.dll (built from
+# src\binkw32), _extras\audio_hq (from the live game folder), _hd and _hd_2d
+# (from the repo).
+# With -WithCutscenes the optional generated HD cutscene frames (_cutscenes\,
+# jpg frames only; the game movies themselves are never packaged) are added
+# from -CutscenesSource (default: <RepoRoot>\_cutscenes). That archive is the
+# complete "Core + HD cutscenes" package and is much bigger.
 # No game executables, no .bik movies, no logs, no diagnostics are packaged.
 param(
     [Parameter(Mandatory = $true)][string]$Version,
@@ -26,7 +32,9 @@ param(
     [switch]$SkipRar,
     [switch]$KeepStage,
     [switch]$AllowDirty,
-    [switch]$RunMatrix
+    [switch]$RunMatrix,
+    [switch]$WithCutscenes,
+    [string]$CutscenesSource = ''
 )
 $ErrorActionPreference = 'Stop'
 # Windows PowerShell 5 leaves $PSScriptRoot empty in the param() block, so
@@ -127,7 +135,7 @@ foreach ($pair in @(
 # people who just open the folder.
 $stageDocs = Join-Path $stage 'docs'
 New-Item -ItemType Directory -Force -Path $stageDocs | Out-Null
-foreach ($f in 'TESTED-BUILDS.md', 'MANUAL.md', 'GALLERY.md', 'CUTSCENE-SUPPLY.md', 'LOCALISATION.md', 'launcher.png', 'ratatouille-logo.png') {
+foreach ($f in 'TESTED-BUILDS.md', 'MANUAL.md', 'GALLERY.md', 'CUTSCENE-SUPPLY.md', 'LOCALISATION.md', 'IDEAS.md', 'launcher.png', 'ratatouille-logo.png') {
     Copy-Checked (Join-Path $RepoRoot "docs\$f") (Join-Path $stageDocs $f)
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $stageDocs 'gallery') | Out-Null
@@ -162,6 +170,32 @@ foreach ($d in '_hd', '_hd_2d') {
     Copy-Item -LiteralPath $src -Destination (Join-Path $stage $d) -Recurse -Force
 }
 
+# Optional HD cutscene frames (generated art; never the original .bik movies).
+# Logs are skipped: they are not part of the player pack and the safety scan
+# below rejects them anyway.
+if ($WithCutscenes) {
+    $csSrc = if ($CutscenesSource) { $CutscenesSource } else { Join-Path $RepoRoot '_cutscenes' }
+    if (-not (Test-Path -LiteralPath $csSrc)) {
+        Fail "HD cutscene frames not found: $csSrc (pass -CutscenesSource or omit -WithCutscenes)"
+    }
+    $csSrc = (Resolve-Path -LiteralPath $csSrc).Path
+    Step "staging HD cutscene frames from $csSrc (no logs, no game movies)"
+    $csDst = Join-Path $stage '_cutscenes'
+    New-Item -ItemType Directory -Force -Path $csDst | Out-Null
+    $csCount = 0
+    Get-ChildItem -LiteralPath $csSrc -Recurse -File | Where-Object {
+        $_.Name -notmatch '(?i)\.(log|tmp|bak|bmp)$'
+    } | ForEach-Object {
+        $rel = $_.FullName.Substring($csSrc.Length + 1)
+        $dst = Join-Path $csDst $rel
+        $parent = Split-Path -Parent $dst
+        if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+        Copy-Item -LiteralPath $_.FullName -Destination $dst -Force
+        $csCount++
+    }
+    Step "staged $csCount HD cutscene files in _cutscenes\"
+}
+
 # safety scan: the player package must never contain game files or logs
 $bad = @(Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {
         $_.Name -match '(?i)^overlay(_win2k)?\.exe$' -or $_.Name -match '(?i)\.bik$' -or
@@ -178,7 +212,8 @@ Step ("staged {0} files in {1} folders, {2:N1} MB" -f $files.Count, ($dirs.Count
 # manifest of the staged tree (hashes only, no game data)
 $manifest = Join-Path $OutRoot "MANIFEST-$Version.txt"
 $lines = New-Object System.Collections.Generic.List[string]
-$lines.Add("RemyMaster $Version core package manifest - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
+$kind = if ($WithCutscenes) { 'core + HD cutscenes package' } else { 'core package' }
+$lines.Add("RemyMaster $Version $kind manifest - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
 $lines.Add("repo commit: $head" + $(if ($dirty.Count -gt 0) { ' (dirty working tree)' } else { '' }))
 $lines.Add("files: $($files.Count)   folders: $($dirs.Count + 1)   bytes: $totalBytes")
 $lines.Add('')
@@ -229,7 +264,7 @@ if (-not $KeepStage) {
 }
 
 Write-Output ""
-Write-Output "RemyMaster $Version package summary"
+Write-Output "RemyMaster $Version package summary ($kind)"
 Write-Output "  commit: $head"
 $binInfo | ForEach-Object { Write-Output $_ }
 if (-not $SkipRar) { Write-Output ("  archive: {0}  ({1:N0} bytes)" -f $archive, (Get-Item -LiteralPath $archive).Length) }

@@ -19,7 +19,7 @@
 
 It installs into your own game folder. **No game files are included** — you need your own copy of Ratatouille for PC.
 
-> **1.3 is in development.** Launcher **v0.9** adds quick presets, a profile reset and a Windows display-scaling warning; hook **v0.12** adds cursor auto-hide and a more legible FPS counter (50 patch sites, `35 ok, 0 failed` on both verified builds). **The download below is still the public 1.2 release** — 1.3 is not published until the remaining release-gate items in [ROADMAP.md](ROADMAP.md) are done.
+> **1.5 is in development.** It folds in the 1.3 launcher polish (quick presets, profile reset, display-scaling warning, cursor auto-hide, legible FPS counter) and the 1.4 HD text work (uncompressed font atlases with mips, Path A), plus a sampler mip-filter fix (launcher **v1.0**, hook **v0.13**, Doctor **v1.5**; 50 patch sites, `35 ok, 0 failed` on both verified builds). **The download below is still the public 1.2 release** — 1.5 is not published until the remaining release-gate items in [ROADMAP.md](ROADMAP.md) are done.
 
 ## ✨ Features
 
@@ -93,6 +93,7 @@ So both 2007 executables above get the full remaster; other copies are **safe** 
 | [docs/TESTED-BUILDS.md](docs/TESTED-BUILDS.md) | Verified game builds and how build checking works |
 | [docs/CUTSCENE-SUPPLY.md](docs/CUTSCENE-SUPPLY.md) | How owners of other releases can supply the original `.bik` movies for HD cutscenes |
 | [docs/LOCALISATION.md](docs/LOCALISATION.md) | What is known (and not yet tested) for non-English copies |
+| [docs/IDEAS.md](docs/IDEAS.md) | Clear, simple re-enhancements: done in 1.5 and candidates for later |
 | [docs/MANUAL.md](docs/MANUAL.md) | Full technical manual: every feature, fix, patch and tool |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
 | [ROADMAP.md](ROADMAP.md) | What's planned next |

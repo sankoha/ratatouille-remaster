@@ -1,4 +1,4 @@
-﻿// RemyMaster launcher for Ratatouille PC (overlay.exe, 2007 build).
+// RemyMaster launcher for Ratatouille PC (overlay.exe, 2007 build).
 // A fully custom-drawn "Paris bistro" themed settings window: no native
 // controls, GDI+ anti-aliased double-buffered painting, own dropdowns /
 // slider / checkboxes. It edits remymaster.ini, then injects remymaster.dll
@@ -120,7 +120,7 @@ static const wchar_t* kChkLabel[kChkCount] = {
     L"Compatibility mode (untested builds)"};
 static int g_chk_dummy = 0;
 static const Box rDiag{100, 716, 170, 18}; // "Save build report" link in the log header
-static const wchar_t* kLauncherVer = L"v0.9";
+static const wchar_t* kLauncherVer = L"v1.0";
 
 // Build fingerprint state (multi-build support). The launcher reads overlay.exe
 // once at startup to show the build verdict; "Save build report" writes the
@@ -453,7 +453,7 @@ static bool save_build_report(std::string& err, std::string& out_path) {
     OSVERSIONINFOA os{}; os.dwOSVersionInfoSize = sizeof(os); GetVersionExA(&os);
     fprintf(f, "RemyMaster build report (launcher)\n");
     fprintf(f, "Generated: %04d-%02d-%02d %02d:%02d:%02d (local time)\n", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
-    fprintf(f, "Launcher:  RemyMaster.exe v0.9 (RemyMaster 1.3) (%llu bytes, sha256 %s)\n", self_size, self_sha);
+    fprintf(f, "Launcher:  RemyMaster.exe v1.0 (RemyMaster 1.5) (%llu bytes, sha256 %s)\n", self_size, self_sha);
     fprintf(f, "System:    Windows %lu.%lu build %lu  |  desktop %dx%d\n", os.dwMajorVersion, os.dwMinorVersion, os.dwBuildNumber, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
     fprintf(f, "Suite dir: %s\n", g_dir.c_str());
     fprintf(f, "Game dir:  %s\n", g_game_dir.c_str());

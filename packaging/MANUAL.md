@@ -9,17 +9,21 @@ Our own remaster tooling for the 2007 Asobo/THQ PC release of Ratatouille
 (`overlay.exe`, the PS2-style game: farm → stream → … → kitchen).
 Built from scratch in this folder.
 
-**Development: 1.3 (not released) — launcher v0.9 + hook DLL v0.12 +
-`RemyMaster-Doctor.exe` v1.3.** 1.3 is being prepared on a branch. It adds
-QUICK PRESETS, **Reset profile**, a Windows display-scaling warning, cursor
-auto-hide (`cursor_autohide=1`, site `cursor.auto_hide` at RVA `0x254711`), a
-scaled FPS overlay with a dark backdrop, `tools\make_release.ps1` and the
-gallery / cutscene-supply / localisation docs. With the extra site both
-verified builds now have **50 patch sites** and log `done: 35 ok, 0 failed`
-(no-CD 50/50, original disc 49/50). Both pass the 4-profile stability matrix
-4/4 (2026-12-29, isolated copies). **1.3 has not been published**: the full
-play-through, HD/crisp text, remaining HD 2D/UI art and the 21:9 HUD layout
-are still open (see `ROADMAP.md`).
+**Development: 1.5 (not released) — launcher v1.0 + hook DLL v0.13 +
+`RemyMaster-Doctor.exe` v1.5.** 1.5 folds in the 1.3 launcher/hook polish and
+the 1.4 HD text work, and adds a sampler mip-filter fix. It brings QUICK
+PRESETS, **Reset profile**, a Windows display-scaling warning, cursor
+auto-hide (`cursor_autohide=1`, site `cursor.auto_hide` at RVA `0x254711`),
+a scaled FPS overlay with a dark backdrop, HD text Path A (uncompressed
+A8R8G8B8 font atlases with a full 11-level mip chain and forced
+trilinear/anisotropic sampling on the font stage), `tools\make_release.ps1`
+(with optional `-WithCutscenes`), the gallery / cutscene-supply / localisation
+/ ideas docs and `tools\build_font_atlas.py`. Both verified builds still have
+**50 patch sites** and log `done: 35 ok, 0 failed` (no-CD 50/50, original disc
+49/50). Stability matrix 4/4 PASS on both verified builds for 1.5 (2026-12-31,
+isolated copies). **1.5 has not been published**: the full play-through, the
+remaining HD 2D/UI art and the 21:9 HUD layout are still open (see
+`ROADMAP.md`).
 
 **Public release: 1.2 "Verified Builds" — 2026-12-28.** Launcher **v0.8** +
 hook DLL **v0.11** + `RemyMaster-Doctor.exe` v1.2. Both 2007 PC executables
@@ -86,12 +90,12 @@ are listed in the release manifest):
 
 | File | Size | What it is |
 |---|---|---|
-| `RemyMaster-1.2-Core.rar` (public release; **1.3 is not published yet**) | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.8, hook `remymaster.dll` v0.11, `RemyMaster-Doctor.exe` v1.2, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `TESTED-BUILDS.md`, `CHANGELOG.md`, `ROADMAP.md`, `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
+| `RemyMaster-1.2-Core.rar` (public release; **1.5 is not published yet**) | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.8, hook `remymaster.dll` v0.11, `RemyMaster-Doctor.exe` v1.2, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `TESTED-BUILDS.md`, `CHANGELOG.md`, `ROADMAP.md`, `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
 | `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (v1.0 release page; unchanged) | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
 
-> **Supported PC builds (1.2 public / 1.3 development).** Two 2007 PC
+> **Supported PC builds (1.2 public / 1.5 development).** Two 2007 PC
 > executables are verified, both `Rat\overlay.exe`, 4,339,232 bytes,
-> `SizeOfImage 0x45E000`. 1.3 adds one site (`cursor.auto_hide`), so the
+> `SizeOfImage 0x45E000`. 1.3+ adds one site (`cursor.auto_hide`), so the
 > tables below show **50 patch sites** (1.2: 49):
 >
 > | Build (1.2+ label) | SHA-256 | Sites at verified RVAs | Notes |
@@ -144,11 +148,11 @@ test suites exist only in the developer's folder.
 ```
 G:\Games\Ratatouille\
   RemyMaster.exe          launcher + settings GUI   <- double-click this
-  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.3 in 1.3; v1.2 in 1.2)
+  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.5 in 1.5; v1.3 in 1.3; v1.2 in 1.2)
   remymaster.dll          runtime hook (x86, injected by the launcher)
   remymaster.ini          settings (the launcher writes it; editable by hand)
   remymaster.log          written by the hook on every launch
-  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.3 in 1.3; v1.2 in 1.2)
+  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.5 in 1.5; v1.3 in 1.3; v1.2 in 1.2)
   install.bat             install / repair helper
   cutscenes.bat           HD cutscene helper (/on, /off, /status)
   uninstall.bat           clean removal helper (v1.1)
@@ -204,7 +208,7 @@ done: 35 ok, 0 failed
 READY
 ```
 
-(1.3 development: hook v0.12 + launcher v0.9, 35 with `cursor.auto_hide`, the
+(1.5 development: hook v0.13 + launcher v1.0, 35 with `cursor.auto_hide`, the
 anisotropic sampler, FPS overlay and audio hooks; 34 in 1.2 with hook v0.11 +
 launcher v0.8 and no `cursor.auto_hide`; minus one each when
 `aniso=0`/`fps_counter=0`/`cursor_autohide=0`. The dormant text-scale hooks
@@ -258,7 +262,8 @@ info  fps.measured          ~165 fps
   `D3DPRESENT_PARAMETERS` in `CreateDevice`/`Reset` (default off = immediate,
   our 165 fps limiter paces); `aniso=1` (default) hooks device vtable[69]
   `SetSamplerState` to raise `MAXANISOTROPY` to 16 and turn `LINEAR`
-  min/mag/mip into `ANISOTROPIC`; `fps_counter=1` (default) draws our own
+  min/mag into `ANISOTROPIC` (MIPFILTER stays a valid NONE/POINT/LINEAR
+  value; v0.13 fixed the v0.12 mapping that made D3D reject MIPFILTER=LINEAR); `fps_counter=1` (default) draws our own
   top-left counter just before `EndScene` (GDI-rasterised glyph atlas
   `2048x32` A8R8G8B8, `DrawPrimitiveUP` quads, white text with dark drop
   shadow, refreshed twice a second, full state save/restore, SEH-guarded,
@@ -351,7 +356,7 @@ says `Preset applied: <name>. Press Play or Save settings to keep it.`
 | Developer pop-up menu | `popup_menu` | |
 | Developer console | `console` | |
 | VSync (lock to display refresh) | `vsync` | off by default = the hook asks D3D9 for `D3DPRESENT_INTERVAL_IMMEDIATE` in `CreateDevice`/`Reset` so the limiter controls pacing (165 fps); tick = `INTERVAL_ONE` (present on vblank). Log: `info vsync create: interval 0x... -> 0x...` |
-| 16× anisotropic filtering | `aniso` | on by default; the hook's `SetSamplerState` (vtable[69]) raises `MAXANISOTROPY` to 16 and switches `LINEAR` min/mag/mip filters to `ANISOTROPIC`. Log: `ok aniso.sampler hook device vtable[69] -> ...` |
+| 16× anisotropic filtering | `aniso` | on by default; the hook's `SetSamplerState` (vtable[69]) raises `MAXANISOTROPY` to 16 and switches `LINEAR` **min/mag** filters to `ANISOTROPIC`. `MIPFILTER` is left valid (NONE/POINT/LINEAR); v0.12 wrongly mapped it to `ANISOTROPIC`, which D3D9 rejects, so mipmapping was lost on those samplers — fixed in v0.13. Log: `ok aniso.sampler hook device vtable[69] -> ...` |
 | In-game FPS counter | `fps_counter` | on by default; our own D3D9 overlay, top-left corner, white text over a 60% black rectangular backdrop with a scaled dark drop shadow, refreshed twice a second. v0.12 scales text, backdrop and shadow with render height relative to 1080p (clamped 0.75×–2.4×). Log: `ok fps.counter overlay glyph atlas 2048x32 ready` |
 | Text size (retired) | `text_scale` | always `1.00` in launcher v0.6b (checkbox removed, ini value ignored). 2× scaling overflowed the fixed menu text boxes, so the engine's original text size/layout is used. Log: `info text.scale effective 1.00 = original text size (hooks not installed)` |
 | HQ audio (no checkbox) | `hq_audio` | on by default (see Audio remaster below); preserved when the launcher saves |
@@ -583,6 +588,59 @@ them with the engine's own 2D code.
   `hd_textures=0`, and the log lists `info  HD texture pack enabled  <dir>`
   plus up to 60 `info  tex.hd  <hash> -> <bytes> (was <bytes>)` lines.
 
+### HD text - Path A (hook v0.13, 1.4/1.5)
+
+**Status:** active in the 1.5 development build; automated log checks pass,
+by-eye review at 1440p+ and in motion is still wanted.
+
+- **What the game does:** the two bitmap-font pages are loaded through the
+  single `D3DXCreateTextureFromFileInMemoryEx` call site with `MipLevels=1`.
+  The original DDS is 256×256 DXT5 with RGB = white and alpha = coverage.
+  The `_hd\` overrides (AI-upscaled 4×, GIF-free transparent pages) were
+  1024×1024 DXT5, also loaded with only one mip level. On screen glyphs are
+  20-44 px high, so the 1024 px pages are minified 4-6×; without mips and
+  with DXT5 blocks that is where soft edges and shimmer came from.
+- **What hook v0.13 does:** for the hashes `276e45a35bc0ecea` and
+  `5c33c32cec50b832` it loads the HD override with `MipLevels=0` (complete
+  chain) and logs `font.hd ... engine requested mips=1 -> full chain`; the
+  returned texture is tracked, and whenever it is bound (stage 0 in tests) the
+  stage is marked as a font stage. `SetSamplerState` and the bind itself force
+  `MIPFILTER=LINEAR`; with `aniso=1` the min/mag filters are anisotropic and
+  `MAXANISOTROPY=16`. With `aniso=0` the font stage still gets trilinear mips.
+- **Atlas format (`_hd\276e45a35bc0ecea.dds`, `_hd\5c33c32cec50b832.dds`):**
+  1024×1024 A8R8G8B8, 11 mip levels, 5,592,532 bytes each. RGB is pure
+  white everywhere; alpha is glyph coverage with AI background noise below
+  8/255 zeroed. 78.3% and 55.7% of the pages are fully transparent — no
+  background is baked in. Mips are box-filtered coverage averages, so edges do
+  not darken when minified.
+- **Rebuild:** `python tools\build_font_atlas.py
+  G:\Games\Ratatouille\_source-art\upscaled\RT_276e45a35bc0ecea_256x256.png
+  _hd\276e45a35bc0ecea.dds` (same for `5c33c32cec50b832`). The script also
+  accepts an older DDS, prints the format/mip/size summary and checks a
+  round-trip. It is deterministic and does not need the game executable.
+- **Log proof (isolated 1920×1080 no-CD run, 2026-12-31):**
+  ```
+  ok    aniso.sampler hook              device vtable[69] -> ... (16x anisotropic + font trilinear, ...)
+  info  tex.load                     5c33c32cec50b832 256x256 mips=0 fmt=DXT5 bits=0 size=65664
+  info  font.hd                    5c33c32cec50b832 engine requested mips=1 -> full chain
+  info  tex.hd                     5c33c32cec50b832 -> 5592532 bytes (was 65664) [font page]
+  ok    font.hd                    5c33c32cec50b832 1024x1024 fmt=21 levels=11 (uncompressed atlas, Path A)
+  ok    font.sampler                stage 0 -> trilinear + anisotropic (HD font page)
+  ```
+  (and the same `font.hd` lines for `276e45a35bc0ecea`). `fmt=21` is
+  `D3DFMT_A8R8G8B8`.
+- **What was visually checked:** intro, legal, title, book menu, LOAD GAME,
+  SOUND OPTIONS and OPTIONS rendered in the isolated run with no crash. A 4×
+  nearest-neighbour crop of the legal text at 1080p shows both before and after
+  to be clean; the after image is slightly smoother (less block/alias noise).
+  That is expected because the old page was already high-resolution before
+  minification. A 1440p/4K and in-motion check is listed under Known gaps.
+- **Rollback:** replace the two `_hd\*.dds` files with the old DXT5 pages (or
+  delete them) and use hook v0.12; the hook only switches mip count for those
+  two hashes, so other HD textures are unaffected. `text_scale` is still
+  `1.00`; do not use the retired global glyph multiplier.
+
+
 ### Source art pack for AI upscaling (`_source-art\`)
 
 Every bitmap that could be extracted from the game's DPC packs is exported as
@@ -805,21 +863,28 @@ signatures verified unique on the verified reference exe),
 5. Fixed-address support hooks stay skipped in compatibility mode and log
    `skip`: the audio codec hook (global codec data table address unknown on
    foreign layouts) and the action-merge/timer cleanup hooks unless their
-   support signature matches exactly once (the action-merge call is then
-   relocated; anything ambiguous is skipped). `misc.no_autosave` and the
-   display/input/animation hooks that depend on a fixed global address keep
-   their per-site byte verification.
+`2160p-4k:3840:2160:100`. Results 1.5 development (2026-12-31, launcher v1.0
++ hook v0.13) and historical 1.3 results (2026-12-29, launcher v0.9 + hook
+v0.12), isolated copies on `E:`:
 
-**IAT resolution:** `rm_find_iat_mem` walks the PE import directory of the
-running image and returns the IAT slot for `Direct3DCreate9` (d3d9.dll),
-`D3DXCreateTextureFromFileInMemoryEx`, `DirectInput8Create` (dinput8.dll) by
-name and `XInputGetState` in `xinput*` by ordinal 2. On both verified builds
-these resolve to the same slots as before (`0x3083b4`, `0x3083c4`, `0x308050`,
-xinput); relocated builds now work without hard-coded slots.
+- **1.5, 2007 PC no-CD variant `93b29ac6...` (50/50):** all four PASS (35 ok, 0
+  failed, READY, device + dump exact match); isolated copy rebuilt from the
+  live game folders.
+- **1.5, 2007 PC original disc `62488a01...` (49/50):** all four PASS (35 ok,
+  0 failed, READY, device + dump exact match); same build binaries and HD
+  packs, the isolated suite's `Rat\overlay.exe` swapped to the unmodified disc
+  backup for this run; every run logs `ok disc.bypass3 rva 0x255015 already
+  applied (no change needed)`.
+- **1.3, no-CD variant:** all four PASS (35 ok, 0 failed, READY, device + dump
+  exact match); `cursor.auto_hide` reports `ok cursor.auto_hide rva 0x254711
+  (9 bytes)`, `disc.bypass3` is patched normally.
+- **1.3, original disc:** all four PASS (35 ok, 0 failed, READY, device + dump
+  exact match); every run logs `ok disc.bypass3 rva 0x255015 already applied
+  (no change needed)` and `ok cursor.auto_hide rva 0x254711 (9 bytes)`.
 
-**Doctor tool (v1.3; v1.2 in 1.2):** `RemyMaster-Doctor.exe [overlay.exe | game folder]
+**Doctor tool (v1.5; v1.3 in 1.3; v1.2 in 1.2):** `RemyMaster-Doctor.exe [overlay.exe | game folder]
 [--out <file>] [--quiet] [--no-wait]` prints a plain-text report: tool hash
-(`Doctor: RemyMaster-Doctor.exe v1.3 (build fingerprint + diagnostics)` in 1.3; v1.2 in 1.2),
+(`Doctor: RemyMaster-Doctor.exe v1.5 (build fingerprint + diagnostics)` in 1.5; v1.3 in 1.3; v1.2 in 1.2),
 Windows version/desktop, suite + game dir, overlay size/SHA-256, PE header
 fields (image base, SizeOfImage, timestamp, checksum), sites at the verified
 RVA, relocatable/missing per-site list, verdict line, and an installed-files
@@ -834,8 +899,7 @@ builds. Default output file is `<doctor dir>\RemyMaster-diagnostics.txt`. The
 launcher's **Save build report** link writes the same information to
 `<suite>\RemyMaster-diagnostics.txt`. No game file contents are included
 beyond short site bytes in the Doctor report.
-
-**Launcher v0.9 build verdict + report:** at startup the launcher calls
+**Launcher v1.0/v0.9 build verdict + report:** at startup the launcher calls
 `rm_analyze_file` once; the kitchen status card shows green
 `Build verified: 2007 PC no-CD variant (50/50 sites)` or
 `Build verified: 2007 PC original disc (49/50 sites)` (49/49 and 48/49 in
@@ -854,8 +918,8 @@ old "retail 2007 PC" / "retail layout" wording and only one verified build.
 (never the live install), then for each profile writes `remymaster.ini`, launches
 the launcher, clicks Play, waits for `READY` + `d3d9 device: WxH`, triggers a
 back-buffer dump via `REMYMASTER_BBDUMP`, and checks `done: 35 ok, 0 failed`
-in 1.3 (`34 ok` in 1.2), device size and BMP header size. The profile ini now
-includes `cursor_autohide=1`; the Play click is at `(154, 677)` (1.3 layout).
+in 1.5 / 1.3 (`34 ok` in 1.2), device size and BMP header size. The profile ini now
+includes `cursor_autohide=1`; the Play click is at `(154, 677)` (1.3+ layout).
 Default profiles: `1080p-16x9:1920:1080:100`,
 `1440p-16x9:2560:1440:100`, `1440p-21x9:3440:1440:112`,
 `2160p-4k:3840:2160:100`. Results 1.3 development (2026-12-29, launcher v0.9
@@ -887,7 +951,7 @@ Details and log excerpts in `docs/TESTED-BUILDS.md`.
 
 ### Launcher version
 
-`v0.9` (1.3 development) — **820×862** window. Adds the **QUICK PRESETS**
+`v1.0` (1.5 development; same UI as v0.9, version/report string bump only) — **820×862** window. Adds the **QUICK PRESETS**
 strip (Performance / Balanced / Quality at y 608–634; active preset
 highlighted when options match), **Reset profile** next to Save, the
 **Windows display scaling** warning in the Display card, and renames the
@@ -899,7 +963,7 @@ status text at x 556 width 240, log panel `(24, 712, 772, 136)` with
 `RemyMaster-diagnostics` link at `(100, 716, 170, 18)`, log separator y 738
 and log lines from y 744. Status messages are shorter (`Game closed. Ready
 when you are.`, `Build report saved: diagnostics.txt`); the diagnostics
-report starts `Launcher: RemyMaster.exe v0.9 (RemyMaster 1.3)`. The windowless
+report starts `Launcher: RemyMaster.exe v1.0 (RemyMaster 1.5)` (v0.9/1.3 before the 1.5 version bump). The windowless
 dump now reloads the log before painting so `docs/launcher.png` shows the
 real status panel. Verify it with `REMYMASTER_UI_DUMP` and, for the warning,
 `REMYMASTER_UI_DUMP_SCALE=150`.
@@ -1132,48 +1196,54 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
       multiple instances, empty/banned save-name bypass.
 - [x] Pristine original backup + SHA-256 manifest + per-release build
       archives under `backup\builds\`.
-- [x] Gallery page (`docs/GALLERY.md`, 1.3 development) - launcher, chef's-seal
-      art before/after and HD samples under `docs/gallery/`; the full local
-      comparison sheets stay under `_source-art\extras\` and are not shipped.
-- [x] `tools\make_release.ps1` (1.3 development) - build, optional matrix,
-      stage, RAR5, archive test, SHA-256 manifest.
+- [x] Gallery page (`docs/GALLERY.md`, 1.3 development, updated for 1.5) -
+      launcher, chef's-seal art before/after and HD samples under
+      `docs/gallery/`; the full local comparison sheets stay under
+      `_source-art\extras\` and are not shipped. `docs/IDEAS.md` lists the
+      clear, simple re-enhancements done in 1.5 and candidates for later.
+- [x] `tools\make_release.ps1` (1.3 development, `-WithCutscenes` in 1.5) -
+      build, optional matrix, stage, RAR5, archive test, SHA-256 manifest;
+      optional Core + generated `_cutscenes\` frames staged from
+      `-CutscenesSource`, logs skipped and forbidden-file scan kept.
 
 ## Known gaps / roadmap
 
-- **HD 2D/UI art — main screens are covered; text and small sprites are still
-  original.** Hook v0.9 + `_hd_2d\` now replace the legal notice plate, both
-  title logos, the gold menu frame, the chef-hat icon and the loading-screen
-  farmhouse painting, gated by the active menu dialog (see "2D / UI bitmap
-  override"). Still drawn with the original low-res art: the engine's bitmap
-  font (all menu/book/dialog/subtitle/HUD text), PRESS START captions, the HUD
-  "0/35" counter, radar/rat HUD icon, the tutorial hint bubble and the named
-  interface sprites (`SPLASH*`, `INT_LIFE*`, `INT_REMY`, `INT_GOLD_*`,
-  `INT_COLLECT`…). Those go through the engine's font/glyph and 3D-sprite
-  paths, not the six 2D bitmaps above; the 2,020 extracted DPC bitmaps (all
-  upscaled in `upscaled\` / `upscaled\text\`) remain available, and the 3D
-  dining-room backdrop behind the menu is part of the 3D world textures,
-  already in `_hd\`.
-- **Text is the original bitmap font at ×1.00 — correct layout, not HD.**
-  At 3440×1440 the engine scales its low-res glyph atlas to the screen, so
-  text is legible but soft/small compared with the HD 2D plates and cutscenes.
-  Making it crisp needs a real HD font path (higher-resolution glyph atlas or a
-  replacement text renderer that reproduces the engine's pen positions,
-  colours and clip boxes), not more glyph scaling.
-- **Done in 1.3 development:** cursor auto-hide (`cursor_autohide`,
-  site `cursor.auto_hide` at `0x254711`), FPS-counter scaling + dark backdrop,
-  launcher quality presets, profile reset, the display-scaling warning and
-  `docs\GALLERY.md`. Still unconfirmed **by eye** for the new options: cursor
-  auto-hide in menus/gameplay, the FPS counter in motion, VSync on a VRR
-  display and the scaling warning on real HiDPI hardware.
-- **Still open elsewhere:** HUD / minimap / radar layout for 21:9 (the
-  original stretches them with the aspect), a real HD/large-text mode that
-  also reflows menu boxes (`text_scale` retired), a full human play-through
-  of both verified builds, more spotlight/lighting tweaks beyond the shadow
-  draw-order bugfix, ReShade/SMAA preset not built, gamepad remapping UI /
-  rumble / PlayStation prompts, HDR (D3D9, driver-side only), surround /
-  higher-rate audio (source is 32/28 kHz ADPCM), model/animation remaster (out
-  of scope), a real scripted full play-through test (the matrix covers boot +
-  first frame; `tools\probe_flow.ps1` is still a developer probe).
+- **HD 2D/UI art — main screens are covered; small sprites are still original.**
+  Hook v0.9 + `_hd_2d\` replace the legal notice plate, both title logos, the
+  gold menu frame, the chef-hat icon and the loading-screen farmhouse painting,
+  gated by the active menu dialog (see "2D / UI bitmap override"). Still drawn
+  with the original low-res art: PRESS START captions, the HUD "0/35" counter,
+  radar/rat HUD icon, the tutorial hint bubble and the named interface sprites
+  (`SPLASH*`, `INT_LIFE*`, `INT_REMY`, `INT_GOLD_*`, `INT_COLLECT`…). Those go
+  through the engine's 3D-sprite paths, not the six 2D bitmaps above; the 2,020
+  extracted DPC bitmaps (all upscaled in `upscaled\` / `upscaled\text\`) remain
+  available, and the 3D dining-room backdrop behind the menu is part of the 3D
+  world textures, already in `_hd\`.
+- **Text — HD Path A is active since 1.4/1.5; visual acceptance is still by eye.**
+  The two bitmap-font pages (hashes `276e45a35bc0ecea`, `5c33c32cec50b832`) are
+  now uncompressed 1024×1024 A8R8G8B8 `_hd\` overrides (RGB = white, alpha =
+  glyph coverage, 11 mip levels); the hook asks D3DX for the full chain (the
+  engine asks for one level) and forces trilinear/anisotropic sampling on the
+  font stage. Layout, glyph positions and `text_scale=1.00` are unchanged. Log
+  proof: `ok font.hd ... 1024x1024 fmt=21 levels=11` and `ok font.sampler stage
+  0 -> trilinear + anisotropic`. At 1080p the static before/after difference is
+  subtle; check 1440p+ and motion by eye.
+- **Done in 1.3/1.5 development:** cursor auto-hide (`cursor_autohide`, site
+  `cursor.auto_hide` at `0x254711`), FPS-counter scaling + dark backdrop,
+  launcher quality presets, profile reset, the display-scaling warning,
+  `docs\GALLERY.md`, `docs\IDEAS.md`, HD text Path A and the sampler mip-filter
+  fix. Still unconfirmed **by eye**: cursor auto-hide in menus/gameplay, the FPS
+  counter in motion, VSync on a VRR display, the scaling warning on real HiDPI
+  hardware and HD text at 1440p+.
+- **Still open elsewhere:** HUD / minimap / radar layout for 21:9 (the original
+  stretches them with the aspect), a real HD/large-text mode that also reflows
+  menu boxes (`text_scale` retired), a full human play-through of both verified
+  builds, more spotlight/lighting tweaks beyond the shadow draw-order bugfix,
+  ReShade/SMAA preset not built, gamepad remapping UI / rumble / PlayStation
+  prompts, HDR (D3D9, driver-side only), surround / higher-rate audio (source is
+  32/28 kHz ADPCM), model/animation remaster (out of scope), a real scripted
+  full play-through test (the matrix covers boot + first frame;
+  `tools\probe_flow.ps1` is still a developer probe), and localisation testing.
 - **Text size:** original 1× is the only supported size in launcher v0.6b and
   later (v0.9 included; `text_scale=1.00`). Do not set `text_scale` above 1.0 by hand: the hook
   will scale glyphs again and the fixed menus will clip and drift right.
@@ -1342,7 +1412,7 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   assets/remymaster-art.png original 256x256 Remy art (1024x1024 HD in remymaster-art-hd.png)
   _hd\                      HD 3D texture pack (326 DDS, pure-AI v4, 41.8 MB)
   _hd_2d\                   HD 2D/UI pack (6 DDS, dialog-gated, 43.1 MB)
-  build/                    1.3 development: RemyMaster.exe (v0.9), remymaster.dll (v0.12), RemyMaster-Doctor.exe (v1.3)
+  build/                    1.5 development: RemyMaster.exe (v1.0), remymaster.dll (v0.13), RemyMaster-Doctor.exe (v1.5)
                             public 1.2 package: v0.8 / v0.11 / v1.2
 
 Developer-only folders (kept locally, excluded by .gitignore):
@@ -1375,11 +1445,11 @@ lookup file is missing.
 - In-game audio remaster: **enabled & verified** (log: `ok audio.hq codec hook installed`); scope = declip + DC removal + loudness normalisation on the 32 kHz/28 kHz ADPCM source (sample-rate/lossless upgrade is out of reach of this source). Off with `hq_audio=0`.
 - `run_unfocused` alt-tab fix: user-verified working.
 - Gamepad right-stick camera: boosted (`pad_cam_speed=3`).
-- Advanced settings (`vsync`, `aniso`, `fps_counter`): implemented and deployed. Hook v0.12 adds resolution-relative sizing and a 60% black backdrop to the FPS counter; first-frame dumps at 1080p, 1440p and 4K show it correctly (and the 1.3 matrix passes on both builds), but **legibility in motion and the VSync toggle are still unconfirmed by eye** (aniso is active by default).
-- Cursor auto-hide (`cursor_autohide`, hook v0.12, 1.3 development): patch applies on both verified builds (`ok cursor.auto_hide rva 0x254711 (9 bytes)`, matrix 4/4 each); **menu/gameplay behaviour with the hidden OS cursor is not yet confirmed by eye**.
-- Launcher v0.9 (1.3 development): presets, Reset profile and the display-scaling warning were checked with windowless UI dumps at 100% and simulated 150% scaling; the stability matrix launches through the launcher and clicks Play at `(154, 677)` at all four profiles.
+- Advanced settings (`vsync`, `aniso`, `fps_counter`): implemented and deployed. Hook v0.12 added resolution-relative sizing and a 60% black backdrop to the FPS counter; first-frame dumps at 1080p, 1440p and 4K show it correctly, but **legibility in motion and the VSync toggle are still unconfirmed by eye**. Hook v0.13 fixes the invalid `MIPFILTER=ANISOTROPIC` call (mip chains now survive) and adds HD text Path A; `aniso` itself still defaults on.
+- Cursor auto-hide (`cursor_autohide`, hook v0.12, 1.3 development, carried into 1.5): patch applies on both verified builds (`ok cursor.auto_hide rva 0x254711 (9 bytes)`, matrix 4/4 each); **menu/gameplay behaviour with the hidden OS cursor is not yet confirmed by eye**.
+- Launcher v1.0 (1.5 development; same UI as v0.9): presets, Reset profile and the display-scaling warning were checked with windowless UI dumps at 100% and simulated 150% scaling; the stability matrix launches through the launcher and clicks Play at `(154, 677)` at all four profiles.
 - Cutscene HD proxy v0.7: deployed and confirmed in game by the user after the 5 intro logos and `01INT` ("literally so good"); full 26-clip AI batch finished 2026-12-26 18:27 — 38,197 of 38,197 frames on disk (7.11 GB), every clip matches its BIK frame count (`tools\verify_cutscenes.py`, `_cutscenes\_pipeline.log` ends `=== pipeline done ok=True`).
-- Text scale: the experimental 2× mode is **retired**; launcher v0.6b+ always writes `text_scale=1.00` (and v0.9 **Reset profile** restores 1.00 too). Keep it at 1.00 — values above 1 scale glyphs without reflowing the fixed menu boxes and menus clip. Text remains the original bitmap font; the HD/crisp font path is still open.
+- Text scale: the experimental 2× mode is **retired**; launcher v0.6b+ always writes `text_scale=1.00` (and v0.9 **Reset profile** restores 1.00 too). Keep it at 1.00 — values above 1 scale glyphs without reflowing the fixed menu boxes and menus clip. Text stays the original bitmap font at 1× layout; the HD/crisp improvement since 1.5 is **Path A**: uncompressed A8R8G8B8 font atlases with an 11-level mip chain and forced trilinear/anisotropic sampling on the font stage (see "HD text - Path A").
 - HD texture pack live = **pure-AI v4, 326 DDS** (`_hd\`, identical to `_extras\hd_v4_ai_baseline\`, SHA-256 verified 326/326). Trees/bushes look right again with it (user-confirmed after the rollback).
 - PS2 repaint pass (261 DDS): **rolled back, not live.** With the PS2 art the user still saw broken trees/bushes; the 44-file PC-alpha repair (`ps2_alpha_repair.py`) did not fix the look. Pure-AI pack restored in `_hd\`; the PS2 DDS stay in `_hd_ps2\` (not loaded) and `_extras\ps2_hd_packs\ps2_hd_pre_alpha_fix\` (pre-repair), report in `_hd_ps2\_ps2_alpha_fix_report.csv`.
 - 2D/UI bitmap override (hook v0.9+ + `_hd_2d\`, 6 HD bitmaps): **fixed and live** with dialog gating (see "2D / UI bitmap override" above). The 2.3 rollout with v0.7/v0.8 was rolled back because hash-only substitution leaked HD bitmaps into unrelated screens (legal plate in the "Checking for Ratatouille saved games" box, title logos in other UI); v0.9 gates each substitution to the dialog that owns it, and the 1.2/1.3 hook keeps that logic unchanged. If anything looks off, delete `_hd_2d\` or untick HD texture pack.

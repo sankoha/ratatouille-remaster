@@ -1,6 +1,129 @@
 # Changelog
 
-## 1.3 (development, not released yet)
+## 1.5 (development, not released yet)
+
+Launcher **v1.0** + hook DLL **v0.13** + `RemyMaster-Doctor.exe` **v1.5**.
+**This version has not been published.** The latest public release is still
+1.2 "Verified Builds". 1.3 and 1.4 were development branches folded into 1.5,
+so 1.5 is the next cumulative package; the 1.5 package name, size and SHA-256
+will be fixed when the release gate is met (full play-through on both verified
+builds and the open MUST items below). Everything here is in the repository
+branch `v1.5`.
+
+### 1.4 - HD / crisp text, Path A (hook v0.13)
+- **Uncompressed font atlases with a full mip chain.** `_hd\276e45a35bc0ecea.dds`
+  and `_hd\5c33c32cec50b832.dds` are now 1024x1024 **A8R8G8B8** pages (RGB =
+  pure white everywhere, alpha = glyph coverage, 78.3% / 55.7% fully
+  transparent, **no baked background**) with an 11-level box-filtered mip
+  chain (5,592,532 bytes each, up from 1,398,256 for the DXT5 pages).
+- **The engine now gets all levels.** The only `D3DXCreateTextureFromFileInMemoryEx`
+  call site (`0x676127`) asks for `MipLevels=1`; for the two font hashes the
+  hook switches to `MipLevels=0` and logs `font.hd ... engine requested
+  mips=1 -> full chain`. Verified in an isolated 1920x1080 run:
+  `ok font.hd 5c33c32cec50b832 1024x1024 fmt=21 levels=11 (uncompressed atlas,
+  Path A)` and the same for `276e45a35bc0ecea`.
+- **Font sampler forced to trilinear (+ anisotropic).** The stage that binds a
+  font page is tracked in `SetTexture`; the sampler state hook and the bind
+  itself force `MIPFILTER=LINEAR` (and 16x anisotropic when `aniso=1`). Log:
+  `ok font.sampler stage 0 -> trilinear + anisotropic (HD font page)`. With
+  `aniso=0` the font stage still gets trilinear mips.
+- **Pipeline tool:** `tools\build_font_atlas.py <upscaled.png|old.dds> <out.dds>`
+  builds the transparent atlas from the lossless AI-upscaled PNG (preferred) or
+  an older DDS, zeroes AI background noise below 8/255, writes the ARGB page
+  with full mips and checks the round-trip. Log-only evidence is automated; at
+  1080p a static legal-screen before/after crop is close (the old DXT5 page was
+  already minified 4-6x), so a 1440p+ / in-motion by-eye check is still wanted.
+- **Layout untouched:** `text_scale` stays `1.00`; glyph positions, metrics and
+  the retired global text multiplier are unchanged.
+
+### 1.5 - sampler fix, release polish, docs
+- **MIPFILTER bug fix (hook v0.13):** v0.12 mapped `D3DSAMP_MIPFILTER` values
+  of `LINEAR` to `D3DTEXF_ANISOTROPIC`, which D3D9 rejects for a mip filter.
+  The call failed and those samplers silently lost mipmapping. Now only
+  `MINFILTER`/`MAGFILTER` map `LINEAR` to anisotropic; `MIPFILTER` stays valid.
+  This applies to every sampler the engine sets to `LINEAR`, not only text.
+- **Sampler hook coverage:** `SetSamplerState` is hooked when `aniso=1` **or**
+  `hd_textures=1`, so HD font mips still work with anisotropic filtering off.
+  Log prefix remains `ok aniso.sampler hook device vtable[69] -> ...`.
+- **`tools\make_release.ps1 -WithCutscenes`:** optional Core + HD cutscene
+  mode. Copies the generated `_cutscenes\` JPG frames from
+  `-CutscenesSource` (default `<repo>\_cutscenes`), skips logs, keeps the
+  forbidden-file scan (no `.bik`, game executables, logs). Tested staging-only
+  with a small dummy tree; the 7.6 GB cutscene pack was not rebuilt here.
+  `docs\IDEAS.md` is added to the staged docs mirror.
+- **Versions:** launcher `v1.0` (label/report string only; UI unchanged from
+  v0.9), hook `v0.13`, Doctor `v1.5`. `tools\check_build_report.py` labels the
+  verified hashes with the 1.5 counts (50/50 and 49/50).
+- **New `docs\IDEAS.md`:** clear, simple re-enhancements - what was done and a
+  few small candidates for later, with no stronger claim than the evidence.
+
+### 1.3 items carried into 1.5 (launcher v0.9, hook v0.12 base)
+- **Launcher v0.9:** QUICK PRESETS strip (Performance / Balanced / Quality),
+  **Reset profile**, Windows display-scaling warning when `Desktop (auto)` is
+  used at 110%+ scaling with a one-click switch to the full panel size,
+  "Cursor fixes (clip + auto-hide)" row, shorter status messages, 820x862
+  layout (Play centre `(154, 677)`), windowless dump loads the log.
+- **Hook v0.12:** `cursor_autohide=1` default, `cursor.auto_hide` site at RVA
+  `0x254711` (9 bytes NOPed; 50 sites total, `35 ok, 0 failed`); FPS overlay
+  scaled with render height plus 60% black backdrop and scaled shadow.
+- **Doctor v1.3:** corrected known-build notes (50/50 and 49/50 sites).
+- **`tools\make_release.ps1`:** build -> optional matrix -> stage Core ->
+  RAR5 -> archive test -> SHA-256 manifest; docs mirror; refuses forbidden
+  files and dirty trees without `-AllowDirty`.
+- **Docs:** `docs\GALLERY.md`, `docs\CUTSCENE-SUPPLY.md`,
+  `docs\LOCALISATION.md`, ini comments and probe click coordinates updated.
+
+### Test evidence for the 1.5 development build (2026-12-31, isolated copies)
+- **Binaries built from this tree:** `RemyMaster.exe` 265,216 B sha256
+  `e3ad2178b9a2027c0efa32c07066c7ac736741ea4cd91f5d0824db1e5358d69b`;
+  `remymaster.dll` 240,128 B sha256
+  `68769143d167ee0b7d561f672c91c9edf8d42f0e9f84b45c09e569c3148dd325`;
+  `RemyMaster-Doctor.exe` 184,320 B sha256
+  `7446bb8afededa5132d4d83f50f0690b4bf324cd10d14f6fa5889c1c3c256183`.
+- **Stability matrix, no-CD build (`93b29ac6...`):** 4/4 PASS at 1080p, 1440p,
+  3440x1440 (FOV 112) and 4K; `35 ok, 0 failed`, READY, device and dump match
+  each profile, isolated copy rebuilt from the live game folders.
+- **Stability matrix, original disc build (`62488a01...`):** 4/4 PASS at 1080p,
+  1440p, 3440x1440 (FOV 112) and 4K; `35 ok, 0 failed`, READY, device and dump
+  match each profile, `build: 2007 PC original disc ...`, `ok disc.bypass3 rva
+  0x255015 already applied (no change needed)`. The isolated suite (same build
+  binaries and HD packs) had its `Rat\overlay.exe` swapped to the unmodified
+  disc backup for this run; live install untouched.
+- **Doctor v1.5:** no-CD build `50/50 match the verified layout at the expected
+  RVAs`, `VERDICT: VERIFIED BUILD - 2007 PC no-CD variant`; original disc build
+  `49/50 match ...`, `VERDICT: VERIFIED BUILD - 2007 PC original disc`, only
+  `disc.bypass3` differing. Both reports name `RemyMaster-Doctor.exe v1.5`.
+- **HD text probe, no-CD build, 1920x1080:** isolated suite; intro, legal,
+  title, menu book (PROFILES, LOAD GAME, SOUND OPTIONS, OPTIONS) rendered;
+  both font pages loaded as 1024x1024 `fmt=21` with `levels=11`; `font.sampler
+  stage 0 -> trilinear + anisotropic`; log 614 lines, no crash, 120 FPS.
+- **Menu smoke probe (automated SendInput, no-CD build, 1920x1080, isolated
+  suite, 2026-12-31):** scripted Enter/Space taps launched through the
+  launcher and reached the Pixar/THQ intro, legal notice, title, book menu,
+  PROFILES, LOAD GAME, SOUND OPTIONS / OPTIONS and MENU screens (38 captures,
+  log 563 lines, `done: 35 ok, 0 failed`, no crash or error line). It did
+  **not** reach gameplay, so it is not a play-through and says nothing about
+  level, gameplay or cutscene-transition issues. Mid-run the desktop focus
+  moved to other windows (Task Switching / RustCord / OpenCode Rune); after
+  that DirectInput logged `Acquire hr=0x80070005` and the scripted keys were
+  correctly not delivered to the unfocused game (`run_unfocused=1` keeps
+  rendering, input stops). `tools\probe_flow.ps1` remains a developer probe,
+  not a gated pass/fail test.
+
+### Still open before 1.5 can be released
+- Full play-through on both verified builds (boot + first frame is automated;
+  the owner plans to play through later - not done in this development test).
+- HD text by-eye check at 1440p+ and in motion (Path A log checks pass).
+- Remaining HD 2D/UI art (PRESS START, HUD counter, radar icon, hint bubble,
+  named interface sprites).
+- 21:9 HUD / minimap / radar anchoring.
+- By-eye confirmation of cursor auto-hide, the FPS counter in motion and
+  VSync on a VRR display; real-hardware HiDPI check of the scaling warning.
+- More verified builds and a real scripted full play-through test.
+- P2/P3 ideas from `ROADMAP.md` (PS2 repaint accept list, texture pack v5,
+  lighting/ReShade, input remapping, audio, localisation testing).
+
+## 1.3 (development, folded into 1.5 - not released separately)
 
 Launcher **v0.9** + hook DLL **v0.12** + `RemyMaster-Doctor.exe` **v1.3**.
 **This version has not been published.** The latest public release is still

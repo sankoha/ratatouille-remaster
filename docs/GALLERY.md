@@ -8,19 +8,20 @@ is the launcher bitmap that was already part of the repository's
 derivatives of the original game and remain subject to the original rights
 holders - see the legal note at the bottom.
 
-## Launcher (v0.9, 1.3 development)
+## Launcher (v0.9 UI, v1.0 in 1.5 development)
 
-![RemyMaster launcher v0.9](launcher.png)
+![RemyMaster launcher](launcher.png)
 
-Windowless UI dump (`REMYMASTER_UI_DUMP`) of launcher v0.9 at 820x862 on a
+Windowless UI dump (`REMYMASTER_UI_DUMP`) of the launcher at 820x862 on a
 3440x1440 panel running at 125% Windows scaling: QUICK PRESETS strip
 (Performance / Balanced / Quality), **Reset profile**, the Display card with
 the scaling warning (`Desktop (auto) = 2752 × 1152`, click to use
 `3440 × 1440`), and the LOG panel showing a healthy run (`done: 35 ok,
 0 failed`, `READY`). At 100% scaling the warning block is hidden and the
-Display card just says `Pixels · 0 = desktop resolution`. The public 1.2
-launcher (v0.8) is 820x806 and has no presets, Reset button or scaling
-warning.
+Display card just says `Pixels · 0 = desktop resolution`. Launcher v1.0 in
+1.5 development has the same UI as v0.9 (only the version/report string
+changed). The public 1.2 launcher (v0.8) is 820x806 and has no presets, Reset
+button or scaling warning.
 
 ## Chef's-seal art: before / after
 
@@ -40,7 +41,9 @@ frame, the chef-hat icon and the loading-screen painting, each only while the
 screen that owns it is active (hook v0.9+ dialog gate). The loading painting
 is shown uncropped in the gallery (the black bars are part of the source
 image). Text, PRESS START, HUD counter and radar icons are **not** in this
-pack - they still use the original art (see `ROADMAP.md`).
+pack. The bitmap font is handled separately by the 1.4/1.5 HD text Path A
+overrides in `_hd\` (see `MANUAL.md`); PRESS START, the HUD counter and radar
+icons still use the original art (see `ROADMAP.md`).
 
 ## HD 3D textures (`_hd\`, 326 DDS, 4x AI upscale)
 
