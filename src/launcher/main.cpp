@@ -110,7 +110,7 @@ static const Box rFovChip[3] = {{40, 420, 106, 24}, {155, 420, 106, 24}, {270, 4
 static const Box rUncap{40, 498, 320, 26};
 static const Box rFpsChip[5] = {{112, 540, 44, 24}, {162, 540, 42, 24}, {210, 540, 46, 24}, {262, 540, 44, 24}, {314, 540, 44, 24}};
 static const int kFpsChipVal[5] = {0, 60, 120, 165, 240};
-static const int CHK_X = 446, CHK_Y0 = 172, CHK_DY = 21;
+static const int CHK_X = 446, CHK_Y0 = 180, CHK_DY = 21; // first row must clear the card divider (y = card.y + 31)
 static const int kChkCount = 15;
 static const wchar_t* kChkLabel[kChkCount] = {
     L"HD texture pack (4\u00D7 upscale)", L"Far view distance + max LOD", L"Distance fog", L"Automatic saving",
@@ -855,7 +855,7 @@ static void paint(HDC hdc) {
         for (int i = 0; i < 5; ++i)
             draw_chip(g, rFpsChip[i], fl[i], g_s.fps_limit == kFpsChipVal[i], g_hover == H_FPS0 + i);
     }
-    dtext(g, L"165 matches your 165 Hz monitor  \u00B7  lower if needed", g_fSmall, C_MUTED, 40.0f, 572.0f, 350.0f, 16.0f);
+    dtext(g, L"165 matches your 165 Hz monitor  \u00B7  lower if needed", g_fSmall, C_MUTED, 40.0f, 569.0f, 350.0f, 16.0f);
 
     // Enhancements
     for (int i = 0; i < kChkCount; ++i) draw_checkbox(g, i);
@@ -887,7 +887,7 @@ static void paint(HDC hdc) {
         const int act = active_preset(g_s);
         for (int i = 0; i < 3; ++i)
             draw_chip(g, rPreset[i], pn[i], act == i, g_hover == H_PRESET0 + i);
-        dtext(g, L"One click sets a coherent group of options", g_fSmall, C_MUTED, 466.0f, 608.0f, 318.0f, 26.0f);
+        dtext(g, act < 0 ? L"Custom profile (no preset matches)" : L"One click sets a coherent group of options", g_fSmall, C_MUTED, 466.0f, 608.0f, 318.0f, 26.0f);
     }
 
     // ---- bottom bar ----

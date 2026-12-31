@@ -14,13 +14,13 @@ development build; the rest are plain ideas, not promises.
 | **Fix the sampler mip-filter call** | Hook v0.12 mapped `MIPFILTER=LINEAR` to `D3DTEXF_ANISOTROPIC`, which D3D9 rejects, so the call failed and those samplers quietly lost mipmapping. v0.13 only maps `MINFILTER`/`MAGFILTER` to anisotropic and leaves `MIPFILTER` valid. | `src\hook\hook.cpp` (`hk_setsamplerstate`, `ok aniso.sampler hook ...`) |
 | **Font mips even with `aniso=0`** | The sampler hook is now installed when `hd_textures=1` as well, and the font stage always gets `MIPFILTER=LINEAR`; anisotropic filtering itself still follows the `aniso` option. | `src\hook\hook.cpp` |
 | **Core + HD cutscenes in one release run** | `tools\make_release.ps1 -WithCutscenes` adds the optional generated `_cutscenes\` JPG frames from `-CutscenesSource` to the staged package, skips logs, and still runs the forbidden-file scan. The original `.bik` movies are never packaged. | `tools\make_release.ps1` |
+| **Launcher text-collision fixes + Custom hint** | The Enhancements checkboxes start at y=180 (not 172), so the card divider at y=175 no longer runs through "HD texture pack"; the Performance hint moved up 3 px; and the presets strip says `Custom profile (no preset matches)` when no preset matches. Pure paint/layout changes, Play click unchanged. | `src\launcher\main.cpp`; verified with `REMYMASTER_UI_DUMP` at 100% and 125% |
 | **Version strings match the package** | Launcher `v1.0`, hook `v0.13`, Doctor `v1.5`; the build-report checker labels the two verified hashes with the 1.5 site counts. 1.3 and 1.4 were development branches folded into 1.5. | `src\launcher\main.cpp`, `src\doctor\main.cpp`, `tools\check_build_report.py` |
 
 ## Small ideas for later (not built)
 
 | Idea | Why it is clear and simple | First step |
 |------|----------------------------|------------|
-| **Launcher "Custom" preset hint** | When no preset matches exactly, show a short `Custom` label next to QUICK PRESETS instead of only hiding highlights. Pure UI text, no config change. | `src\launcher\main.cpp` drawing pass + `test_launcher.ps1` UI dump |
 | **ReShade preset examples** | Ship read-only `.ini` preset snippets (light SMAA / subtle sharpening) under `docs\` for players who already use ReShade; RemyMaster itself does not inject ReShade and HDR stays driver-side. | Add `docs\RESHADE-EXAMPLES.md`; keep clear that it is untested optional guidance |
 | **Gallery refresh from the test suite** | Re-capture the legal screen, book menu and HUD at 1080p with the uncompressed atlas and add one side-by-side crop to `docs\gallery\`. Generated screenshots only, no game bitmaps committed. | Reuse the isolated suite probe in `tools\probe_intro.ps1` |
 | **Build-report checks for the font lines** | Extend `tools\check_build_report.py` to report whether a log contains `ok font.hd` (levels=11) and `ok font.sampler`, so reports show HD text state at a glance. | Add two regex checks to `parse_log` |

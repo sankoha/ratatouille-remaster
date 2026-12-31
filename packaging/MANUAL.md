@@ -951,7 +951,7 @@ Details and log excerpts in `docs/TESTED-BUILDS.md`.
 
 ### Launcher version
 
-`v1.0` (1.5 development; same UI as v0.9, version/report string bump only) — **820×862** window. Adds the **QUICK PRESETS**
+`v1.0` (1.5 development; same controls as v0.9, version/report string bump + layout polish) — **820×862** window. Adds the **QUICK PRESETS**
 strip (Performance / Balanced / Quality at y 608–634; active preset
 highlighted when options match), **Reset profile** next to Save, the
 **Windows display scaling** warning in the Display card, and renames the
@@ -967,6 +967,21 @@ report starts `Launcher: RemyMaster.exe v1.0 (RemyMaster 1.5)` (v0.9/1.3 before 
 dump now reloads the log before painting so `docs/launcher.png` shows the
 real status panel. Verify it with `REMYMASTER_UI_DUMP` and, for the warning,
 `REMYMASTER_UI_DUMP_SCALE=150`.
+
+**v1.0 layout polish (1.5 development, 2026-12-31):** the old v0.7/v0.8
+collision (Play button at y=588 over the bottom of the PERFORMANCE card,
+464-596) is gone because v0.9 moved Play to y=650 and put the QUICK PRESETS
+strip at y=600-642; the matrix Play click `(154, 677)` already uses that
+position. v1.0 additionally changes the 15 Enhancements checkbox rows from
+`CHK_Y0=172` to `CHK_Y0=180` (still 21 px apart), so the divider at
+`card.y+31` (y=175) no longer draws through the first checkbox and the
+"HD texture pack (4x upscale)" label; the last row stays inside the card
+(bottom y=500). The Performance hint moves from y=572 to y=569 for more
+room above the card border, and when `active_preset(g_s)` finds no match
+the presets strip shows `Custom profile (no preset matches)` instead of
+`One click sets a coherent group of options`. Control rectangles, sizes and
+the Play centre are unchanged. Verified with `REMYMASTER_UI_DUMP` at 100%
+and 125% scaling and with a custom `fps_limit=144` profile.
 
 `v0.8` (1.2, public) — accurate build labels: green `Build verified: 2007 PC no-CD
 variant (49/49 sites)` / `Build verified: 2007 PC original disc (48/49 sites)`,

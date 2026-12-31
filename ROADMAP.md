@@ -54,9 +54,17 @@ are the release gate. Nothing here is promised for a specific date.
   or `-CutscenesSource`, skips logs, keeps the forbidden-file scan (no `.bik`,
   no game executables, no logs). Tested staging-only with a small dummy
   cutscene tree; the 7.6 GB cutscene pack itself was not rebuilt for this run.
-- **Versions:** launcher `v1.0` (string/report bump only), hook `v0.13`,
-  Doctor `v1.5`; `tools\check_build_report.py` labels the verified hashes with
-  the 1.5 site counts (50/50 and 49/50).
+- **Launcher layout polish (v1.0):** fixes the text collisions visible in the
+  old v0.7/v0.8 launcher and in the current Enhancements card. The Play /
+  Performance-card overlap was already removed in v0.9 (Play at y=650, presets
+  strip at y=600); v1.0 moves the Enhancements checkbox rows from y=172 to
+  y=180 so the card divider (y=175) no longer crosses "HD texture pack", lifts
+  the Performance hint to y=569, and shows `Custom profile (no preset matches)`
+  in the presets strip when no preset matches. Play click `(154, 677)` is
+  unchanged; verified with windowless UI dumps at 100%/125%.
+- **Versions:** launcher `v1.0` (string/report bump + layout polish), hook
+  `v0.13`, Doctor `v1.5`; `tools\check_build_report.py` labels the verified
+  hashes with the 1.5 site counts (50/50 and 49/50).
 - **New `docs\IDEAS.md`:** clear, simple re-enhancements: what was done and a
   few small candidates for later (no overclaim, no game files).
 

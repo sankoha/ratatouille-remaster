@@ -51,9 +51,20 @@ branch `v1.5`.
   forbidden-file scan (no `.bik`, game executables, logs). Tested staging-only
   with a small dummy tree; the 7.6 GB cutscene pack was not rebuilt here.
   `docs\IDEAS.md` is added to the staged docs mirror.
-- **Versions:** launcher `v1.0` (label/report string only; UI unchanged from
-  v0.9), hook `v0.13`, Doctor `v1.5`. `tools\check_build_report.py` labels the
-  verified hashes with the 1.5 counts (50/50 and 49/50).
+- **Launcher layout polish (v1.0, 2026-12-31):** fixes the text collisions
+  reported from the old v0.7 launcher. The Play-button/Performance-card
+  overlap of v0.7/v0.8 was already removed in v0.9 (Play moved to y=650, with
+  the QUICK PRESETS strip at y=600 between card and Play); v1.0 additionally
+  moves the 15 Enhancements checkboxes from y=172 down to y=180 so the card
+  divider (y=175) no longer runs through "HD texture pack (4x upscale)",
+  lifts the Performance hint 3 px off the bottom border, and shows
+  `Custom profile (no preset matches)` in the presets strip when the settings
+  do not match Performance/Balanced/Quality. Control rectangles and the Play
+  click centre `(154, 677)` are unchanged.
+- **Versions:** launcher `v1.0` (label/report string + the layout polish
+  above; otherwise the v0.9 UI), hook `v0.13`, Doctor `v1.5`.
+  `tools\check_build_report.py` labels the verified hashes with the 1.5 counts
+  (50/50 and 49/50).
 - **New `docs\IDEAS.md`:** clear, simple re-enhancements - what was done and a
   few small candidates for later, with no stronger claim than the evidence.
 
@@ -74,12 +85,20 @@ branch `v1.5`.
   `docs\LOCALISATION.md`, ini comments and probe click coordinates updated.
 
 ### Test evidence for the 1.5 development build (2026-12-31, isolated copies)
-- **Binaries built from this tree:** `RemyMaster.exe` 265,216 B sha256
-  `e3ad2178b9a2027c0efa32c07066c7ac736741ea4cd91f5d0824db1e5358d69b`;
+- **Binaries built from this tree (after the launcher layout polish):**
+  `RemyMaster.exe` 265,216 B sha256
+  `75d20e2854c4cf24ad63c064e09590aef15d12127d1d8ebcd45842f7220a1962`;
   `remymaster.dll` 240,128 B sha256
-  `68769143d167ee0b7d561f672c91c9edf8d42f0e9f84b45c09e569c3148dd325`;
+  `9ebac575b2b9d9d6fb5e1d302a0d1e2d1c4312c5beeae47285ee89328b7209c7`;
   `RemyMaster-Doctor.exe` 184,320 B sha256
-  `7446bb8afededa5132d4d83f50f0690b4bf324cd10d14f6fa5889c1c3c256183`.
+  `4af05cde97d31fbb5afdfc4fcedeb80025de89651e0c7b4f1988650ad902bbfc`.
+  The matrix, Doctor and probe runs below were recorded on the immediately
+  preceding build (launcher `e3ad2178...`, hook `68769143...`, Doctor
+  `7446bb8a...`); hook and Doctor source did not change, only the rebuild
+  timestamps/hashes did. The launcher polish was verified separately with
+  windowless `REMYMASTER_UI_DUMP` renders at 100% and 125% scaling (default
+  Balanced and a custom `fps_limit=144` profile) while the owner was testing
+  the game, so the game was not relaunched for a new matrix run at that time.
 - **Stability matrix, no-CD build (`93b29ac6...`):** 4/4 PASS at 1080p, 1440p,
   3440x1440 (FOV 112) and 4K; `35 ok, 0 failed`, READY, device and dump match
   each profile, isolated copy rebuilt from the live game folders.
