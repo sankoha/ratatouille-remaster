@@ -86,6 +86,7 @@ struct Settings {
     int fps_counter = 1;
     int hq_audio = 1;          // preserved from INI (no checkbox, hook default on)
     float pad_cam_speed = 3.0f; // preserved from INI (no control, hook default 3.0)
+    int pad_cam_invert_x = 1;   // preserved from INI (no control; 1 fixes the stock reversed horizontal pad camera)
     float text_scale = 1.0f;    // original engine text (2x glyph scaling broke fixed menu boxes: clipping + right shift)
     int compat_mode = 0;        // opt-in signature relocation on unknown overlay.exe builds
     int res_idx = 0;
@@ -243,6 +244,7 @@ static void load_ini(Settings& s) {
         else if (k == "fps_counter") s.fps_counter = atoi(v.c_str());
         else if (k == "hq_audio") s.hq_audio = atoi(v.c_str());
         else if (k == "pad_cam_speed") s.pad_cam_speed = static_cast<float>(atof(v.c_str()));
+        else if (k == "pad_cam_invert_x") s.pad_cam_invert_x = atoi(v.c_str()) ? 1 : 0;
         else if (k == "compat_mode") s.compat_mode = atoi(v.c_str()) ? 1 : 0;
         else if (k == "text_scale") { /* ignored: 2x text overflowed the fixed menu boxes */ }
     }
@@ -302,6 +304,8 @@ static bool save_ini(const Settings& s) {
         "hq_audio=%d\n"
         "; Gamepad camera (right stick) speed multiplier.\n"
         "pad_cam_speed=%.2f\n"
+        "; Gamepad horizontal camera: 1 = swap left/right (fixes the stock reversed turn).\n"
+        "pad_cam_invert_x=%d\n"
         "; UI text size: keep 1.00 (original engine layout). Values above 1 scale glyphs without\n"
         "; reflowing the fixed menu boxes, so menu text clips and drifts to the right.\n"
         "text_scale=%.2f\n"
@@ -313,7 +317,8 @@ static bool save_ini(const Settings& s) {
         s.far_view ? 1 : 0, s.fog ? 1 : 0, s.autosave ? 1 : 0, s.popup_menu ? 1 : 0,
         s.console ? 1 : 0, s.no_bonks ? 1 : 0, s.bugfix_shadows ? 1 : 0, s.invert_y ? 1 : 0,
         s.cursor_fix ? 1 : 0, s.cursor_fix ? 1 : 0, s.run_unfocused ? 1 : 0, s.hd_textures ? 1 : 0,
-        s.vsync ? 1 : 0, s.aniso ? 1 : 0, s.fps_counter ? 1 : 0, s.hq_audio ? 1 : 0, s.pad_cam_speed, s.text_scale,
+        s.vsync ? 1 : 0, s.aniso ? 1 : 0, s.fps_counter ? 1 : 0, s.hq_audio ? 1 : 0, s.pad_cam_speed,
+        s.pad_cam_invert_x ? 1 : 0, s.text_scale,
         s.compat_mode ? 1 : 0);
     fclose(f);
     return true;

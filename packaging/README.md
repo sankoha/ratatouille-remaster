@@ -19,7 +19,7 @@
 
 It installs into your own game folder. **No game files are included** — you need your own copy of Ratatouille for PC.
 
-> **1.5 is in development.** It folds in the 1.3 launcher polish (quick presets, profile reset, display-scaling warning, cursor auto-hide, legible FPS counter) and the 1.4 HD text work (uncompressed font atlases with mips, Path A), plus a sampler mip-filter fix (launcher **v1.0**, hook **v0.13**, Doctor **v1.5**; 50 patch sites, `35 ok, 0 failed` on both verified builds). **The download below is still the public 1.2 release** — 1.5 is not published until the remaining release-gate items in [ROADMAP.md](ROADMAP.md) are done.
+> **1.5 is in development.** It folds in the 1.3 launcher polish (quick presets, profile reset, display-scaling warning, cursor auto-hide, legible FPS counter) and the 1.4 HD text work (uncompressed font atlases with mips, Path A), plus a sampler mip-filter fix and the hook **v0.14** fixes for coloured key prompts, gamepad A/B/X/Y prompt logos and the gamepad camera (launcher **v1.0**, hook **v0.14**, Doctor **v1.5**; 50 patch sites, `35 ok, 0 failed` on both verified builds). **The download below is still the public 1.2 release** — 1.5 is not published until the remaining release-gate items in [ROADMAP.md](ROADMAP.md) are done.
 
 ## ✨ Features
 

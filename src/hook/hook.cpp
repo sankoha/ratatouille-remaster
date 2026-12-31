@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <string>
 #include <algorithm>
+#include <cmath>
 #include <vector>
 #include "../common/rm_common.h"   // build fingerprint + patch-site signatures
 
@@ -72,7 +73,8 @@ struct Config {
     int run_unfocused = 1; // keep the game's frame loop running while alt-tabbed
     int hd_textures = 1; // use the HD pack in <suite>\_hd when present
     int hq_audio = 1; // in-game audio remaster from _extras/audio_hq (on; edit remymaster.ini hq_audio=0 to disable)
-    float pad_cam_speed = 3.0f; // gamepad right-stick (camera) speed multiplier
+    float pad_cam_speed = 3.0f; // gamepad right-stick (camera) speed multiplier (applied at camera action level; stick pre-shaped by sqrt)
+    int pad_cam_invert_x = 1;   // 1 = swap CAMERA_LEFT/RIGHT pad actions (stock pad camera turns the wrong way horizontally)
     int vsync = 0;       // 1 = present on vblank (D3DPRESENT_INTERVAL_ONE), 0 = immediate
     int aniso = 1;       // 1 = force 16x anisotropic filtering in SetSamplerState
     int fps_counter = 1; // 1 = draw our own FPS counter in the top-left corner
@@ -1554,6 +1556,8 @@ static bool read_whole_file(const std::string& path, void** out, size_t* out_len
     return true;
 }
 
+static bool gamepad_connected();
+
 static HRESULT WINAPI hk_d3dx_tex_from_mem_ex(IDirect3DDevice9* dev, LPCVOID src, UINT src_size, UINT width, UINT height,
                                               UINT mips, DWORD usage, D3DFORMAT fmt, D3DPOOL pool, DWORD filter, DWORD mipfilter,
                                               D3DCOLOR colorkey, void* info, void* palette, IDirect3DTexture9** out_tex) {
@@ -1595,6 +1599,21 @@ static HRESULT WINAPI hk_d3dx_tex_from_mem_ex(IDirect3DDevice9* dev, LPCVOID src
             if (read_whole_file(path, &hd, &hd_len)) {
                 g_tex_override_hits++;
                 const bool is_font = font_tex_hash(hash);
+                // 5c33 page = second codepage + the four arrow-prompt glyphs.
+                // When an XInput pad is connected, load the gamepad variant
+                // (same page, A/B/X/Y badges in the four arrow cells) if it
+                // exists next to the normal page: <texdir>\<hash>.pad.dds.
+                bool font_pad = false;
+                if (is_font && !strcmp(hash, "5c33c32cec50b832") && gamepad_connected()) {
+                    char padpath[MAX_PATH]{};
+                    snprintf(padpath, sizeof(padpath), "%s\\%s.pad.dds", g_texdir.c_str(), hash);
+                    void* hd2 = nullptr; size_t hd2_len = 0;
+                    if (read_whole_file(padpath, &hd2, &hd2_len)) {
+                        free(hd); hd = hd2; hd_len = hd2_len;
+                        font_pad = true;
+                        logf("info  font.hd                    %s gamepad detected -> pad variant (%u bytes)", hash, (unsigned)hd2_len);
+                    }
+                }
                 if (is_font && hd_len >= 128 && memcmp(hd, "DDS ", 4) == 0) {
                     // HD text Path A: the engine asks D3DX for one mip level
                     // (MipLevels=1 at the 0x676127 call site). Ask for the
@@ -1609,7 +1628,7 @@ static HRESULT WINAPI hk_d3dx_tex_from_mem_ex(IDirect3DDevice9* dev, LPCVOID src
                 }
                 if (g_tex_override_hits <= 60 || is_font)
                     logf("info  tex.hd                     %s -> %u bytes (was %u)%s", hash, (unsigned)hd_len, src_size,
-                         is_font ? " [font page]" : "");
+                         is_font ? (font_pad ? " [font page pad]" : " [font page]") : "");
                 src = hd; src_size = (UINT)hd_len;
             }
         }
@@ -1856,22 +1875,86 @@ static volatile LONG g_pad_last_ok_tick = 0;
 static float g_pad_max_val = 0.0f;
 static DWORD g_pad_val_logs = 0;
 
+// Action indices from Rat\Input\input.PC (order of InputDefAdd lines):
+// 0 LEFT, 1 RIGHT, 2 UP, 3 DOWN, 4 CAMERA_LEFT, 5 CAMERA_RIGHT, 6 CAMERA_UP,
+// 7 CAMERA_DOWN. The pad pass (0x6703F0) stores its values in these slots.
+static float* action_slot(void* player, int action) {
+    if (!player || action < 0 || action >= 0x60) return nullptr;
+    return reinterpret_cast<float*>(static_cast<char*>(player) + 0xc + action * 8);
+}
+
+static DWORD g_pad_cam_logs = 0;
+static float g_pad_cam_max = 0.0f;
+
+// Raw pad camera slots (actions 4..7) snapshotted when action 4 is evaluated,
+// before any of them is overwritten for this frame. Needed because swapping
+// CAMERA_LEFT/RIGHT writes into the sibling slot; action 5 must still read the
+// untouched pad values from the start of the pass.
+static void* g_pad_cam_snap_player = nullptr;
+static DWORD g_pad_cam_snap_tick = 0;
+static float g_pad_cam_raw[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
 static void __fastcall action_eval_c(void* self, void* edx, int player_idx, void* player, int action) {
     const bool valid = (action >= 0 && action < 0x60);
-    float* slot = valid ? reinterpret_cast<float*>(static_cast<char*>(player) + 0xc + action * 8) : nullptr;
-    const float pad_val = slot ? *slot : 0.0f;
+    float* slot = valid ? action_slot(player, action) : nullptr;
+    // Stock pad camera: horizontal turns the wrong way (stick left = camera
+    // right) and the analog rate is very slow even at full tilt (the raw
+    // XInput value is already clamped at 32767, so scaling the stick alone
+    // cannot exceed stock full-tilt speed). Swap CAMERA_LEFT/CAMERA_RIGHT and
+    // scale the camera action values here instead. Values are read before
+    // g_orig_action_eval runs (the DirectInput pass overwrites the slot).
+    const bool cam_action = valid && action >= 4 && action <= 7;
+    const DWORD now = GetTickCount();
+    if (valid && action == 4) {
+        for (int i = 0; i < 4; ++i) {
+            float* s = action_slot(player, 4 + i);
+            g_pad_cam_raw[i] = s ? *s : 0.0f;
+        }
+        g_pad_cam_snap_player = player;
+        g_pad_cam_snap_tick = now;
+    }
+    int src_action = action;
+    if (valid && g_cfg.pad_cam_invert_x) {
+        if (action == 4) src_action = 5;
+        else if (action == 5) src_action = 4;
+    }
+    float pad_val = 0.0f;
+    if (cam_action) {
+        if (g_pad_cam_snap_player == player && (now - g_pad_cam_snap_tick) < 50) {
+            pad_val = g_pad_cam_raw[src_action - 4];
+        } else {
+            float* s = action_slot(player, src_action);
+            pad_val = s ? *s : 0.0f;
+        }
+    } else if (valid) {
+        pad_val = slot ? *slot : 0.0f;
+    }
     g_orig_action_eval(self, edx, player_idx, player, action);
     if (valid && g_pad_last_ok_tick) {
-        const DWORD now = GetTickCount();
-        if ((now - static_cast<DWORD>(g_pad_last_ok_tick)) < 500 && pad_val > *slot) {
-            if (pad_val > 0.01f) {
-                if (pad_val > g_pad_max_val + 0.05f && g_pad_val_logs < 24) {
-                    g_pad_max_val = pad_val;
-                    g_pad_val_logs++;
-                    logf("info  pad.action                    player=%d action=%d pad=%.3f kb=%.3f (kept pad)", player_idx, action, pad_val, *slot);
+        if ((now - static_cast<DWORD>(g_pad_last_ok_tick)) < 500) {
+            if (cam_action) {
+                if (pad_val > 0.01f) {
+                    float v = pad_val * (g_cfg.pad_cam_speed > 0.1f ? g_cfg.pad_cam_speed : 1.0f);
+                    if (v > *slot) {
+                        if (g_pad_cam_logs < 20 || (g_pad_cam_logs % 900) == 0) {
+                            g_pad_cam_logs++;
+                            logf("info  pad.cam                      player=%d action=%d src=%d pad=%.3f kb=%.3f -> %.3f",
+                                 player_idx, action, src_action, pad_val, *slot, v);
+                        }
+                        *slot = v;
+                        if (pad_val > g_pad_cam_max + 0.05f) g_pad_cam_max = pad_val;
+                    }
                 }
+            } else if (pad_val > *slot) {
+                if (pad_val > 0.01f) {
+                    if (pad_val > g_pad_max_val + 0.05f && g_pad_val_logs < 24) {
+                        g_pad_max_val = pad_val;
+                        g_pad_val_logs++;
+                        logf("info  pad.action                    player=%d action=%d pad=%.3f kb=%.3f (kept pad)", player_idx, action, pad_val, *slot);
+                    }
+                }
+                *slot = pad_val;
             }
-            *slot = pad_val;
         }
     }
 }
@@ -1879,6 +1962,27 @@ static void __fastcall action_eval_c(void* self, void* edx, int player_idx, void
 typedef DWORD (WINAPI* XInputGetStateFn)(DWORD idx, void* state);
 static XInputGetStateFn g_orig_xinput_getstate = nullptr;
 static DWORD g_x_last_btn = 0xFFFFFFFF;
+
+// Slot-0 pad present right now? Calls the original XInputGetState directly
+// (or the already-imported xinput DLL if our IAT hook is not installed yet).
+static bool gamepad_connected() {
+    struct { DWORD pkt; BYTE pad[16]; } st{};
+    if (g_orig_xinput_getstate) return g_orig_xinput_getstate(0, &st) == 0;
+    static XInputGetStateFn dyn = nullptr;
+    if (!dyn) {
+        const char* dlls[] = { "xinput1_3.dll", "xinput1_4.dll", "xinput9_1_0.dll" };
+        for (const char* d : dlls) {
+            HMODULE m = GetModuleHandleA(d);
+            if (m) {
+                FARPROC f = GetProcAddress(m, reinterpret_cast<LPCSTR>(2));
+                if (f) { dyn = reinterpret_cast<XInputGetStateFn>(f); break; }
+            }
+        }
+    }
+    if (dyn) return dyn(0, &st) == 0;
+    const DWORD now = GetTickCount();
+    return g_pad_last_ok_tick && (now - static_cast<DWORD>(g_pad_last_ok_tick)) < 5000;
+}
 static DWORD g_x_logs = 0;
 
 static int g_sim_pad_a = 0; // debug only: REMYMASTER_PAD_SIM=1 pulses virtual pad A
@@ -1970,10 +2074,15 @@ static DWORD WINAPI hk_xinput_getstate(DWORD idx, void* state) {
     // speed for the stick is fixed low and ignores the sensitivity slider,
     // so raise it by pad_cam_speed (right stick = camera only, safe to scale).
     if (g_cfg.pad_cam_speed > 1.001f) {
+        // Only a pre-shape here: the raw axis clamps at 32767, so the real
+        // speed boost happens on the camera action values in action_eval_c.
+        // sqrt keeps small deflections controllable (total mid-stick gain is
+        // sqrt(speed) * speed, full tilt is speed x stock).
+        const float pre = (float)sqrt((double)g_cfg.pad_cam_speed);
         short* rxx = reinterpret_cast<short*>(static_cast<char*>(state) + 12);
         short* ryy = reinterpret_cast<short*>(static_cast<char*>(state) + 14);
-        int x = (int)((float)(*rxx) * g_cfg.pad_cam_speed);
-        int y = (int)((float)(*ryy) * g_cfg.pad_cam_speed);
+        int x = (int)((float)(*rxx) * pre);
+        int y = (int)((float)(*ryy) * pre);
         if (x > 32767) x = 32767; else if (x < -32768) x = -32768;
         if (y > 32767) y = 32767; else if (y < -32768) y = -32768;
         *rxx = (short)x; *ryy = (short)y;
@@ -2256,6 +2365,7 @@ static void load_config(const std::string& path) {
         else if (k == "hd_textures") g_cfg.hd_textures = atoi(v.c_str());
         else if (k == "hq_audio") g_cfg.hq_audio = atoi(v.c_str());
         else if (k == "pad_cam_speed") g_cfg.pad_cam_speed = static_cast<float>(atof(v.c_str()));
+        else if (k == "pad_cam_invert_x") g_cfg.pad_cam_invert_x = atoi(v.c_str());
         else if (k == "vsync") g_cfg.vsync = atoi(v.c_str());
         else if (k == "aniso") g_cfg.aniso = atoi(v.c_str());
         else if (k == "fps_counter") g_cfg.fps_counter = atoi(v.c_str());
@@ -2818,7 +2928,7 @@ static DWORD WINAPI init_thread(LPVOID) {
         size_t p = e.find_last_of("\\/");
         g_game_dir = (p == std::string::npos) ? g_dir : e.substr(0, p);
     }
-    logf("RemyMaster hook v0.13 starting");
+    logf("RemyMaster hook v0.14 starting");
     logf("module base = %p  game dir = %s  suite dir = %s", g_base, g_game_dir.c_str(), g_dir.c_str());
 
     // sanity: overlay.exe has PE header at base and expected size of image
@@ -2939,11 +3049,11 @@ static DWORD WINAPI init_thread(LPVOID) {
         }
     }
 
-    logf("config: mode=%s %dx%d fov=%d uncap_fps=%d fps_limit=%d far_view=%d fog=%d autosave=%d popup=%d console=%d no_bonks=%d shadow_fix=%d invert_y=%d cursor_fix=%d cursor_autohide=%d run_unfocused=%d hd_textures=%d vsync=%d aniso=%d fps_counter=%d text_scale=%.2f",
+    logf("config: mode=%s %dx%d fov=%d uncap_fps=%d fps_limit=%d far_view=%d fog=%d autosave=%d popup=%d console=%d no_bonks=%d shadow_fix=%d invert_y=%d cursor_fix=%d cursor_autohide=%d run_unfocused=%d hd_textures=%d vsync=%d aniso=%d fps_counter=%d text_scale=%.2f pad_cam_speed=%.2f pad_cam_invert_x=%d",
          g_cfg.mode.c_str(), g_cfg.width, g_cfg.height, g_cfg.fov, g_cfg.uncap_fps, g_cfg.fps_limit,
          g_cfg.far_view, g_cfg.fog, g_cfg.autosave, g_cfg.popup_menu, g_cfg.console, g_cfg.no_bonks, g_cfg.bugfix_shadows,
          g_cfg.invert_y, g_cfg.cursor_fix, g_cfg.cursor_autohide, g_cfg.run_unfocused, g_cfg.hd_textures,
-         g_cfg.vsync, g_cfg.aniso, g_cfg.fps_counter, g_cfg.text_scale);
+         g_cfg.vsync, g_cfg.aniso, g_cfg.fps_counter, g_cfg.text_scale, g_cfg.pad_cam_speed, g_cfg.pad_cam_invert_x);
 
     const bool windowed_mode = (g_cfg.mode == "borderless" || g_cfg.mode == "windowed");
     int ok_count = 0, fail_count = 0;

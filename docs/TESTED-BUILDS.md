@@ -9,11 +9,14 @@ that the remaster works on all of them.
 **1.5 development (not released)** folds in 1.3 and 1.4, keeps the same two
 verified builds and adds one patch site (`cursor.auto_hide`, RVA `0x254711`),
 so the site count is **50** and a healthy launch logs `done: 35 ok, 0 failed`.
-Hook v0.13 adds HD text Path A (uncompressed A8R8G8B8 font atlases with an
-11-level mip chain, forced trilinear font sampler) and fixes the sampler
-`MIPFILTER` mapping; the site count is unchanged. Both builds pass the
-4-profile stability matrix 4/4 on 2026-12-31 (launcher v1.0 + hook v0.13) and
-Doctor v1.5 reports 50/50 and 49/50. A full play-through is still outstanding
+Hook v0.13 added HD text Path A (uncompressed A8R8G8B8 font atlases with an
+11-level mip chain, forced trilinear font sampler) and fixed the sampler
+`MIPFILTER` mapping. Hook v0.14 corrects the coloured key-icon page, adds a
+gamepad A/B/X/Y prompt variant loaded when a pad is connected at font-page
+load, and fixes the gamepad right-stick camera (horizontal direction + speed);
+the site count is unchanged. Both builds pass the 4-profile stability matrix
+4/4 on 2026-12-31 (launcher v1.0 + final hook v0.14 build) and Doctor v1.5
+reports 50/50 and 49/50 (Doctor site table unchanged). A full play-through is still outstanding
 for both builds (the matrix covers boot, patch log, D3D9 device and first
 rendered frame at four resolutions).
 
@@ -46,8 +49,8 @@ still refused (`FAIL`), including on a verified build.
 
 | Build | `overlay.exe` size | SHA-256 | Sites at expected RVAs | Result | Evidence |
 |---|---|---|---|---|---|
-| **2007 PC executable, no-CD variant** (called "Retail 2007 PC" in 1.1) | 4,339,232 B | `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47` | **50/50** (49/49 in 1.2) | **Verified - full remaster.** Stability matrix 4/4 profiles PASS in 1.5 (`35 ok, 0 failed`, READY, D3D9 device + back-buffer dump match); Doctor v1.5: `VERIFIED BUILD - 2007 PC no-CD variant` (50/50); HD text Path A active (`font.hd ... 1024x1024 fmt=21 levels=11`). Full play-through not yet done | `tools\stability_matrix.ps1` (launcher v1.0 + hook v0.13), 2026-12-31: 1920x1080, 2560x1440, 3440x1440 (FOV 112), 3840x2160; same 4/4 with 35 ok in 1.3 (2026-12-29, hook v0.12), 34 ok in 1.2 (2026-12-28) |
-| **2007 PC original disc executable** (unmodified; asks for the game disc in vanilla) | 4,339,232 B | `62488A0178BE255BB15E37D2D88C90746B0F6602DDCCD3340575E0728437CA73` | **49/50** (48/49 in 1.2) | **Verified - full remaster.** Stability matrix 4/4 profiles PASS in 1.5 (`35 ok, 0 failed`, READY, device + dump match). `disc.bypass3` is already patched in this file (`EB 7D ...` at RVA `0x255015`), logged as `already applied (no change needed)`; the other 34 sites are written normally (33 in 1.2). Doctor v1.5: `VERIFIED BUILD - 2007 PC original disc` (49/50). Full play-through not yet done | `tools\stability_matrix.ps1` (launcher v1.0 + hook v0.13), 2026-12-31: same four profiles on the isolated suite with `Rat\overlay.exe` swapped to the unmodified disc backup; `cursor.auto_hide` is applied (`ok cursor.auto_hide rva 0x254711 (9 bytes)`); 50 bytes differ from the no-CD file, all around the disc check / header |
+| **2007 PC executable, no-CD variant** (called "Retail 2007 PC" in 1.1) | 4,339,232 B | `93B29AC6DF5F12A1C2AF894CB2B44FE037D39E26C7FA08A50137410D4D943A47` | **50/50** (49/49 in 1.2) | **Verified - full remaster.** Stability matrix 4/4 profiles PASS in 1.5 (`35 ok, 0 failed`, READY, D3D9 device + back-buffer dump match); Doctor v1.5: `VERIFIED BUILD - 2007 PC no-CD variant` (50/50); HD text Path A active (`font.hd ... 1024x1024 fmt=21 levels=11`). Full play-through not yet done | `tools\stability_matrix.ps1` (launcher v1.0 + hook v0.14), 2026-12-31: 1920x1080, 2560x1440, 3440x1440 (FOV 112), 3840x2160; same 4/4 with 35 ok in 1.3 (2026-12-29, hook v0.12), 34 ok in 1.2 (2026-12-28) |
+| **2007 PC original disc executable** (unmodified; asks for the game disc in vanilla) | 4,339,232 B | `62488A0178BE255BB15E37D2D88C90746B0F6602DDCCD3340575E0728437CA73` | **49/50** (48/49 in 1.2) | **Verified - full remaster.** Stability matrix 4/4 profiles PASS in 1.5 (`35 ok, 0 failed`, READY, device + dump match). `disc.bypass3` is already patched in this file (`EB 7D ...` at RVA `0x255015`), logged as `already applied (no change needed)`; the other 34 sites are written normally (33 in 1.2). Doctor v1.5: `VERIFIED BUILD - 2007 PC original disc` (49/50). Full play-through not yet done | `tools\stability_matrix.ps1` (launcher v1.0 + hook v0.14), 2026-12-31: same four profiles on the isolated suite with `Rat\overlay.exe` swapped to the unmodified disc backup; `cursor.auto_hide` is applied (`ok cursor.auto_hide rva 0x254711 (9 bytes)`); 50 bytes differ from the no-CD file, all around the disc check / header |
 | File with the same 50-site layout but a different hash | any | any hash not listed | 50/50 | Normal mode by design; **not yet seen on a real file** - send a report to get it listed | layout rule only |
 | Synthetic relocation test build (`overlay_cave`, made only by dev test scripts) | 4,345,856 B | `870a770ff171449fb94cbd7f47318a9662d17d22a6bcec3d26b8466267b31d65` | 45/49 (historical, 49-site table) | **Safe mode:** `done: 0 ok, 0 failed`, READY, game runs vanilla. **Compatibility mode:** 3 sites relocated by signature, 1 skipped (no unique signature), `done: 33 ok, 0 failed`, READY, D3D9 device 1920x1080 | dev-only test with hook v0.10, 2026-12-28 (not in the repo; relocation logic unchanged through v0.12, but not re-run on the 50-site table) |
 | Any other localized / recompiled / demo build | ? | ? | ? | Vanilla safe mode by default; Compatibility mode is experimental and not guaranteed to work. See `docs\LOCALISATION.md` | **needed: community reports** |
@@ -103,14 +106,17 @@ has the real disc-check code plus a different branch at `disc.bypass3`
   The same matrix passed 4/4 on the no-CD executable (`93B29AC6...`, 50/50,
   `done: 35 ok, 0 failed`). The matrix checks boot, patch log, D3D9 device size
   and a first rendered frame; it is not a full play-through.
-- **1.5 development matrix (2026-12-31, launcher v1.0 + hook v0.13, isolated
-  suite on `E:`):** the no-CD build (`93b29ac6...`, 50/50) and the original disc
+- **1.5 development matrix (2026-12-31, launcher v1.0 + final hook v0.14
+  build, isolated suite on `E:`):** the no-CD build (`93b29ac6...`, 50/50) and the original disc
   build (`62488a01...`, 49/50, suite `Rat\overlay.exe` swapped to the
   unmodified backup) each pass all four profiles with `35 ok, 0 failed`, READY,
   D3D9 device and dump sizes matching (see `CHANGELOG.md`). Doctor v1.5 on the
   same files: 50/50 and 49/50, only `disc.bypass3` differs; reports name
   `RemyMaster-Doctor.exe v1.5`. HD text Path A loaded both font pages as
-  1024x1024 `fmt=21` with `levels=11` in the no-CD isolated run.
+  1024x1024 `fmt=21` with `levels=11` in the no-CD isolated run; the hook
+  v0.14 font probe additionally loaded the gamepad prompt variant with a pad
+  connected (`[font page pad]`) and the normal arrow page (`[font page]`) when
+  the pad file was renamed away, both `levels=11`.
 - **1.2 matrix on the same original disc file (2026-12-28, hook v0.11 +
   launcher v0.8):** also 4/4 PASS with `34 ok, 0 failed`; Doctor v1.2 reported
   48/49 with the same single differing site.

@@ -48,10 +48,13 @@ strings, timestamps, or code layout), so it will not match either hash.
   localised text should lay out exactly as the game intends - but this has
   not been checked on a localised build. Do not raise `text_scale` by hand;
   it scales glyphs without reflowing the fixed menu boxes and clips text.
-- HD/crisp text **Path A** (hook v0.13, 1.4/1.5 development) replaces
-  those two pages with uncompressed 1024x1024 A8R8G8B8 atlases (RGB = white,
-  alpha = glyph coverage, 11 mip levels) built from the lossless AI-upscaled
-  PNGs in `_source-art\upscaled\RT_<hash>_256x256.png`; the hook asks D3DX for
+- HD/crisp text **Path A** (hook v0.13, corrected in v0.14; 1.4/1.5
+  development) replaces those two pages with uncompressed 1024x1024 A8R8G8B8
+  atlases (11 mip levels) built from the lossless AI-upscaled PNGs in
+  `_source-art\upscaled\RT_<hash>_256x256.png`: `276e...` is RGB=white +
+  coverage alpha, `5c33...` keeps the source artwork RGB (dark arrow-key
+  icons), and `5c33...pad.dds` with A/B/X/Y badges is used when a pad is
+  connected at font-page load; the hook asks D3DX for
   the full mip chain and forces trilinear/anisotropic sampling on the font
   stage. The log reports `ok font.hd ... 1024x1024 fmt=21 levels=11`. This
   applies to the two overridden pages only; whether every glyph used by a

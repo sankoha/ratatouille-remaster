@@ -2,7 +2,7 @@
 
 ## 1.5 (development, not released yet)
 
-Launcher **v1.0** + hook DLL **v0.13** + `RemyMaster-Doctor.exe` **v1.5**.
+Launcher **v1.0** + hook DLL **v0.14** + `RemyMaster-Doctor.exe` **v1.5**.
 **This version has not been published.** The latest public release is still
 1.2 "Verified Builds". 1.3 and 1.4 were development branches folded into 1.5,
 so 1.5 is the next cumulative package; the 1.5 package name, size and SHA-256
@@ -10,12 +10,62 @@ will be fixed when the release gate is met (full play-through on both verified
 builds and the open MUST items below). Everything here is in the repository
 branch `v1.5`.
 
+### 1.5 - coloured key prompts, gamepad prompt logos, gamepad camera (hook v0.14)
+
+- **Cooking-minigame key prompts no longer blank (Path A regression fixed).**
+  The second font page `5c33c32cec50b832` is not plain text: it also holds the
+  four dark arrow-key icons used inside the game's white keycaps. v0.13 forced
+  RGB=255 on both font pages, so those dark arrows became white-on-white and
+  the minigame prompts showed empty white squares. `tools\build_font_atlas.py`
+  now accepts `--rgb-from <orig.png>` and keeps the real RGB (dark arrows,
+  white text) for `5c33c32cec50b832`; only the pure text page
+  `276e45a35bc0ecea` stays RGB=white + coverage alpha. The rebuilt
+  `_hd\5c33c32cec50b832.dds` is still a 1024x1024 A8R8G8B8 page with 11 mips
+  (5,592,532 bytes, coverage-fraction 0.443, round-trip OK).
+- **Gamepad prompt logos.** `--pad-out <file>` writes a gamepad variant of the
+  same page (`_hd\5c33c32cec50b832.pad.dds`): the four arrow cells (down/right/
+  left/up in the 256 px source) are replaced by coloured **A / B / X / Y**
+  badges, matching the game's pad layout (down arrow = A, right = B, left = X,
+  up = Y). At font-page load the hook checks whether XInput slot 0 is connected
+  and, if so, reads `<texdir>\<hash>.pad.dds` instead of the normal page
+  (log `font.hd 5c33c32cec50b832 gamepad detected -> pad variant`,
+  `tex.hd ... [font page pad]`). Without a pad (or without the `.pad.dds`) the
+  normal coloured arrow page loads (`[font page]`). **Limitation:** the variant
+  is chosen when the font page loads at game start; hot-plugging a pad later
+  keeps the arrow page until the game is restarted.
+- **Gamepad right-stick camera fixed.** Two separate problems were fixed in the
+  hook:
+  - Horizontal inversion: the stock pad camera turns the wrong way horizontally.
+    `pad_cam_invert_x=1` (new config key, default on) swaps the pad
+    `CAMERA_LEFT`/`CAMERA_RIGHT` action values. The raw camera slots are
+    snapshotted when action 4 is evaluated, so the swap cannot feed the already
+    scaled sibling slot back into itself.
+  - Speed: v0.13 multiplied the raw XInput right-stick axis by `pad_cam_speed`
+    but clamped at 32767, so full tilt was still the stock slow rate. v0.14
+    pre-shapes the raw stick by `sqrt(pad_cam_speed)` and applies the real
+    multiply to the camera action values in `action_eval_c` (full tilt ~3x
+    stock at the default `3.0`, mid-stick gain is `sqrt(speed)*speed`).
+    Log: `info pad.cam player=0 action=4 src=5 pad=0.488 kb=0.000 -> 1.465`.
+- **Launcher preserves `pad_cam_invert_x`.** No checkbox; the key is read and
+  written back like `pad_cam_speed`/`hq_audio`/`text_scale`, default `1`, so
+  saving from the GUI does not drop it. The shipped `remymaster.ini` files and
+  the generated ini include it.
+- **Atlas tooling:** `tools\build_font_atlas.py` gains `--rgb-from` and
+  `--pad-out`; the text page recipe is unchanged. The header docstring now
+  documents both pages and the gamepad variant.
+- **Versions:** hook bumped to **v0.14** (the log line reads
+  `RemyMaster hook v0.14 starting`); launcher stays **v1.0**, Doctor **v1.5**.
+  Patch-site count unchanged (50 sites, `35 ok, 0 failed`).
+
 ### 1.4 - HD / crisp text, Path A (hook v0.13)
 - **Uncompressed font atlases with a full mip chain.** `_hd\276e45a35bc0ecea.dds`
-  and `_hd\5c33c32cec50b832.dds` are now 1024x1024 **A8R8G8B8** pages (RGB =
-  pure white everywhere, alpha = glyph coverage, 78.3% / 55.7% fully
-  transparent, **no baked background**) with an 11-level box-filtered mip
-  chain (5,592,532 bytes each, up from 1,398,256 for the DXT5 pages).
+  and `_hd\5c33c32cec50b832.dds` are 1024x1024 **A8R8G8B8** pages with an
+  11-level box-filtered mip chain (5,592,532 bytes each, up from 1,398,256 for
+  the DXT5 pages). `276e45a35bc0ecea` is pure text (RGB = white, alpha =
+  coverage, 78.3% transparent); `5c33c32cec50b832` also carries the dark
+  arrow-key icons, so since v0.14 it keeps the source artwork RGB instead of
+  being forced to white - the v0.13 first cut white-washed this page and made
+  the minigame key prompts blank (fixed above; 55.7% transparent).
 - **The engine now gets all levels.** The only `D3DXCreateTextureFromFileInMemoryEx`
   call site (`0x676127`) asks for `MipLevels=1`; for the two font hashes the
   hook switches to `MipLevels=0` and logs `font.hd ... engine requested
@@ -62,7 +112,8 @@ branch `v1.5`.
   do not match Performance/Balanced/Quality. Control rectangles and the Play
   click centre `(154, 677)` are unchanged.
 - **Versions:** launcher `v1.0` (label/report string + the layout polish
-  above; otherwise the v0.9 UI), hook `v0.13`, Doctor `v1.5`.
+  above; otherwise the v0.9 UI), hook `v0.13` at that point (bumped to `v0.14`
+  with the key-icon/gamepad fixes above), Doctor `v1.5`.
   `tools\check_build_report.py` labels the verified hashes with the 1.5 counts
   (50/50 and 49/50).
 - **New `docs\IDEAS.md`:** clear, simple re-enhancements - what was done and a
@@ -85,34 +136,51 @@ branch `v1.5`.
   `docs\LOCALISATION.md`, ini comments and probe click coordinates updated.
 
 ### Test evidence for the 1.5 development build (2026-12-31, isolated copies)
-- **Binaries built from this tree (after the launcher layout polish):**
+- **Binaries built from this tree (final 1.5 dev build, hook v0.14):**
   `RemyMaster.exe` 265,216 B sha256
-  `75d20e2854c4cf24ad63c064e09590aef15d12127d1d8ebcd45842f7220a1962`;
-  `remymaster.dll` 240,128 B sha256
-  `9ebac575b2b9d9d6fb5e1d302a0d1e2d1c4312c5beeae47285ee89328b7209c7`;
+  `F4CFB57EE57A2C50CF7A6100CAE07D779AB8753118F244C8AFFFC2DAC4520EC1`;
+  `remymaster.dll` 242,176 B sha256
+  `400F860D29B6F8CDA5088349F189B252620ED6F0F72636C1CBF7E1B45D8FA701`;
   `RemyMaster-Doctor.exe` 184,320 B sha256
-  `4af05cde97d31fbb5afdfc4fcedeb80025de89651e0c7b4f1988650ad902bbfc`.
-  The matrix, Doctor and probe runs below were recorded on the immediately
-  preceding build (launcher `e3ad2178...`, hook `68769143...`, Doctor
-  `7446bb8a...`); hook and Doctor source did not change, only the rebuild
-  timestamps/hashes did. The launcher polish was verified separately with
-  windowless `REMYMASTER_UI_DUMP` renders at 100% and 125% scaling (default
-  Balanced and a custom `fps_limit=144` profile) while the owner was testing
-  the game, so the game was not relaunched for a new matrix run at that time.
-- **Stability matrix, no-CD build (`93b29ac6...`):** 4/4 PASS at 1080p, 1440p,
-  3440x1440 (FOV 112) and 4K; `35 ok, 0 failed`, READY, device and dump match
-  each profile, isolated copy rebuilt from the live game folders.
-- **Stability matrix, original disc build (`62488a01...`):** 4/4 PASS at 1080p,
-  1440p, 3440x1440 (FOV 112) and 4K; `35 ok, 0 failed`, READY, device and dump
-  match each profile, `build: 2007 PC original disc ...`, `ok disc.bypass3 rva
-  0x255015 already applied (no change needed)`. The isolated suite (same build
-  binaries and HD packs) had its `Rat\overlay.exe` swapped to the unmodified
-  disc backup for this run; live install untouched.
+  `EC83A5D471E00B7A6AD237B3730E16629E13AD028BBED986662EECC0BB7D116E`.
+  Earlier 1.5 binaries (`RemyMaster.exe` `75d20e28...`, `remymaster.dll`
+  `9ebac575...`, Doctor `4af05cde...`) were the same source before the hook
+  v0.14 key-icon/gamepad changes; MSVC rebuilds of the same source differ in
+  hash/timestamp, so the hashes above are the ones that were actually tested.
+  The launcher v1.0 layout polish was verified with windowless
+  `REMYMASTER_UI_DUMP` renders at 100% and 125% scaling.
+- **Hook v0.14 runtime probe (isolated suite on `E:`, final build, gamepad
+  connected on XInput slot 0):** log line `RemyMaster hook v0.14 starting`;
+  `config: ... pad_cam_speed=3.00 pad_cam_invert_x=1`; the font page loaded
+  with `info font.hd 5c33c32cec50b832 gamepad detected -> pad variant
+  (5592532 bytes)`, `tex.hd ... [font page pad]`, `ok font.hd
+  5c33c32cec50b832 1024x1024 fmt=21 levels=11 (uncompressed atlas, Path A)`
+  and the `276e45a35bc0ecea` page as normal. With the `.pad.dds` temporarily
+  renamed away, the same run logged `[font page]` and both pages loaded
+  (`levels=11`). Arrow cells of the normal page and A/B/X/Y badges of the pad
+  page were also checked in an offscreen 4x crop on white keycap backgrounds.
+  **Not yet re-checked by eye in the live cooking minigame** (owner stopped
+  playing); the log/crop evidence is not a gameplay play-through.
+- **Gamepad camera runtime check (test-only build, not shipped):** a
+  `REMYMASTER_PAD_CAM_SIM` build injected right-stick X=16000 and logged
+  `info pad.cam player=0 action=4 src=5 pad=0.488 kb=0.000 -> 1.465` at
+  `pad_cam_speed=3.00` - CAMERA_LEFT reads the un-swapped CAMERA_RIGHT pad
+  slot, scaled x3, and the sibling action did not double-scale. Real-stick
+  feel/sensitivity is still to confirm in play.
+- **Stability matrix, final hook v0.14 build, no-CD exe (`93b29ac6...`):**
+  4/4 PASS at 1080p, 1440p, 3440x1440 (FOV 112) and 4K; `35 ok, 0 failed`,
+  READY, device and dump match each profile, isolated suite on `E:`.
+- **Stability matrix, final hook v0.14 build, original disc exe
+  (`62488a01...`):** 4/4 PASS at the same four profiles; `35 ok, 0 failed`,
+  READY, device and dump match, `build: 2007 PC original disc ...`, `ok
+  disc.bypass3 rva 0x255015 already applied (no change needed)`. Same suite
+  binaries/HD packs with `Rat\overlay.exe` swapped to the unmodified disc
+  backup; live install untouched.
 - **Doctor v1.5:** no-CD build `50/50 match the verified layout at the expected
   RVAs`, `VERDICT: VERIFIED BUILD - 2007 PC no-CD variant`; original disc build
   `49/50 match ...`, `VERDICT: VERIFIED BUILD - 2007 PC original disc`, only
   `disc.bypass3` differing. Both reports name `RemyMaster-Doctor.exe v1.5`.
-- **HD text probe, no-CD build, 1920x1080:** isolated suite; intro, legal,
+- **HD text probe (hook v0.13; v0.14 re-probed for the pad variant above), no-CD build, 1920x1080:** isolated suite; intro, legal,
   title, menu book (PROFILES, LOAD GAME, SOUND OPTIONS, OPTIONS) rendered;
   both font pages loaded as 1024x1024 `fmt=21` with `levels=11`; `font.sampler
   stage 0 -> trilinear + anisotropic`; log 614 lines, no crash, 120 FPS.

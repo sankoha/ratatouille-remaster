@@ -9,14 +9,16 @@ Our own remaster tooling for the 2007 Asobo/THQ PC release of Ratatouille
 (`overlay.exe`, the PS2-style game: farm → stream → … → kitchen).
 Built from scratch in this folder.
 
-**Development: 1.5 (not released) — launcher v1.0 + hook DLL v0.13 +
+**Development: 1.5 (not released) — launcher v1.0 + hook DLL v0.14 +
 `RemyMaster-Doctor.exe` v1.5.** 1.5 folds in the 1.3 launcher/hook polish and
 the 1.4 HD text work, and adds a sampler mip-filter fix. It brings QUICK
 PRESETS, **Reset profile**, a Windows display-scaling warning, cursor
 auto-hide (`cursor_autohide=1`, site `cursor.auto_hide` at RVA `0x254711`),
 a scaled FPS overlay with a dark backdrop, HD text Path A (uncompressed
 A8R8G8B8 font atlases with a full 11-level mip chain and forced
-trilinear/anisotropic sampling on the font stage), `tools\make_release.ps1`
+trilinear/anisotropic sampling on the font stage), the fixed coloured key
+icon page with a gamepad A/B/X/Y prompt variant and a corrected/re-scaled
+gamepad camera (hook v0.14), `tools\make_release.ps1`
 (with optional `-WithCutscenes`), the gallery / cutscene-supply / localisation
 / ideas docs and `tools\build_font_atlas.py`. Both verified builds still have
 **50 patch sites** and log `done: 35 ok, 0 failed` (no-CD 50/50, original disc
@@ -208,7 +210,7 @@ done: 35 ok, 0 failed
 READY
 ```
 
-(1.5 development: hook v0.13 + launcher v1.0, 35 with `cursor.auto_hide`, the
+(1.5 development: hook v0.14 + launcher v1.0, 35 with `cursor.auto_hide`, the
 anisotropic sampler, FPS overlay and audio hooks; 34 in 1.2 with hook v0.11 +
 launcher v0.8 and no `cursor.auto_hide`; minus one each when
 `aniso=0`/`fps_counter=0`/`cursor_autohide=0`. The dormant text-scale hooks
@@ -360,7 +362,8 @@ says `Preset applied: <name>. Press Play or Save settings to keep it.`
 | In-game FPS counter | `fps_counter` | on by default; our own D3D9 overlay, top-left corner, white text over a 60% black rectangular backdrop with a scaled dark drop shadow, refreshed twice a second. v0.12 scales text, backdrop and shadow with render height relative to 1080p (clamped 0.75×–2.4×). Log: `ok fps.counter overlay glyph atlas 2048x32 ready` |
 | Text size (retired) | `text_scale` | always `1.00` in launcher v0.6b (checkbox removed, ini value ignored). 2× scaling overflowed the fixed menu text boxes, so the engine's original text size/layout is used. Log: `info text.scale effective 1.00 = original text size (hooks not installed)` |
 | HQ audio (no checkbox) | `hq_audio` | on by default (see Audio remaster below); preserved when the launcher saves |
-| Gamepad camera speed (no control) | `pad_cam_speed` | `3.0` default, preserved when the launcher saves |
+| Gamepad camera speed (no control) | `pad_cam_speed` | `3.0` default, preserved when the launcher saves. Hook v0.14 pre-shapes the raw stick by `sqrt(pad_cam_speed)` and multiplies the camera action values by `pad_cam_speed`, so full tilt is ~3x stock at the default while the raw axis clamp at 32767 no longer caps it. Log: `info pad.cam player=0 action=4 src=5 pad=... kb=... -> ...` |
+| Gamepad camera horizontal direction (no control) | `pad_cam_invert_x` | `1` default, preserved when the launcher saves. Swaps the pad `CAMERA_LEFT`/`CAMERA_RIGHT` action values to fix the stock reversed horizontal turn (stick left turned the camera right); set `0` for the old behaviour. Raw camera slots are snapshotted at action 4 so the swap cannot double-scale. |
 | - always on | - | disc-free launch, media folder = game folder, `timeBeginPeriod(1)` around the main loop |
 
 ### FOV and aspect ratio
@@ -588,17 +591,20 @@ them with the engine's own 2D code.
   `hd_textures=0`, and the log lists `info  HD texture pack enabled  <dir>`
   plus up to 60 `info  tex.hd  <hash> -> <bytes> (was <bytes>)` lines.
 
-### HD text - Path A (hook v0.13, 1.4/1.5)
+### HD text - Path A (hook v0.13, corrected in v0.14, 1.4/1.5)
 
-**Status:** active in the 1.5 development build; automated log checks pass,
-by-eye review at 1440p+ and in motion is still wanted.
+**Status:** active in the 1.5 development build; log checks and an offscreen
+glyph crop pass for the arrow page and the gamepad variant. By-eye review in
+the live cooking minigame, at 1440p+ and in motion is still wanted.
 
 - **What the game does:** the two bitmap-font pages are loaded through the
   single `D3DXCreateTextureFromFileInMemoryEx` call site with `MipLevels=1`.
-  The original DDS is 256×256 DXT5 with RGB = white and alpha = coverage.
-  The `_hd\` overrides (AI-upscaled 4×, GIF-free transparent pages) were
-  1024×1024 DXT5, also loaded with only one mip level. On screen glyphs are
-  20-44 px high, so the 1024 px pages are minified 4-6×; without mips and
+  The original DDS pages are 256x256 DXT5. `276e45a35bc0ecea` is the white
+  text page; `5c33c32cec50b832` is a second text page that also carries the
+  four dark arrow-key icons used inside the game's white keycap prompts. The
+  `_hd\` overrides (AI-upscaled 4x, GIF-free transparent pages) were
+  1024x1024 DXT5, also loaded with only one mip level. On screen glyphs are
+  20-44 px high, so the 1024 px pages are minified 4-6x; without mips and
   with DXT5 blocks that is where soft edges and shimmer came from.
 - **What hook v0.13 does:** for the hashes `276e45a35bc0ecea` and
   `5c33c32cec50b832` it loads the HD override with `MipLevels=0` (complete
@@ -607,38 +613,65 @@ by-eye review at 1440p+ and in motion is still wanted.
   stage is marked as a font stage. `SetSamplerState` and the bind itself force
   `MIPFILTER=LINEAR`; with `aniso=1` the min/mag filters are anisotropic and
   `MAXANISOTROPY=16`. With `aniso=0` the font stage still gets trilinear mips.
-- **Atlas format (`_hd\276e45a35bc0ecea.dds`, `_hd\5c33c32cec50b832.dds`):**
-  1024×1024 A8R8G8B8, 11 mip levels, 5,592,532 bytes each. RGB is pure
-  white everywhere; alpha is glyph coverage with AI background noise below
-  8/255 zeroed. 78.3% and 55.7% of the pages are fully transparent — no
-  background is baked in. Mips are box-filtered coverage averages, so edges do
-  not darken when minified.
-- **Rebuild:** `python tools\build_font_atlas.py
-  G:\Games\Ratatouille\_source-art\upscaled\RT_276e45a35bc0ecea_256x256.png
-  _hd\276e45a35bc0ecea.dds` (same for `5c33c32cec50b832`). The script also
-  accepts an older DDS, prints the format/mip/size summary and checks a
-  round-trip. It is deterministic and does not need the game executable.
-- **Log proof (isolated 1920×1080 no-CD run, 2026-12-31):**
+- **What hook v0.14 adds (blank key prompts fixed):** the `5c33` page keeps
+  the real artwork RGB (dark arrow glyphs, white text) instead of being
+  white-washed, and a gamepad variant of the page is loaded when XInput slot 0
+  is connected at font-page load. Log: `font.hd 5c33c32cec50b832 gamepad
+  detected -> pad variant (5592532 bytes)` and `tex.hd ... [font page pad]`;
+  without a pad the normal page loads with `[font page]`. **Limitation:** the
+  choice is made when the font page loads at startup, so hot-plugging a pad
+  later keeps the arrow page until the game is restarted. The page's arrow
+  cells map to the game's pad layout: down arrow = A, right arrow = B, left
+  arrow = X, up arrow = Y.
+- **Atlas format:**
+  - `_hd\276e45a35bc0ecea.dds` - text page: 1024x1024 A8R8G8B8, 11 mip levels,
+    5,592,532 bytes. RGB = pure white everywhere; alpha = glyph coverage with
+    AI background noise below 8/255 zeroed. 78.3% of the page is fully
+    transparent - no background is baked in.
+  - `_hd\5c33c32cec50b832.dds` - text + key-icon page: same format/size. RGB
+    is the real source artwork (dark arrow glyphs, white text) resized from
+    `_source-art\input_no_text\RT_5c33c32cec50b832_256x256.png`; alpha is the
+    upscaled glyph coverage (55.7% fully transparent). v0.13 forced RGB=255
+    here, which made the arrows white-on-white inside the engine's white
+    keycap = blank prompts; v0.14 fixes this.
+  - `_hd\5c33c32cec50b832.pad.dds` - gamepad variant of the icon page, same
+    format/size: the four arrow cells are replaced by coloured A/B/X/Y badges
+    (green A, red B, blue X, yellow Y in the same positions).
+  - Mips are box-filtered coverage averages, so edges do not darken when
+    minified.
+- **Rebuild:** text page:
+  `python tools\build_font_atlas.py G:\Games\Ratatouille\_source-art\upscaled\RT_276e45a35bc0ecea_256x256.png _hd\276e45a35bc0ecea.dds`
+  Icon page + gamepad variant:
+  `python tools\build_font_atlas.py G:\Games\Ratatouille\_source-art\upscaled\RT_5c33c32cec50b832_256x256.png _hd\5c33c32cec50b832.dds --rgb-from G:\Games\Ratatouille\_source-art\input_no_text\RT_5c33c32cec50b832_256x256.png --pad-out _hd\5c33c32cec50b832.pad.dds`
+  The script also accepts an older DDS, prints the format/mip/size summary
+  and checks a round-trip. It is deterministic and does not need the game
+  executable.
+- **Log proof (isolated 1920x1080 no-CD runs, 2026-12-31, gamepad connected):**
   ```
   ok    aniso.sampler hook              device vtable[69] -> ... (16x anisotropic + font trilinear, ...)
   info  tex.load                     5c33c32cec50b832 256x256 mips=0 fmt=DXT5 bits=0 size=65664
+  info  font.hd                    5c33c32cec50b832 gamepad detected -> pad variant (5592532 bytes)
   info  font.hd                    5c33c32cec50b832 engine requested mips=1 -> full chain
-  info  tex.hd                     5c33c32cec50b832 -> 5592532 bytes (was 65664) [font page]
+  info  tex.hd                     5c33c32cec50b832 -> 5592532 bytes (was 65664) [font page pad]
   ok    font.hd                    5c33c32cec50b832 1024x1024 fmt=21 levels=11 (uncompressed atlas, Path A)
   ok    font.sampler                stage 0 -> trilinear + anisotropic (HD font page)
   ```
-  (and the same `font.hd` lines for `276e45a35bc0ecea`). `fmt=21` is
-  `D3DFMT_A8R8G8B8`.
+  (and the same `font.hd` lines for `276e45a35bc0ecea` with `[font page]`).
+  `fmt=21` is `D3DFMT_A8R8G8B8`. With the `.pad.dds` renamed away, the same
+  run logged `[font page]` and loaded both pages with `levels=11`.
 - **What was visually checked:** intro, legal, title, book menu, LOAD GAME,
-  SOUND OPTIONS and OPTIONS rendered in the isolated run with no crash. A 4×
-  nearest-neighbour crop of the legal text at 1080p shows both before and after
-  to be clean; the after image is slightly smoother (less block/alias noise).
-  That is expected because the old page was already high-resolution before
-  minification. A 1440p/4K and in-motion check is listed under Known gaps.
-- **Rollback:** replace the two `_hd\*.dds` files with the old DXT5 pages (or
-  delete them) and use hook v0.12; the hook only switches mip count for those
-  two hashes, so other HD textures are unaffected. `text_scale` is still
-  `1.00`; do not use the retired global glyph multiplier.
+  SOUND OPTIONS and OPTIONS rendered in isolated runs with no crash. A 4x
+  nearest-neighbour crop of the legal text at 1080p shows both before and
+  after to be clean; the after image is slightly smoother (less block/alias
+  noise). For the icon page, an offscreen 4x crop on white keycap backgrounds
+  showed dark up/down/left/right arrows on the normal page and A/B/X/Y badges
+  on the pad page. The live cooking-minigame prompt has not been re-checked
+  by eye yet; a 1440p/4K and in-motion check is listed under Known gaps.
+- **Rollback:** replace `_hd\276e...dds` and `_hd\5c33...dds` with the old DXT5
+  pages (or delete them), delete `_hd\5c33c32cec50b832.pad.dds` and use hook
+  v0.12; the hook only switches mip count for those two hashes, so other HD
+  textures are unaffected. `text_scale` is still `1.00`; do not use the
+  retired global glyph multiplier.
 
 
 ### Source art pack for AI upscaling (`_source-art\`)
@@ -863,8 +896,8 @@ signatures verified unique on the verified reference exe),
 5. Fixed-address support hooks stay skipped in compatibility mode and log
    `skip`: the audio codec hook (global codec data table address unknown on
    foreign layouts) and the action-merge/timer cleanup hooks unless their
-`2160p-4k:3840:2160:100`. Results 1.5 development (2026-12-31, launcher v1.0
-+ hook v0.13) and historical 1.3 results (2026-12-29, launcher v0.9 + hook
+`2160p-4k:3840:2160:100`. Results 1.5 development (2026-12-31 final build, launcher v1.0
++ hook v0.14) and historical 1.3 results (2026-12-29, launcher v0.9 + hook
 v0.12), isolated copies on `E:`:
 
 - **1.5, 2007 PC no-CD variant `93b29ac6...` (50/50):** all four PASS (35 ok, 0
@@ -1008,7 +1041,7 @@ toggle **"Large text at 1440p (2×; 1× at 1080p)"** (`text_scale`) was removed
 in **v0.6b**: 2× glyphs overflowed and clipped the fixed 1× menu text boxes,
 so the launcher now has 14 checkboxes (rows 21 px apart starting at y=172,
 nothing clipped) and always writes `text_scale=1.00`. The launcher reads *and
-writes back* `hq_audio`, `pad_cam_speed` and `text_scale` so saving from the
+writes back* `hq_audio`, `pad_cam_speed`, `pad_cam_invert_x` and `text_scale` so saving from the
 GUI no longer drops those keys. Rendered and checked offscreen with
 `REMYMASTER_UI_DUMP` (v0.6 dump had 15 checkboxes; v0.6b has 14). Older builds
 are kept in `backup\builds\` (`2026-12-26_launcher_v05_adv_hook\`,
@@ -1234,15 +1267,18 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
   extracted DPC bitmaps (all upscaled in `upscaled\` / `upscaled\text\`) remain
   available, and the 3D dining-room backdrop behind the menu is part of the 3D
   world textures, already in `_hd\`.
-- **Text — HD Path A is active since 1.4/1.5; visual acceptance is still by eye.**
+- **Text - HD Path A is active since 1.4/1.5; visual acceptance is still by eye.**
   The two bitmap-font pages (hashes `276e45a35bc0ecea`, `5c33c32cec50b832`) are
-  now uncompressed 1024×1024 A8R8G8B8 `_hd\` overrides (RGB = white, alpha =
-  glyph coverage, 11 mip levels); the hook asks D3DX for the full chain (the
-  engine asks for one level) and forces trilinear/anisotropic sampling on the
-  font stage. Layout, glyph positions and `text_scale=1.00` are unchanged. Log
-  proof: `ok font.hd ... 1024x1024 fmt=21 levels=11` and `ok font.sampler stage
-  0 -> trilinear + anisotropic`. At 1080p the static before/after difference is
-  subtle; check 1440p+ and motion by eye.
+  uncompressed 1024x1024 A8R8G8B8 `_hd\` overrides with 11 mip levels; the
+  hook asks D3DX for the full chain (the engine asks for one level) and forces
+  trilinear/anisotropic sampling on the font stage. `276e...` is RGB=white +
+  coverage alpha; `5c33...` keeps the real artwork RGB so the dark arrow-key
+  icons are visible inside the white keycaps (v0.14 fix), and
+  `5c33c32cec50b832.pad.dds` supplies A/B/X/Y badges when a pad is connected at
+  font-page load. Layout, glyph positions and `text_scale=1.00` are unchanged.
+  Log proof: `ok font.hd ... 1024x1024 fmt=21 levels=11` and `ok font.sampler
+  stage 0 -> trilinear + anisotropic`. At 1080p the static before/after
+  difference is subtle; check 1440p+, motion and the live minigame by eye.
 - **Done in 1.3/1.5 development:** cursor auto-hide (`cursor_autohide`, site
   `cursor.auto_hide` at `0x254711`), FPS-counter scaling + dark backdrop,
   launcher quality presets, profile reset, the display-scaling warning,
@@ -1427,7 +1463,7 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   assets/remymaster-art.png original 256x256 Remy art (1024x1024 HD in remymaster-art-hd.png)
   _hd\                      HD 3D texture pack (326 DDS, pure-AI v4, 41.8 MB)
   _hd_2d\                   HD 2D/UI pack (6 DDS, dialog-gated, 43.1 MB)
-  build/                    1.5 development: RemyMaster.exe (v1.0), remymaster.dll (v0.13), RemyMaster-Doctor.exe (v1.5)
+  build/                    1.5 development: RemyMaster.exe (v1.0), remymaster.dll (v0.14), RemyMaster-Doctor.exe (v1.5)
                             public 1.2 package: v0.8 / v0.11 / v1.2
 
 Developer-only folders (kept locally, excluded by .gitignore):
@@ -1459,8 +1495,8 @@ lookup file is missing.
 **Status notes:**
 - In-game audio remaster: **enabled & verified** (log: `ok audio.hq codec hook installed`); scope = declip + DC removal + loudness normalisation on the 32 kHz/28 kHz ADPCM source (sample-rate/lossless upgrade is out of reach of this source). Off with `hq_audio=0`.
 - `run_unfocused` alt-tab fix: user-verified working.
-- Gamepad right-stick camera: boosted (`pad_cam_speed=3`).
-- Advanced settings (`vsync`, `aniso`, `fps_counter`): implemented and deployed. Hook v0.12 added resolution-relative sizing and a 60% black backdrop to the FPS counter; first-frame dumps at 1080p, 1440p and 4K show it correctly, but **legibility in motion and the VSync toggle are still unconfirmed by eye**. Hook v0.13 fixes the invalid `MIPFILTER=ANISOTROPIC` call (mip chains now survive) and adds HD text Path A; `aniso` itself still defaults on.
+- Gamepad right-stick camera: v0.14 fixes the reversed horizontal turn (`pad_cam_invert_x=1`) and applies the `pad_cam_speed` multiply at the camera-action level (full tilt ~3x stock at 3.0). Verified with a test-only stick simulator (`pad.cam ... src=5 pad=0.488 -> 1.465`); real-stick feel is still to confirm by hand.
+- Advanced settings (`vsync`, `aniso`, `fps_counter`): implemented and deployed. Hook v0.12 added resolution-relative sizing and a 60% black backdrop to the FPS counter; first-frame dumps at 1080p, 1440p and 4K show it correctly, but **legibility in motion and the VSync toggle are still unconfirmed by eye**. Hook v0.13 fixed the invalid `MIPFILTER=ANISOTROPIC` call (mip chains now survive) and added HD text Path A; hook v0.14 fixed the blank arrow key icons, added the gamepad A/B/X/Y prompt variant and corrected/re-scaled the pad camera; `aniso` itself still defaults on.
 - Cursor auto-hide (`cursor_autohide`, hook v0.12, 1.3 development, carried into 1.5): patch applies on both verified builds (`ok cursor.auto_hide rva 0x254711 (9 bytes)`, matrix 4/4 each); **menu/gameplay behaviour with the hidden OS cursor is not yet confirmed by eye**.
 - Launcher v1.0 (1.5 development; same UI as v0.9): presets, Reset profile and the display-scaling warning were checked with windowless UI dumps at 100% and simulated 150% scaling; the stability matrix launches through the launcher and clicks Play at `(154, 677)` at all four profiles.
 - Cutscene HD proxy v0.7: deployed and confirmed in game by the user after the 5 intro logos and `01INT` ("literally so good"); full 26-clip AI batch finished 2026-12-26 18:27 — 38,197 of 38,197 frames on disk (7.11 GB), every clip matches its BIK frame count (`tools\verify_cutscenes.py`, `_cutscenes\_pipeline.log` ends `=== pipeline done ok=True`).
