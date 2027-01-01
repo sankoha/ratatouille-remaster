@@ -458,7 +458,7 @@ static bool save_build_report(std::string& err, std::string& out_path) {
     OSVERSIONINFOA os{}; os.dwOSVersionInfoSize = sizeof(os); GetVersionExA(&os);
     fprintf(f, "RemyMaster build report (launcher)\n");
     fprintf(f, "Generated: %04d-%02d-%02d %02d:%02d:%02d (local time)\n", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
-    fprintf(f, "Launcher:  RemyMaster.exe v1.0 (RemyMaster 1.5) (%llu bytes, sha256 %s)\n", self_size, self_sha);
+    fprintf(f, "Launcher:  RemyMaster.exe v1.0 (RemyMaster 1.4) (%llu bytes, sha256 %s)\n", self_size, self_sha);
     fprintf(f, "System:    Windows %lu.%lu build %lu  |  desktop %dx%d\n", os.dwMajorVersion, os.dwMinorVersion, os.dwBuildNumber, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
     fprintf(f, "Suite dir: %s\n", g_dir.c_str());
     fprintf(f, "Game dir:  %s\n", g_game_dir.c_str());

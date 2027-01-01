@@ -5,10 +5,10 @@
 # writes a SHA-256 manifest. Nothing is uploaded automatically.
 #
 # Example:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_release.ps1 -Version 1.5
-#   ... -Version 1.5 -RunMatrix -KeepStage        # also run the 4-profile matrix
-#   ... -Version 1.5 -SkipRar                     # stage + manifest only (dry run)
-#   ... -Version 1.5 -WithCutscenes -CutscenesSource G:\Games\Ratatouille\_cutscenes
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_release.ps1 -Version 1.4
+#   ... -Version 1.4 -RunMatrix -KeepStage        # also run the 4-profile matrix
+#   ... -Version 1.4 -SkipRar                     # stage + manifest only (dry run)
+#   ... -Version 1.4 -WithCutscenes -CutscenesSource G:\Games\Ratatouille\_cutscenes
 #                                                 # Core + the optional HD cutscene frames
 #
 # The staging list is the 1.2 release list plus the docs mirror: the three
@@ -112,7 +112,7 @@ foreach ($f in 'RemyMaster.exe', 'remymaster.dll', 'RemyMaster-Doctor.exe') {
 # shipped default config + launcher art + bink settings
 Copy-Checked (Join-Path $RepoRoot 'packaging\remymaster.ini') (Join-Path $stage 'remymaster.ini')
 Copy-Checked (Join-Path $RepoRoot 'assets\remymaster-art-hd.png') (Join-Path $stage 'remymaster-art.png')
-@('[bink]', 'scale=4', 'use_frames=1', 'prefetch=1', 'prefetch_ahead=4') |
+@('[bink]', 'scale=4', 'use_frames=1', 'prefetch=1', 'prefetch_ahead=6', 'prefetch_threads=3') |
     Set-Content -LiteralPath (Join-Path $stage 'remymaster-bink.ini') -Encoding ASCII
 
 # player docs and helpers
@@ -143,14 +143,14 @@ Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'docs\gallery') -File | ForEach-
     Copy-Checked $_.FullName (Join-Path $stageDocs 'gallery')
 }
 
-# Bink proxy (from src\binkw32\build_binkproxy_v07.bat): the copy in the live
+# Bink proxy (from src\binkw32\build_binkproxy_v10.bat): the copy in the live
 # Rat folder is the proxy when the original Bink DLL was backed up as
 # binkw32_orig.dll. Refuse anything that does not carry the proxy markers.
 $proxy = Join-Path $GameSource 'Rat\binkw32.dll'
 if (-not (Test-Path -LiteralPath $proxy)) { Fail "Bink proxy not found at $proxy" }
 $marker = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($proxy))
 if (($marker -notmatch 'remymaster-bink\.ini') -or ($marker -notmatch 'remy bink proxy')) {
-    Fail "Rat\binkw32.dll at $GameSource is not the RemyMaster Bink proxy (markers missing). Install the proxy first or build src\binkw32\build_binkproxy_v07.bat."
+    Fail "Rat\binkw32.dll at $GameSource is not the RemyMaster Bink proxy (markers missing). Install the proxy first or build src\binkw32\build_binkproxy_v10.bat."
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $stage '_bink_proxy') | Out-Null
 Copy-Checked $proxy (Join-Path $stage '_bink_proxy\binkw32.dll')

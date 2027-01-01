@@ -1,8 +1,8 @@
-# RemyMaster — Installation Guide (1.5 development build)
+# RemyMaster — Installation Guide (1.4 build)
 
 **Short version:** download the Core archive from the [Releases page](https://github.com/sankoha/ratatouille-remaster/releases/latest), extract it into your Ratatouille game folder, run **`install.bat`** once, then start the game with **`RemyMaster.exe`**. That's the whole install. Everything below is extra detail.
 
-> **Which version is this?** The public download is **1.2 "Verified Builds"** (`RemyMaster-1.2-Core.rar`, launcher v0.8, hook v0.11, Doctor v1.2). **1.5 is in development** (launcher v1.0, hook v0.14, Doctor v1.5; it folds in the 1.3 launcher/hook polish, the 1.4 HD text work and the hook v0.14 coloured key-prompt/gamepad fixes) and is not published yet; this guide describes the 1.5 build in the repository branch. Until 1.5 is released, the 1.2 package and its in-archive guide are what you get from the Releases page — differences are marked below.
+> **Which version is this?** The public download is **1.2 "Verified Builds"** (`RemyMaster-1.2-Core.rar`, launcher v0.8, hook v0.11, Doctor v1.2). **1.4 is the current version** (launcher v1.0, hook v0.14, cutscene proxy v0.10, Doctor v1.4; it folds in the 1.3 launcher/hook polish, the HD text work, the hook v0.14 coloured key-prompt/gamepad fixes and the proxy v0.10 cutscene stutter fix), tagged in the repository; **the 1.4 package has not been uploaded yet**. Until it is, the 1.2 package and its in-archive guide are what you get from the Releases page — differences are marked below.
 
 ---
 
@@ -27,7 +27,7 @@ Nothing is ever written over unexpected bytes: untested builds fall back to vani
 
 | File | Size | Do I need it? | What is in it |
 |---|---|---|---|
-| **`RemyMaster-1.2-Core.rar`** (public 1.2 release; the 1.5 archive name and size will be announced with its release; the repo's `tools\make_release.ps1 -WithCutscenes` can also add the optional generated HD cutscene frames) | ~111 MB | **Yes** | Launcher, runtime hook, Doctor tool, HD textures, HD 2D/UI images, remastered music and dialogue, cutscene support, and the install/repair/uninstall helpers. |
+| **`RemyMaster-1.2-Core.rar`** (public 1.2 release; the 1.4 archive name and size will be announced with its release; the repo's `tools\make_release.ps1 -WithCutscenes` can also add the optional generated HD cutscene frames) | ~111 MB | **Yes** | Launcher, runtime hook, Doctor tool, HD textures, HD 2D/UI images, remastered music and dialogue, cutscene support, and the install/repair/uninstall helpers. |
 | **`RemyMaster-1.0-HD-Cutscenes.part1.rar` … `part4.rar`** | ~7.1 GB total | **Optional** | All 26 cutscenes upscaled to 2048 px. Unchanged since 1.0 — download from the [v1.0 release page](https://github.com/sankoha/ratatouille-remaster/releases/tag/v1.0). |
 
 The Core download is a complete remaster on its own. The HD-cutscene pack is a bonus for people who want sharper movies. Skip it and the game plays its original cutscene videos.
@@ -45,7 +45,7 @@ Inside it you should see the `Rat\` and `LIBPC_Common\` folders.
 
 ### Step 2 — Extract Core into it
 
-Right-click the Core archive (`RemyMaster-1.2-Core.rar` today, `RemyMaster-1.5-Core.rar` once 1.5 is released) → **Extract to...** → pick your game folder. Click **Yes** when Windows asks to merge folders.
+Right-click the Core archive (`RemyMaster-1.2-Core.rar` today, `RemyMaster-1.4-Core.rar` once 1.4 is published) → **Extract to...** → pick your game folder. Click **Yes** when Windows asks to merge folders.
 
 When you are done, the folder looks like this:
 
@@ -80,14 +80,14 @@ Double-click **`install.bat`** in the game folder. It checks the files, saves yo
 
 Double-click **`RemyMaster.exe`** and press **Play Ratatouille**.
 
-- The first start writes `remymaster.log` next to `RemyMaster.exe`. On either verified 2007 PC executable, a healthy launch ends with `done: 35 ok, 0 failed` and `READY` in 1.5/1.3 (34 ok in 1.2, which had 49 sites).
+- The first start writes `remymaster.log` next to `RemyMaster.exe`. On either verified 2007 PC executable, a healthy launch ends with `done: 35 ok, 0 failed` and `READY` in 1.4/1.3 (34 ok in 1.2, which had 49 sites).
 - The status card in the launcher shows your build result:
-  - **Green** — verified build: `2007 PC no-CD variant (50/50 sites)` or `2007 PC original disc (49/50 sites)` in 1.5/1.3 (49/49 and 48/49 in 1.2). Full remaster.
+  - **Green** — verified build: `2007 PC no-CD variant (50/50 sites)` or `2007 PC original disc (49/50 sites)` in 1.4/1.3 (49/49 and 48/49 in 1.2). Full remaster.
   - **Amber** — unknown file with the same 50-site layout; normal mode. Not yet seen on a real file.
   - **Red** — unknown layout; the game runs in vanilla safe mode until you try Compatibility mode or report the build.
   - **Used 1.1 before?** 1.1 called the no-CD file “Retail 2007 PC” and showed the original disc executable as red/unknown. 1.2 names both verified builds accurately and supports both.
 - Shipped defaults are safe on any monitor: **borderless at your desktop resolution**, FOV **100**, 165 FPS cap, HD textures, HD 2D/UI, remastered audio, FPS counter. This matches the **Balanced** quick preset.
-- **Quick presets (1.3+, in 1.5):** the strip above Play sets **Performance** (HD textures, far view and anisotropic off; uncapped, no FPS limit, VSync off), **Balanced** (the defaults above) or **Quality** (HD textures, far view and anisotropic on; uncapped, no FPS limit, VSync on). The active preset is highlighted; press Play or Save settings to keep it.
+- **Quick presets (1.3+, in 1.4):** the strip above Play sets **Performance** (HD textures, far view and anisotropic off; uncapped, no FPS limit, VSync off), **Balanced** (the defaults above) or **Quality** (HD textures, far view and anisotropic on; uncapped, no FPS limit, VSync on). The active preset is highlighted; press Play or Save settings to keep it.
 - **Reset profile (1.3+):** restores every launcher option to the shipped defaults and saves `remymaster.ini`.
 - **4K (3840 × 2160) owners:** if `Desktop (auto)` does not fill the screen, the Display card shows a red **Windows display scaling** warning with the real panel size — click it to switch to the full panel. You can also pick the **3840 × 2160 (4K)** preset. Keep FOV at 100. If your panel is 60 Hz, tick **VSync** or choose a 60 FPS cap.
 - **21:9 ultrawide owners:** set Resolution to **3440 × 1440** and FOV to **112**.
@@ -119,14 +119,14 @@ Good to know:
 - [ ] Pressing Play starts the game borderless at your desktop resolution (or your chosen resolution).
 - [ ] Textures, menu images and music sound upgraded.
 - [ ] (If installed) the intro movies look sharp.
-- [ ] `remymaster.log` ends with `done: 35 ok, 0 failed` and `READY` (1.5/1.3; `34 ok` in 1.2).
+- [ ] `remymaster.log` ends with `done: 35 ok, 0 failed` and `READY` (1.4/1.3; `34 ok` in 1.2).
 
 ## 7. Something looks off? Quick fixes
 
 | Problem | Try this |
 |---|---|
 | Textures still look original | Make sure `_hd\` and `_hd_2d\` sit next to `RemyMaster.exe`, and that **HD texture pack** is ticked in the launcher. |
-| Text looks small or soft | The font keeps the game's original size and layout (`text_scale=1.00`); there is no large-text mode. The 1.5 development build adds HD text Path A for the two main font pages (uncompressed 1024x1024 A8R8G8B8 atlases with an 11-level mip chain and forced trilinear sampling on the font stage; check the log for `ok font.hd ... levels=11`). The public 1.2 package still uses the original font pages. Blur/softness at 1440p+ is worth a by-eye check and a bug report. |
+| Text looks small or soft | The font keeps the game's original size and layout (`text_scale=1.00`); there is no large-text mode. The 1.4 build adds HD text Path A for the two main font pages (uncompressed 1024x1024 A8R8G8B8 atlases with an 11-level mip chain and forced trilinear sampling on the font stage; check the log for `ok font.hd ... levels=11`). The public 1.2 package still uses the original font pages. Blur/softness at 1440p+ is worth a by-eye check and a bug report. |
 | Launcher says “Build: unknown layout” | Your `overlay.exe` is not one of the two verified 2007 PC files, so the game runs in vanilla safe mode. Tick **Compatibility mode (untested builds)** to try signature relocation, and share a build report. |
 | “Please insert the Disney/Pixar Ratatouille Game Disc” | You are running unpatched vanilla: either the game was started directly (`Rat\overlay.exe`), or your `overlay.exe` is an unknown build in safe mode. Start with **RemyMaster.exe**; if the status card is red, tick **Compatibility mode (untested builds)** or share a build report. |
 | Log says `WARNING unknown build layout` | Same as above — vanilla safe mode, nothing was changed. |
@@ -161,8 +161,8 @@ Good to know:
 - **4K / 2160p monitor or TV?** Yes — pick **3840 × 2160 (4K)** and FOV **100** in the launcher if `Desktop (auto)` picks a smaller size.
 - **16:9 or 1080p screen?** Works straight away. The default is your desktop resolution with FOV 100; you can also pick 1920×1080 or 2560×1440.
 - **21:9 ultrawide?** Pick 3440×1440 and FOV 112 in the launcher.
-- **Can I use a controller?** Yes — gamepad A confirms at boot and jumps in game, and the rest uses the game's native controller mapping. In the 1.5 development build the cooking-minigame prompts show A/B/X/Y logos when a pad is connected at startup, and the right-stick camera turns the right way at the boosted `pad_cam_speed=3` rate (`pad_cam_invert_x=1`); the public 1.2 release still has the stock camera and arrow prompts.
-- **Is the text HD / can I make the text bigger?** In 1.5 development the two main bitmap-font pages are replaced by uncompressed 1024x1024 A8R8G8B8 atlases with a full 11-level mip chain (HD text Path A), with trilinear/anisotropic sampling forced on the font stage; the icon page keeps the original dark arrow-key artwork (not white-washed) and a gamepad variant with A/B/X/Y prompt badges loads when a pad is connected at startup; size and layout stay exactly original (the public 1.2 package still has the original pages). There is still no large-text mode that reflows menu boxes, and `text_scale` must stay `1.00` — values above 1 scale glyphs without reflowing and menus clip. Remaining small 2D/UI art is listed in `ROADMAP.md`.
+- **Can I use a controller?** Yes — gamepad A confirms at boot and jumps in game, and the rest uses the game's native controller mapping. In the 1.4 build the cooking-minigame prompts show A/B/X/Y logos when a pad is connected at startup, and the right-stick camera turns the right way at the boosted `pad_cam_speed=3` rate (`pad_cam_invert_x=1`); the public 1.2 release still has the stock camera and arrow prompts.
+- **Is the text HD / can I make the text bigger?** In 1.4 the two main bitmap-font pages are replaced by uncompressed 1024x1024 A8R8G8B8 atlases with a full 11-level mip chain (HD text Path A), with trilinear/anisotropic sampling forced on the font stage; the icon page keeps the original dark arrow-key artwork (not white-washed) and a gamepad variant with A/B/X/Y prompt badges loads when a pad is connected at startup; size and layout stay exactly original (the public 1.2 package still has the original pages). There is still no large-text mode that reflows menu boxes, and `text_scale` must stay `1.00` — values above 1 scale glyphs without reflowing and menus clip. Remaining small 2D/UI art is listed in `ROADMAP.md`.
 - **Does it work with a non-English copy?** Only the two verified 2007 PC executables are fully verified. Other localisations start in vanilla safe mode; see [docs/LOCALISATION.md](docs/LOCALISATION.md) for what is known and how to report one.
 - **Where can I see screenshots?** [docs/GALLERY.md](docs/GALLERY.md) in the repository.
 - **Where is the full technical manual?** `MANUAL.md` is in this package (`docs/MANUAL.md` in the GitHub repository). The tested-builds table is in `docs/TESTED-BUILDS.md`.

@@ -13,9 +13,9 @@ import sys
 
 VERIFIED = {
     "93b29ac6df5f12a1c2af894cb2b44fe037d39e26c7fa08a50137410d4d943a47":
-        "2007 PC no-CD variant (verified, 50/50 sites in 1.5; 49/49 in 1.2; 4/4 stability profiles)",
+        "2007 PC no-CD variant (verified, 50/50 sites in 1.4; 49/49 in 1.2; 4/4 stability profiles)",
     "62488a0178be255bb15e37d2d88c90746b0f6602ddccd3340575e0728437ca73":
-        "2007 PC original disc (verified, 49/50 sites in 1.5; 48/49 in 1.2; 4/4 stability profiles)",
+        "2007 PC original disc (verified, 49/50 sites in 1.4; 48/49 in 1.2; 4/4 stability profiles)",
 }
 
 

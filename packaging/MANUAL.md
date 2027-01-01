@@ -9,23 +9,24 @@ Our own remaster tooling for the 2007 Asobo/THQ PC release of Ratatouille
 (`overlay.exe`, the PS2-style game: farm → stream → … → kitchen).
 Built from scratch in this folder.
 
-**Development: 1.5 (not released) — launcher v1.0 + hook DLL v0.14 +
-`RemyMaster-Doctor.exe` v1.5.** 1.5 folds in the 1.3 launcher/hook polish and
-the 1.4 HD text work, and adds a sampler mip-filter fix. It brings QUICK
-PRESETS, **Reset profile**, a Windows display-scaling warning, cursor
-auto-hide (`cursor_autohide=1`, site `cursor.auto_hide` at RVA `0x254711`),
-a scaled FPS overlay with a dark backdrop, HD text Path A (uncompressed
-A8R8G8B8 font atlases with a full 11-level mip chain and forced
-trilinear/anisotropic sampling on the font stage), the fixed coloured key
-icon page with a gamepad A/B/X/Y prompt variant and a corrected/re-scaled
-gamepad camera (hook v0.14), `tools\make_release.ps1`
-(with optional `-WithCutscenes`), the gallery / cutscene-supply / localisation
-/ ideas docs and `tools\build_font_atlas.py`. Both verified builds still have
-**50 patch sites** and log `done: 35 ok, 0 failed` (no-CD 50/50, original disc
-49/50). Stability matrix 4/4 PASS on both verified builds for 1.5 (2026-12-31,
-isolated copies). **1.5 has not been published**: the full play-through, the
-remaining HD 2D/UI art and the 21:9 HUD layout are still open (see
-`ROADMAP.md`).
+**Current: 1.4 (tagged in the repository; public package not uploaded yet) —
+launcher v1.0 + hook DLL v0.14 + HD cutscene proxy v0.10 +
+`RemyMaster-Doctor.exe` v1.4.** 1.4 folds in the 1.3 launcher/hook polish and
+the HD text work, and adds a sampler mip-filter fix and the cutscene proxy
+v0.10 (raw-JPEG prefetch ring + WIC decode). It brings QUICK PRESETS, **Reset
+profile**, a Windows display-scaling warning, cursor auto-hide
+(`cursor_autohide=1`, site `cursor.auto_hide` at RVA `0x254711`), a scaled FPS
+overlay with a dark backdrop, HD text Path A (uncompressed A8R8G8B8 font
+atlases with a full 11-level mip chain and forced trilinear/anisotropic
+sampling on the font stage), the fixed coloured key icon page with a gamepad
+A/B/X/Y prompt variant and a corrected/re-scaled gamepad camera (hook v0.14),
+`tools\make_release.ps1` (with optional `-WithCutscenes`), the gallery /
+cutscene-supply / localisation / ideas docs and `tools\build_font_atlas.py`.
+Both verified builds still have **50 patch sites** and log `done: 35 ok, 0
+failed` (no-CD 50/50, original disc 49/50). Stability matrix 4/4 PASS on both
+verified builds (2026-12-31, isolated copies, hook v0.14). **The 1.4 package
+has not been uploaded yet**: the full play-through, the remaining HD 2D/UI art
+and the 21:9 HUD layout are still open (see `ROADMAP.md`).
 
 **Public release: 1.2 "Verified Builds" — 2026-12-28.** Launcher **v0.8** +
 hook DLL **v0.11** + `RemyMaster-Doctor.exe` v1.2. Both 2007 PC executables
@@ -43,7 +44,7 @@ installer helpers (`install.bat` repair, `cutscenes.bat`, `uninstall.bat`),
 `tools\stability_matrix.ps1`, D3D9 device hooks + dialog-gated runtime 2D/UI
 bitmap overrides, 4× HD textures = our pure-AI v4 pack (326 DDS, cut-out fix)
 + `_hd_2d\` (6 AI-upscaled 2D bitmaps), all 26 cutscenes restored and
-AI-upscaled (38,197 frames, Bink proxy v0.7), audio remaster, 4K UHD
+AI-upscaled (38,197 frames; Bink proxy v0.10 in 1.4, v0.7 in 1.2), audio remaster, 4K UHD
 (3840×2160) / 3440×1440 ultrawide / 165 fps support, in-game modern toggles.
 
 **Player releases:** the public release is 1.2
@@ -92,10 +93,10 @@ are listed in the release manifest):
 
 | File | Size | What it is |
 |---|---|---|
-| `RemyMaster-1.2-Core.rar` (public release; **1.5 is not published yet**) | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.8, hook `remymaster.dll` v0.11, `RemyMaster-Doctor.exe` v1.2, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `TESTED-BUILDS.md`, `CHANGELOG.md`, `ROADMAP.md`, `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
-| `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (v1.0 release page; unchanged) | ~7.64 GB total (3 x 1.86 GiB + 1.55 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
+| `RemyMaster-1.2-Core.rar` (public release; **1.4 package not uploaded yet**) | ~112 MB | **Required.** Launcher `RemyMaster.exe` v0.8, hook `remymaster.dll` v0.11, `RemyMaster-Doctor.exe` v1.2, default `remymaster.ini` (desktop resolution, FOV 100, 165 fps limit), launcher art, `README.md`, `INSTALL.md`, `INSTALL.txt`, `MANUAL.md` (this file), `TESTED-BUILDS.md`, `CHANGELOG.md`, `ROADMAP.md`, `install.bat`, `cutscenes.bat`, `uninstall.bat`, `_hd\` (326 DDS), `_hd_2d\` (6 DDS), `_extras\audio_hq\` (288 WAV + `audio_hq.dat`), `_bink_proxy\binkw32.dll` (HD-cutscene proxy v0.7). Extracts to ~436 MB. |
+| `RemyMaster-1.0-HD-Cutscenes.part1.rar` .. `part4.rar` (v1.0 release page; unchanged) | ~7.64 GB total (3 x 1.86 GiB + 1.45 GiB) | **Optional.** All 38,197 AI-upscaled cutscene frames (`_cutscenes\<CLIP>\fNNNNN.jpg`, 2048 px wide, JPEG q92). Needs all four parts. Skip it and the game still plays its original cutscene video. |
 
-> **Supported PC builds (1.2 public / 1.5 development).** Two 2007 PC
+> **Supported PC builds (1.2 public / 1.4).** Two 2007 PC
 > executables are verified, both `Rat\overlay.exe`, 4,339,232 bytes,
 > `SizeOfImage 0x45E000`. 1.3+ adds one site (`cursor.auto_hide`), so the
 > tables below show **50 patch sites** (1.2: 49):
@@ -150,19 +151,19 @@ test suites exist only in the developer's folder.
 ```
 G:\Games\Ratatouille\
   RemyMaster.exe          launcher + settings GUI   <- double-click this
-  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.5 in 1.5; v1.3 in 1.3; v1.2 in 1.2)
+  RemyMaster-Doctor.exe   build fingerprint + installation report (v1.4 in 1.4; v1.3 in 1.3; v1.2 in 1.2)
   remymaster.dll          runtime hook (x86, injected by the launcher)
   remymaster.ini          settings (the launcher writes it; editable by hand)
   remymaster.log          written by the hook on every launch
-  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.5 in 1.5; v1.3 in 1.3; v1.2 in 1.2)
+  RemyMaster-diagnostics.txt  build report saved by the launcher/Doctor (v1.4 in 1.4; v1.3 in 1.3; v1.2 in 1.2)
   install.bat             install / repair helper
   cutscenes.bat           HD cutscene helper (/on, /off, /status)
   uninstall.bat           clean removal helper (v1.1)
-  remymaster-bink.ini     HD cutscene proxy settings (scale=4 use_frames=1 prefetch=1 prefetch_ahead=4)
+  remymaster-bink.ini     HD cutscene proxy settings (scale=4 use_frames=1 prefetch=1 prefetch_ahead=6 prefetch_threads=3)
   REMYMASTER_README.md
   remymaster-art.png      1024x1024 Remy art for the launcher medallion
   Rat\                    the game itself (overlay.exe + DATAS/RTC/WORLD/MUSIC/VIDEOS/…)
-  Rat\binkw32.dll         our Bink proxy (v0.7): serves the HD cutscene frames
+  Rat\binkw32.dll         our Bink proxy (v0.10 in 1.4, v0.7 in 1.2): serves the HD cutscene frames
   Rat\binkw32_orig.dll    untouched original Bink DLL (kept as fallback/reference)
   _hd\                    HD texture pack: our pure-AI v4 pack, 326 DXT1/DXT5 DDS,
                           41.8 MB (identical to _extras\hd_v4_ai_baseline)
@@ -210,7 +211,7 @@ done: 35 ok, 0 failed
 READY
 ```
 
-(1.5 development: hook v0.14 + launcher v1.0, 35 with `cursor.auto_hide`, the
+(1.4: hook v0.14 + launcher v1.0, 35 with `cursor.auto_hide`, the
 anisotropic sampler, FPS overlay and audio hooks; 34 in 1.2 with hook v0.11 +
 launcher v0.8 and no `cursor.auto_hide`; minus one each when
 `aniso=0`/`fps_counter=0`/`cursor_autohide=0`. The dormant text-scale hooks
@@ -591,9 +592,9 @@ them with the engine's own 2D code.
   `hd_textures=0`, and the log lists `info  HD texture pack enabled  <dir>`
   plus up to 60 `info  tex.hd  <hash> -> <bytes> (was <bytes>)` lines.
 
-### HD text - Path A (hook v0.13, corrected in v0.14, 1.4/1.5)
+### HD text - Path A (hook v0.13, corrected in v0.14, 1.4)
 
-**Status:** active in the 1.5 development build; log checks and an offscreen
+**Status:** active in the 1.4 build; log checks and an offscreen
 glyph crop pass for the arrow page and the gamepad variant. By-eye review in
 the live cooking minigame, at 1440p+ and in motion is still wanted.
 
@@ -753,29 +754,64 @@ icons). They live inside packed engine bitmap blocks (not plain DDS), so they
 need the runtime bitmap dump — second drop (`05_ui_icons`); they will be added
 to `input_text\` with the same naming/return path.
 
-### HD cutscenes (Bink proxy v0.7)
+### HD cutscenes (Bink proxy v0.10 in 1.4; v0.7 in 1.2)
 
 - **Real movies restored.** The install shipped 156-byte stubs in
   `Rat\VIDEOS\NTSC\`; the 26 genuine Bink files were copied in from the
   second disc (394.5 MB, 38,197 frames; stubs kept in
   `_extras\videos_stubs_backup\`). They play through the untouched original
   Bink decoder with native timing, audio and framing.
-- **Proxy:** `Rat\binkw32.dll` (v0.7, 134,144 B, SHA-256 `71706B99…`, built
-  from our own `binkw32` proxy source, archived under
-  `backup\builds\2026-12-26_binkproxy_v07\`) exports the 15 `_Bink*@N`
-  functions `overlay.exe` imports and loads the real decoder from
-  `Rat\binkw32_orig.dll`. `BinkOpen` reports a `scale=4` surface (e.g.
-  512×384 → 2048×1536) and the RGB copy serves AI-upscaled frames from
-  `_cutscenes\<CLIP>\fNNNNN.jpg` (JPEG q92, 2048 px wide) through GDI+; any
-  missing frame falls back to the native bilinear frame, audio and frame
-  pacing stay with the original decoder. Settings live in
-  `remymaster-bink.ini`: `[bink] scale=4 use_frames=1 prefetch=1
-  prefetch_ahead=4`; proxy log: `%TEMP%\_binkdebug.log`.
-- **v0.7 prefetch:** a per-clip worker thread decodes the next 4 frames into
-  a 6-slot ring buffer while the game thread only `memcpy`s under a critical
-  section — first run: 900 of 904 frames served from the ring, 0.7–3.3 ms per
-  frame on the game thread, worker ~15–19 ms/frame. Confirmed in game by the
-  user ("literally so good") after the 5 intro logos and `01INT`.
+- **Proxy:** `Rat\binkw32.dll` exports the 15 `_Bink*@N` functions
+  `overlay.exe` imports and loads the real decoder from `Rat\binkw32_orig.dll`.
+  `BinkOpen` reports a `scale=4` surface (e.g. 512x384 -> 2048x1536) and the
+  RGB copy serves AI-upscaled frames from `_cutscenes\<CLIP>\fNNNNN.jpg`
+  (JPEG q92, 2048 px wide); any missing frame falls back to the native
+  bilinear frame, audio and frame pacing stay with the original decoder.
+  Settings live in `remymaster-bink.ini`: `[bink] scale=4 use_frames=1
+  prefetch=1 prefetch_ahead=6 prefetch_threads=3`; older files with
+  `prefetch_ahead=4` still work. Proxy log: `%TEMP%\_binkdebug.log`.
+  - **v0.10 (1.4, 2026-12-31):** 139,776 B, SHA-256 `1D5F852D00A72C6881A064613712A318D11C7A330E10F2B1A448AF1E50F75242`;
+    built from `src\binkw32\remy_binkw32_v10.cpp` (build script
+    `src\binkw32\build_binkproxy_v10.bat`).
+  - **v0.7 (shipped in 1.2):** 134,144 B, SHA-256 `71706B99...`; archived
+    locally under `backup\builds\2026-12-26_binkproxy_v07\`.
+- **History (v0.7 - v0.9):** v0.7 added one worker thread that decoded the
+  next 4 frames into a 6-slot ring with GDI+ while the game thread only
+  `memcpy`d: first run 900 of 904 frames served from the ring, 0.7-3.3 ms per
+  frame on the game thread, confirmed in game by the user after the 5 intro
+  logos and `01INT`. On the later full play-through that single GDI+ worker
+  averaged 33-35 ms/frame, so many frames fell back to a synchronous decode on
+  the render thread (16-53 ms stalls) - the reported stutter and black blink.
+  v0.9 (development only, never shipped) moved JPEG decode to the Windows
+  Imaging Component (WIC, ~5-7 ms/frame), added 3 prefetch workers on a
+  10-slot ring (`prefetch_ahead=6`) and a `BinkOpen` warm-up. On a full
+  `01INT` run that removed every stall, but cold first plays of `02RIVER` and
+  `VIDEO021` still had a burst of sync decodes while the workers waited on
+  slow disk reads (up to 182 ms on one serve).
+- **v0.10 prefetch (stutter/black-blink fix):**
+  - A raw-JPEG ring of 64 slots sits in front of the decoders. One I/O thread
+    reads whole frame files sequentially up to 63 frames ahead (~15-25 MB for
+    the ~200-300 KB frames, about two seconds of playback at 30 fps), so a
+    slow-disk or anti-virus burst is absorbed by the buffer instead of
+    stalling the render thread.
+  - `prefetch_threads` worker threads (default 3, range 1-4) claim frames in
+    `[FrameNum, FrameNum + prefetch_ahead)` (default ahead 6) and decode the
+    JPEG bytes from that ring in memory with WIC; GDI+ stays only as a
+    fallback. The synchronous path on the render thread also decodes from the
+    raw ring first and only falls back to a direct file decode when the bytes
+    are not there yet.
+  - `BinkOpen` waits up to 800 ms for the first ahead frames to be decoded, so
+    cold-cache / anti-virus first reads happen at cutscene open (usually hidden
+    by a fade). A decode that finishes after a seek only stores its result if
+    the slot still holds that frame.
+  - Close summary in the log: `close summary: <CLIP> served=... ring=... sync=...
+    miss=... slow>8ms=... max_serve=... ms | raw_used=... file_used=... worker
+    decoded=... avg=... ms/frame | io reads=... avg=... ms/file`; serves slower
+    than 8 ms are listed individually (first 12 per clip).
+  - Isolated harness runs on the real BIK + `_cutscenes` (2026-12-31,
+    2048x1024, 30 fps clips): full clips all served from the ring with 0 sync / 0 miss / 0 slow (>8 ms) serves: `01INT` 2,866/2,866 (33.35 ms/frame, copy avg 0.83 ms, max serve 4.16 ms), `02RIVER` 2,191/2,191 (33.39 ms/frame, copy avg 0.97 ms, max serve 6.39 ms), `13STORY` 1,383/1,383 (33.46 ms/frame, max serve 3.19 ms), `03SEWER` 2,430/2,430 (33.39 ms/frame, max serve 5.10 ms) and `VIDEO021` 3,113/3,113 (33.41 ms/frame, max serve 4.28 ms) - 11,983 frames in total, 11,959 worker decodes from the raw ring and 33 direct file fallbacks, 0 copy calls over 8 ms on the harness timing.
+    These are harness numbers; the live game feel is still to be confirmed by
+    eye (the build is staged in `G:` for that).
 - **Frame pipeline:** `cutscene_pipeline.py` → libbink `bink_dump` (PPM) →
   PNG → `realesrgan-ncnn-vulkan` (`RealESRGAN_General_x4_v3`, ×4) → JPEG q92
   into `_cutscenes\<CLIP>\fNNNNN.jpg`. All 26 clips = 38,197 frames; the
@@ -896,14 +932,14 @@ signatures verified unique on the verified reference exe),
 5. Fixed-address support hooks stay skipped in compatibility mode and log
    `skip`: the audio codec hook (global codec data table address unknown on
    foreign layouts) and the action-merge/timer cleanup hooks unless their
-`2160p-4k:3840:2160:100`. Results 1.5 development (2026-12-31 final build, launcher v1.0
+`2160p-4k:3840:2160:100`. Results 1.4 (2026-12-31 final build, launcher v1.0
 + hook v0.14) and historical 1.3 results (2026-12-29, launcher v0.9 + hook
 v0.12), isolated copies on `E:`:
 
-- **1.5, 2007 PC no-CD variant `93b29ac6...` (50/50):** all four PASS (35 ok, 0
+- **1.4, 2007 PC no-CD variant `93b29ac6...` (50/50):** all four PASS (35 ok, 0
   failed, READY, device + dump exact match); isolated copy rebuilt from the
   live game folders.
-- **1.5, 2007 PC original disc `62488a01...` (49/50):** all four PASS (35 ok,
+- **1.4, 2007 PC original disc `62488a01...` (49/50):** all four PASS (35 ok,
   0 failed, READY, device + dump exact match); same build binaries and HD
   packs, the isolated suite's `Rat\overlay.exe` swapped to the unmodified disc
   backup for this run; every run logs `ok disc.bypass3 rva 0x255015 already
@@ -915,9 +951,9 @@ v0.12), isolated copies on `E:`:
   exact match); every run logs `ok disc.bypass3 rva 0x255015 already applied
   (no change needed)` and `ok cursor.auto_hide rva 0x254711 (9 bytes)`.
 
-**Doctor tool (v1.5; v1.3 in 1.3; v1.2 in 1.2):** `RemyMaster-Doctor.exe [overlay.exe | game folder]
+**Doctor tool (v1.4; v1.3 in 1.3; v1.2 in 1.2):** `RemyMaster-Doctor.exe [overlay.exe | game folder]
 [--out <file>] [--quiet] [--no-wait]` prints a plain-text report: tool hash
-(`Doctor: RemyMaster-Doctor.exe v1.5 (build fingerprint + diagnostics)` in 1.5; v1.3 in 1.3; v1.2 in 1.2),
+(`Doctor: RemyMaster-Doctor.exe v1.4 (build fingerprint + diagnostics)` in 1.4; v1.3 in 1.3; v1.2 in 1.2),
 Windows version/desktop, suite + game dir, overlay size/SHA-256, PE header
 fields (image base, SizeOfImage, timestamp, checksum), sites at the verified
 RVA, relocatable/missing per-site list, verdict line, and an installed-files
@@ -951,7 +987,7 @@ old "retail 2007 PC" / "retail layout" wording and only one verified build.
 (never the live install), then for each profile writes `remymaster.ini`, launches
 the launcher, clicks Play, waits for `READY` + `d3d9 device: WxH`, triggers a
 back-buffer dump via `REMYMASTER_BBDUMP`, and checks `done: 35 ok, 0 failed`
-in 1.5 / 1.3 (`34 ok` in 1.2), device size and BMP header size. The profile ini now
+in 1.4 / 1.3 (`34 ok` in 1.2), device size and BMP header size. The profile ini now
 includes `cursor_autohide=1`; the Play click is at `(154, 677)` (1.3+ layout).
 Default profiles: `1080p-16x9:1920:1080:100`,
 `1440p-16x9:2560:1440:100`, `1440p-21x9:3440:1440:112`,
@@ -984,7 +1020,7 @@ Details and log excerpts in `docs/TESTED-BUILDS.md`.
 
 ### Launcher version
 
-`v1.0` (1.5 development; same controls as v0.9, version/report string bump + layout polish) — **820×862** window. Adds the **QUICK PRESETS**
+`v1.0` (1.4; same controls as v0.9, version/report string bump + layout polish) — **820×862** window. Adds the **QUICK PRESETS**
 strip (Performance / Balanced / Quality at y 608–634; active preset
 highlighted when options match), **Reset profile** next to Save, the
 **Windows display scaling** warning in the Display card, and renames the
@@ -996,12 +1032,12 @@ status text at x 556 width 240, log panel `(24, 712, 772, 136)` with
 `RemyMaster-diagnostics` link at `(100, 716, 170, 18)`, log separator y 738
 and log lines from y 744. Status messages are shorter (`Game closed. Ready
 when you are.`, `Build report saved: diagnostics.txt`); the diagnostics
-report starts `Launcher: RemyMaster.exe v1.0 (RemyMaster 1.5)` (v0.9/1.3 before the 1.5 version bump). The windowless
+report starts `Launcher: RemyMaster.exe v1.0 (RemyMaster 1.4)` (v0.9/1.3 before the 1.4 version bump). The windowless
 dump now reloads the log before painting so `docs/launcher.png` shows the
 real status panel. Verify it with `REMYMASTER_UI_DUMP` and, for the warning,
 `REMYMASTER_UI_DUMP_SCALE=150`.
 
-**v1.0 layout polish (1.5 development, 2026-12-31):** the old v0.7/v0.8
+**v1.0 layout polish (1.4, 2026-12-31):** the old v0.7/v0.8
 collision (Play button at y=588 over the bottom of the PERFORMANCE card,
 464-596) is gone because v0.9 moved Play to y=650 and put the QUICK PRESETS
 strip at y=600-642; the matrix Play click `(154, 677)` already uses that
@@ -1164,16 +1200,19 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
       rolled back; all 2D bitmaps are original for now (see Known gaps).
 - [x] Real cutscenes restored - all 26 movies in `Rat\VIDEOS\NTSC\*.BIK` are
       the genuine Bink files (the install only had 156-byte stubs).
-- [x] HD cutscenes ("HD video") - our own `Rat\binkw32.dll` proxy (v0.7) wraps
-      the original RAD decoder, asks the engine for a `scale=4` Bink surface
-      and serves AI-upscaled frames (RealESRGAN General x4 v3, 2048 px wide,
-      JPEG q92) from `_cutscenes\<CLIP>\` through GDI+; audio, timing and
-      native framing stay with the original decoder; bilinear fallback for any
-      missing frame. v0.7 adds a per-clip prefetch worker that decodes the
-      next 4 frames into a ring buffer on a background thread (game thread
-      only memcpys: ~1-3 ms/frame, ring hits ~900 of 904 in the first run;
-      worker avg ~15 ms/frame). Intro cutscenes confirmed in game by the user
-      ("look really good").
+- [x] HD cutscenes ("HD video") - our own `Rat\binkw32.dll` proxy (v0.10 in
+      1.4; v0.7 in 1.2) wraps the original RAD decoder, asks the
+      engine for a `scale=4` Bink surface and serves AI-upscaled frames
+      (RealESRGAN General x4 v3, 2048 px wide, JPEG q92) from
+      `_cutscenes\<CLIP>\`; audio, timing and native framing stay with the
+      original decoder; bilinear fallback for any missing frame. v0.7 used a
+      single GDI+ prefetch worker (4-frame ring; intro cutscenes confirmed in
+      game by the user). v0.10 adds a raw-JPEG ring (one I/O thread reading up
+      to 63 frames ahead), WIC decode (~5-7 ms/frame instead of 30-100+ ms for
+      GDI+) on 3 prefetch workers sharing a 10-slot decoded ring (ahead 6),
+      and an 800 ms open warm-up; this targets the stutter and black blink
+      seen on the full play-through (harness: 5 full clips / 11,983 frames served from the ring, 0 sync, 0 miss, 0 slow, max serve 6.39 ms; live by-eye check
+      pending on the staged `G:` build).
 - [ ] PS2 HD repaint packs — **attempted, rolled back.** 261 of 326 textures
       were matched (pHash) to the hand-painted PS2 repaints from both community
       packs and packed into `_hd_ps2\` (35.75 MB, read back and verified,
@@ -1244,18 +1283,25 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
       multiple instances, empty/banned save-name bypass.
 - [x] Pristine original backup + SHA-256 manifest + per-release build
       archives under `backup\builds\`.
-- [x] Gallery page (`docs/GALLERY.md`, 1.3 development, updated for 1.5) -
+- [x] Gallery page (`docs/GALLERY.md`, 1.3 development, updated for 1.4) -
       launcher, chef's-seal art before/after and HD samples under
       `docs/gallery/`; the full local comparison sheets stay under
       `_source-art\extras\` and are not shipped. `docs/IDEAS.md` lists the
-      clear, simple re-enhancements done in 1.5 and candidates for later.
-- [x] `tools\make_release.ps1` (1.3 development, `-WithCutscenes` in 1.5) -
+      clear, simple re-enhancements done in 1.4 and candidates for later.
+- [x] `tools\make_release.ps1` (1.3 development, `-WithCutscenes` in 1.4) -
       build, optional matrix, stage, RAR5, archive test, SHA-256 manifest;
       optional Core + generated `_cutscenes\` frames staged from
       `-CutscenesSource`, logs skipped and forbidden-file scan kept.
 
 ## Known gaps / roadmap
 
+- **Cutscene stutter / black blink (play-through finding 1): proxy v0.10 is
+  staged on `G:` for by-eye confirmation (2026-12-31).** v0.10 reads up to 63
+  raw JPEG frames ahead on an I/O thread and decodes them from memory with WIC
+  on 3 workers (10-slot ring, ahead 6, 800 ms open warm-up); harness runs on
+  the full clips show the render thread served from the ring with serves under
+  8 ms (5 full clips / 11,983 frames: 100% ring, 0 sync, 0 miss, 0 slow, max serve 6.39 ms). The black frames were not in the JPGs, so this targets
+  the playback stalls; in-game confirmation is still pending.
 - **HD 2D/UI art — main screens are covered; small sprites are still original.**
   Hook v0.9 + `_hd_2d\` replace the legal notice plate, both title logos, the
   gold menu frame, the chef-hat icon and the loading-screen farmhouse painting,
@@ -1267,7 +1313,7 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
   extracted DPC bitmaps (all upscaled in `upscaled\` / `upscaled\text\`) remain
   available, and the 3D dining-room backdrop behind the menu is part of the 3D
   world textures, already in `_hd\`.
-- **Text - HD Path A is active since 1.4/1.5; visual acceptance is still by eye.**
+- **Text - HD Path A is active since 1.4; visual acceptance is still by eye.**
   The two bitmap-font pages (hashes `276e45a35bc0ecea`, `5c33c32cec50b832`) are
   uncompressed 1024x1024 A8R8G8B8 `_hd\` overrides with 11 mip levels; the
   hook asks D3DX for the full chain (the engine asks for one level) and forces
@@ -1279,7 +1325,7 @@ not yet confirmed in game, `[ ]` not done, `[!]` blocked by missing data.
   Log proof: `ok font.hd ... 1024x1024 fmt=21 levels=11` and `ok font.sampler
   stage 0 -> trilinear + anisotropic`. At 1080p the static before/after
   difference is subtle; check 1440p+, motion and the live minigame by eye.
-- **Done in 1.3/1.5 development:** cursor auto-hide (`cursor_autohide`, site
+- **Done in 1.3/1.4:** cursor auto-hide (`cursor_autohide`, site
   `cursor.auto_hide` at `0x254711`), FPS-counter scaling + dark backdrop,
   launcher quality presets, profile reset, the display-scaling warning,
   `docs\GALLERY.md`, `docs\IDEAS.md`, HD text Path A and the sampler mip-filter
@@ -1410,9 +1456,11 @@ the hand-painted PS2 hybrid from the two community packs (offline build
 tools; the community packs themselves are not shipped in the suite). Tool
 sources are archived in `backup\builds\<date>_<name>\` together with the
 binaries they produced (`2026-12-26_v10_release\` etc.). The cutscene proxy
-is built from `src\binkw32\remy_binkw32_v07.cpp` with
-`src\binkw32\build_binkproxy_v07.bat` (MSVC x86, GDI+); the audio remaster
-scripts live in `tools\audio\`.
+(v0.10) is built from `src\binkw32\remy_binkw32_v10.cpp` with
+`src\binkw32\build_binkproxy_v10.bat` -> `build\binkw32.dll` (MSVC x86, WIC
+JPEG decode via `windowscodecs.lib`, GDI+ fallback); the v0.7-v0.9 sources and
+build bats stay in `src\binkw32\` for history; the audio remaster scripts
+live in `tools\audio\`.
 
 ## Files
 
@@ -1439,7 +1487,7 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   src/common/rm_common.h    shared SHA-256 / PE / build table / signatures / IAT helpers
   src/common/sites_table.h  generated 50-site masked signature table (49 in 1.2)
   src/doctor/main.cpp       RemyMaster-Doctor.exe: build + installation report
-  src/binkw32/              HD cutscene proxy source (remy_binkw32_v07.cpp + build bat)
+  src/binkw32/              HD cutscene proxy source (remy_binkw32_v10.cpp + build_binkproxy_v10.bat; v07/v08/v09 history)
   tools/                    recon + signature verification + backup manifest tool + launcher test
     gen_sites.py            generates src/common/sites_table.h from hook.cpp + verified exe
     stability_matrix.ps1    isolated 1080p/1440p/3440x1440/4K boot + back-buffer matrix
@@ -1463,7 +1511,7 @@ ratatouille-remaster/                 (GitHub repository - our code, tools, docs
   assets/remymaster-art.png original 256x256 Remy art (1024x1024 HD in remymaster-art-hd.png)
   _hd\                      HD 3D texture pack (326 DDS, pure-AI v4, 41.8 MB)
   _hd_2d\                   HD 2D/UI pack (6 DDS, dialog-gated, 43.1 MB)
-  build/                    1.5 development: RemyMaster.exe (v1.0), remymaster.dll (v0.14), RemyMaster-Doctor.exe (v1.5)
+  build/                    1.4: RemyMaster.exe (v1.0), remymaster.dll (v0.14), RemyMaster-Doctor.exe (v1.4)
                             public 1.2 package: v0.8 / v0.11 / v1.2
 
 Developer-only folders (kept locally, excluded by .gitignore):
@@ -1497,10 +1545,10 @@ lookup file is missing.
 - `run_unfocused` alt-tab fix: user-verified working.
 - Gamepad right-stick camera: v0.14 fixes the reversed horizontal turn (`pad_cam_invert_x=1`) and applies the `pad_cam_speed` multiply at the camera-action level (full tilt ~3x stock at 3.0). Verified with a test-only stick simulator (`pad.cam ... src=5 pad=0.488 -> 1.465`); real-stick feel is still to confirm by hand.
 - Advanced settings (`vsync`, `aniso`, `fps_counter`): implemented and deployed. Hook v0.12 added resolution-relative sizing and a 60% black backdrop to the FPS counter; first-frame dumps at 1080p, 1440p and 4K show it correctly, but **legibility in motion and the VSync toggle are still unconfirmed by eye**. Hook v0.13 fixed the invalid `MIPFILTER=ANISOTROPIC` call (mip chains now survive) and added HD text Path A; hook v0.14 fixed the blank arrow key icons, added the gamepad A/B/X/Y prompt variant and corrected/re-scaled the pad camera; `aniso` itself still defaults on.
-- Cursor auto-hide (`cursor_autohide`, hook v0.12, 1.3 development, carried into 1.5): patch applies on both verified builds (`ok cursor.auto_hide rva 0x254711 (9 bytes)`, matrix 4/4 each); **menu/gameplay behaviour with the hidden OS cursor is not yet confirmed by eye**.
-- Launcher v1.0 (1.5 development; same UI as v0.9): presets, Reset profile and the display-scaling warning were checked with windowless UI dumps at 100% and simulated 150% scaling; the stability matrix launches through the launcher and clicks Play at `(154, 677)` at all four profiles.
-- Cutscene HD proxy v0.7: deployed and confirmed in game by the user after the 5 intro logos and `01INT` ("literally so good"); full 26-clip AI batch finished 2026-12-26 18:27 — 38,197 of 38,197 frames on disk (7.11 GB), every clip matches its BIK frame count (`tools\verify_cutscenes.py`, `_cutscenes\_pipeline.log` ends `=== pipeline done ok=True`).
-- Text scale: the experimental 2× mode is **retired**; launcher v0.6b+ always writes `text_scale=1.00` (and v0.9 **Reset profile** restores 1.00 too). Keep it at 1.00 — values above 1 scale glyphs without reflowing the fixed menu boxes and menus clip. Text stays the original bitmap font at 1× layout; the HD/crisp improvement since 1.5 is **Path A**: uncompressed A8R8G8B8 font atlases with an 11-level mip chain and forced trilinear/anisotropic sampling on the font stage (see "HD text - Path A").
+- Cursor auto-hide (`cursor_autohide`, hook v0.12, 1.3 development, carried into 1.4): patch applies on both verified builds (`ok cursor.auto_hide rva 0x254711 (9 bytes)`, matrix 4/4 each); **menu/gameplay behaviour with the hidden OS cursor is not yet confirmed by eye**.
+- Launcher v1.0 (1.4; same UI as v0.9): presets, Reset profile and the display-scaling warning were checked with windowless UI dumps at 100% and simulated 150% scaling; the stability matrix launches through the launcher and clicks Play at `(154, 677)` at all four profiles.
+- Cutscene HD proxy: v0.7 (1.2) was confirmed in game by the user after the 5 intro logos and `01INT` ("literally so good"); the later full play-through showed stutter and black flashes because the single GDI+ worker could not keep up (33-35 ms/frame, many sync decodes on the render thread). **v0.10 (1.4, 2026-12-31)** adds a raw-JPEG prefetch ring (I/O thread reading up to 63 frames ahead), WIC decode (~5-7 ms/frame) on 3 workers with a 10-slot ring / ahead 6, and an 800 ms open warm-up. Harness on the real frames: 5 full clips (11,983 frames: 01INT, 02RIVER, 13STORY, 03SEWER, VIDEO021) each served 100% from the ring with 0 sync, 0 miss, 0 serve over 8 ms, max serve 6.39 ms, 33.35-33.46 ms/frame. Staged in live `G:` on 2026-12-31 for the owner's by-eye check; not pushed until then. Full 26-clip AI batch finished 2026-12-26 18:27 — 38,197 of 38,197 frames on disk (7.11 GB), every clip matches its BIK frame count (`tools\verify_cutscenes.py`, `_cutscenes\_pipeline.log` ends `=== pipeline done ok=True`).
+- Text scale: the experimental 2× mode is **retired**; launcher v0.6b+ always writes `text_scale=1.00` (and v0.9 **Reset profile** restores 1.00 too). Keep it at 1.00 — values above 1 scale glyphs without reflowing the fixed menu boxes and menus clip. Text stays the original bitmap font at 1× layout; the HD/crisp improvement since 1.4 is **Path A**: uncompressed A8R8G8B8 font atlases with an 11-level mip chain and forced trilinear/anisotropic sampling on the font stage (see "HD text - Path A").
 - HD texture pack live = **pure-AI v4, 326 DDS** (`_hd\`, identical to `_extras\hd_v4_ai_baseline\`, SHA-256 verified 326/326). Trees/bushes look right again with it (user-confirmed after the rollback).
 - PS2 repaint pass (261 DDS): **rolled back, not live.** With the PS2 art the user still saw broken trees/bushes; the 44-file PC-alpha repair (`ps2_alpha_repair.py`) did not fix the look. Pure-AI pack restored in `_hd\`; the PS2 DDS stay in `_hd_ps2\` (not loaded) and `_extras\ps2_hd_packs\ps2_hd_pre_alpha_fix\` (pre-repair), report in `_hd_ps2\_ps2_alpha_fix_report.csv`.
 - 2D/UI bitmap override (hook v0.9+ + `_hd_2d\`, 6 HD bitmaps): **fixed and live** with dialog gating (see "2D / UI bitmap override" above). The 2.3 rollout with v0.7/v0.8 was rolled back because hash-only substitution leaked HD bitmaps into unrelated screens (legal plate in the "Checking for Ratatouille saved games" box, title logos in other UI); v0.9 gates each substitution to the dialog that owns it, and the 1.2/1.3 hook keeps that logic unchanged. If anything looks off, delete `_hd_2d\` or untick HD texture pack.

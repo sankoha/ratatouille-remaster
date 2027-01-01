@@ -15,7 +15,8 @@ movies are original game data. Use the discs or files you already own.
   about **394.5 MB** in total, from a few hundred KB up to ~32 MB each.
 - The untouched original Bink decoder, saved by `install.bat` as
   `Rat\binkw32_orig.dll` (173,088 bytes on the verified install), and the
-  RemyMaster proxy as `Rat\binkw32.dll` (134,144 bytes). `install.bat` sets
+  RemyMaster proxy as `Rat\binkw32.dll` (139,776 bytes for proxy v0.10 in
+  1.4; 134,144 bytes for v0.7 in the public 1.2 package). `install.bat` sets
   this up; `cutscenes.bat /status` shows the current state.
 - The HD frame folders `_cutscenes\<CLIP>\fNNNNN.jpg` from the
   `RemyMaster-1.0-HD-Cutscenes.part1-4.rar` download, next to `Rat\`.
@@ -24,7 +25,12 @@ The proxy loads the real decoder from `binkw32_orig.dll`, reports a 4x larger
 surface, and serves the HD JPEG frames by frame index; audio and pacing come
 from the original decoder. If `_cutscenes\` or a frame is missing, the
 original decoder's native frame is shown instead. The proxy log is
-`%TEMP%\_binkdebug.log`; settings are in `remymaster-bink.ini`.
+`%TEMP%\_binkdebug.log`; settings are in `remymaster-bink.ini` (defaults:
+`[bink] scale=4 use_frames=1 prefetch=1 prefetch_ahead=6 prefetch_threads=3`;
+older files with `prefetch_ahead=4` still work). Proxy v0.10 in 1.4
+reads the frame files ahead on an I/O thread and decodes them with WIC on 3
+prefetch workers; the log's `close summary` line reports ring/sync/miss counts,
+`slow>8ms`, `max_serve`, `raw_used`/`file_used` and the I/O read average.
 
 ## Check what your copy has
 

@@ -1,4 +1,4 @@
-# RemyMaster roadmap - after 1.2
+# RemyMaster roadmap - after 1.4
 
 1.0 was released on 2026-12-26 (launcher v0.6b, hook v0.9). 1.1 "Works
 Everywhere" was released on 2026-12-28 (launcher v0.7, hook v0.10) and added
@@ -7,15 +7,49 @@ stability matrix. **1.2 "Verified Builds"** was released on 2026-12-28
 (launcher v0.8, hook v0.11, Doctor v1.2) and verifies both the no-CD and the
 original disc 2007 PC executables; it is still the **latest public release**.
 
-**1.5 is in development** (launcher v1.0, hook v0.14, Doctor v1.5; 50 patch
-sites, `35 ok, 0 failed`). It folds in the 1.3 launcher/hook polish and the
-1.4 HD text work, so 1.3 and 1.4 were never published separately and the next
-public package is 1.5. It is **not released**: the remaining MUST items below
-are the release gate. Nothing here is promised for a specific date.
+**1.4 is the current version** (launcher v1.0, hook v0.14, cutscene proxy
+v0.10, Doctor v1.4; 50 patch sites, `35 ok, 0 failed`), tagged `v1.4` in the
+repository (branch `v1.4`) and staged in the live test folder. It folds in the
+1.3 launcher/hook polish, the HD text work, the hook v0.14
+key-icon/gamepad fixes and the cutscene proxy v0.10 fix, so 1.3 was never
+published separately. **The 1.4 package has not been uploaded yet**: the
+latest public download is still 1.2 "Verified Builds", and the remaining MUST
+items below are the gate for the public package. Nothing here is promised for
+a specific date.
 
-## Done in 1.5 development
+**Test workflow (since 2026-12-31):** the live `G:\Games\Ratatouille` folder is
+the test hub. New builds are deployed there first for the owner's by-eye
+check; a change is committed and pushed to GitHub only after the owner
+confirms the live test.
 
-### 1.5 - key icons, gamepad prompts, gamepad camera (hook v0.14, 2026-12-31)
+## Done in 1.4
+
+### 1.4 - cutscene proxy v0.10: raw-JPEG prefetch ring + WIC decode (2026-12-31)
+
+- **Cutscene stutter/black blink fix (play-through finding 1).** Proxy v0.10
+  (`src\binkw32\remy_binkw32_v10.cpp`, `src\binkw32\build_binkproxy_v10.bat`
+  -> `build\binkw32.dll`, 139,776 B, SHA-256 `1D5F852D00A72C6881A064613712A318D11C7A330E10F2B1A448AF1E50F75242`) adds a raw-JPEG ring
+  of 64 slots in front of the decoders: one I/O thread reads whole frame files
+  up to 63 frames ahead (~15-25 MB, about two seconds at 30 fps), and 3
+  prefetch workers decode from memory with WIC (~5-7 ms/frame versus 30-100+
+  ms with GDI+) into a 10-slot decoded ring (`prefetch_ahead=6`), with an
+  800 ms `BinkOpen` warm-up. The synchronous path also decodes from the raw
+  ring first. GDI+ stays only as a fallback; older ini files with
+  `prefetch_ahead=4` still work; `make_release.ps1` writes the new defaults.
+  This follows the development-only v0.9 (WIC + 3 workers), which removed all
+  stalls on full `01INT` but still had cold-play sync bursts on `02RIVER`
+  (11 sync, 10 slow) and `VIDEO021` (47 sync, 40 slow, max serve 182.55 ms);
+  v0.10 also fixes a v0.9 worker race on the scaled surface size.
+- **Tests (isolated harness on real BIK + `_cutscenes`, 2026-12-31):**
+  - 5 full clips, 11,983 frames, real BIK + `_cutscenes`, defaults ahead 6 / threads 3: `01INT` (2,866), `02RIVER` (2,191), `13STORY` (1,383), `03SEWER` (2,430), `VIDEO021` (3,113) all 100% ring-served, 0 sync, 0 miss, 0 slow (>8 ms), max serve 6.39 ms; harness copy avg 0.81-0.97 ms, 0 copy calls over 8 ms; 33.35-33.46 ms/frame against the 33.33 ms 30 fps budget.
+- Worker decode avg 5.9-6.9 ms/frame; I/O thread 16.4-24.2 ms/file average on the real `G:` files, with the 63-frame raw ring covering the slow reads that caused v0.9's cold sync bursts (02RIVER 11 sync / 10 slow; VIDEO021 47 sync / 40 slow, max 182.55 ms).
+- Also a 900-frame `01INT` run of the final binary: 900/900 ring, 0 sync, 0 slow, max serve 5.91 ms, copy avg 0.84 ms, 0 copy calls over 8 ms (harness 33.36 ms/frame).
+- Not yet checked by eye in the live game; the build is staged in `G:`.
+- **Status:** deployed to the live `G:` hub (proxy in `Rat\binkw32.dll` and
+  `_bink_proxy\binkw32.dll`, `remymaster-bink.ini` ahead 6 / threads 3) for
+  the owner's by-eye check. Not committed/pushed until the owner confirms.
+
+### 1.4 - key icons, gamepad prompts, gamepad camera (hook v0.14, 2026-12-31)
 - **Cooking minigame blank key prompts fixed.** `tools\build_font_atlas.py`
   gained `--rgb-from`: the icon page `5c33c32cec50b832` now keeps the source
   artwork RGB (dark arrow glyphs, white text) while only the text page
@@ -32,7 +66,7 @@ are the release gate. Nothing here is promised for a specific date.
   cannot double-scale; `pad_cam_speed` is pre-shaped by `sqrt` on the raw
   stick and applied for real to the camera action values (full tilt ~3x
   stock at the default 3.0). Launcher v1.0 reads/writes the new key.
-- **Version:** hook bumped to v0.14; launcher v1.0 and Doctor v1.5 unchanged;
+- **Version:** hook bumped to v0.14; launcher stays v1.0; Doctor reports `v1.4` in the 1.4 build;
   patch sites unchanged (50 sites, `35 ok, 0 failed`).
 - **Tests (isolated suite on `E:`, 2026-12-31):** final build matrix 4/4 PASS
   on both verified builds; hook v0.14 font probe with a pad connected logged
@@ -72,7 +106,7 @@ are the release gate. Nothing here is promised for a specific date.
   multiplier is not brought back. Path B (own text renderer) is not planned
   unless a real visual gap remains after by-eye review.
 
-### 1.5 - sampler fix, release polish, docs
+### 1.4 - sampler fix, release polish, docs
 - **MIPFILTER bug fix:** hook v0.12 mapped `D3DSAMP_MIPFILTER` values of
   `LINEAR` to `D3DTEXF_ANISOTROPIC`, which D3D9 rejects for a mip filter, so
   the call failed and those samplers silently lost mipmapping. v0.13 maps only
@@ -95,12 +129,12 @@ are the release gate. Nothing here is promised for a specific date.
   unchanged; verified with windowless UI dumps at 100%/125%.
 - **Versions:** launcher `v1.0` (string/report bump + layout polish), hook
   `v0.13` at that point (now `v0.14` with the key-icon/gamepad fixes above),
-  Doctor `v1.5`; `tools\check_build_report.py` labels the verified hashes
-  with the 1.5 site counts (50/50 and 49/50).
+  Doctor `v1.4`; `tools\check_build_report.py` labels the verified hashes
+  with the 1.4 site counts (50/50 and 49/50).
 - **New `docs\IDEAS.md`:** clear, simple re-enhancements: what was done and a
   few small candidates for later (no overclaim, no game files).
 
-### 1.3 - carried into 1.5 (launcher v0.9, hook v0.12 base)
+### 1.3 - carried into 1.4 (launcher v0.9, hook v0.12 base)
 - **Launcher v0.9:** QUICK PRESETS strip (Performance / Balanced / Quality),
   **Reset profile** button, Windows display-scaling warning when
   `Desktop (auto)` is used at 110%+ scaling with a one-click switch to the
@@ -120,7 +154,7 @@ are the release gate. Nothing here is promised for a specific date.
   `docs\LOCALISATION.md`, `docs\IDEAS.md`; README/INSTALL/MANUAL/CHANGELOG/
   TESTED-BUILDS, ini comments and probe click coordinates updated.
 
-### Test evidence for the 1.5 development build (see CHANGELOG for details)
+### Test evidence for the 1.4 build (see CHANGELOG for details)
 - Isolated-suite probe on the no-CD build, 1920x1080: `font.hd` loaded both
   font pages as 1024x1024 `fmt=21` with `levels=11`; `font.sampler stage 0 ->
   trilinear + anisotropic`; intro, legal, title, menu/book, LOAD GAME, SOUND
@@ -136,13 +170,13 @@ are the release gate. Nothing here is promised for a specific date.
 - Stability matrix (4 profiles) and Doctor runs on both verified builds are
   recorded in `CHANGELOG.md` and `docs\TESTED-BUILDS.md`.
 
-## Still open before 1.5 can be released (MUST)
+## Still open for the public 1.4 package (MUST)
 1. **Full play-through on both verified builds.** The matrix covers boot,
    patch log, D3D9 device and the first rendered frame at four resolutions;
    it is not a play-through. Needed: start to finish (or at least every
    world, menu, cutscene transition, save/load and the ending) with the new
    launcher/hook, recording what was played and any visual issue. The owner
-   plans to do this later; until then 1.5 stays a development branch.
+   plans to do this later; until then the public 1.4 package stays unpublished.
 2. **By-eye checks.** Cursor auto-hide in menus and gameplay, the FPS counter
    backdrop in motion, VSync on a VRR display, the display-scaling warning on
    a real HiDPI desktop, and HD text at 1440p+ / in motion (Path A log checks
@@ -155,13 +189,14 @@ are the release gate. Nothing here is promised for a specific date.
 4. **21:9 HUD / minimap / radar layout.** These widgets still stretch with the
    aspect ratio; needs per-widget anchors or a safe-zone remap.
 
-### Play-through findings (owner, live `G:` updated to 1.5 dev build, 2026-12-31)
+### Play-through findings (owner, live `G:` updated to 1.4, 2026-12-31)
 
 Recorded while the owner played the story. Items 5 and 6 were fixed on
-2026-12-31 in hook v0.14 once the owner paused the play-through; items 1-4
-remain open. The live folder was then synced to the final hook v0.14 build
-(launcher v1.0, Doctor v1.5, both `5c33` font pages), keeping the owner's
-`remymaster.ini` settings.
+2026-12-31 in hook v0.14 and item 1 has a proxy v0.10 fix staged on `G:` for
+by-eye confirmation (2026-12-31); items 2-4 remain open. The live folder was
+synced to the final hook v0.14 build (launcher v1.0, Doctor v1.4, both `5c33`
+font pages), keeping the owner's `remymaster.ini` settings, and then received
+the cutscene proxy v0.10 test build.
 
 1. **Cutscene stutter and black flashes.** `%TEMP%\_binkdebug.log` from the
    run: the v0.7 prefetch worker averages 32.8 ms/frame on `01INT`, 34.8 on
@@ -175,6 +210,13 @@ remain open. The live folder was then synced to the final hook v0.14 build
    in the family-chase cutscene is playback-side (prefetch ring too small/slow,
    sync path stalls) and needs a proxy fix + retest. The cutscene pack itself
    is unchanged since 1.0.
+   **Fix in proxy v0.10 (2026-12-31, staged on `G:` for by-eye test):** raw-JPEG
+   prefetch ring (one I/O thread reading up to 63 frames ahead) + WIC decode
+   (~5-7 ms/frame) on 3 prefetch workers with a 10-slot ring (`prefetch_ahead=6`)
+   and an 800 ms `BinkOpen` warm-up. Harness on the full clips: 5 full clips / 11,983 frames (01INT, 02RIVER, 13STORY, 03SEWER, VIDEO021) each 100% ring-served, 0 sync, 0 miss, 0 serve over 8 ms, max serve 6.39 ms, pacing 33.35-33.46 ms/frame (30 fps clips)..
+   By-eye confirmation in the live game is pending; if a black blink still
+   appears, the next place to look is the game's own cutscene transition
+   rather than decode stalls.
 2. **Chapter backgrounds LQ except the first one.** Only the loading painting
    `1eaa597811864692` is in `_hd_2d`; the 11 other `CHAPTER_BG` pictures and
    the other 2D art (5 `SPLASH_PLATE` box-back plates, 4 `EXTRAS_CARD`, 34
@@ -219,7 +261,9 @@ remain open. The live folder was then synced to the final hook v0.14 build
    snapshot taken at action 4. Test-only stick-simulator log: `pad.cam
    player=0 action=4 src=5 pad=0.488 kb=0.000 -> 1.465` at speed 3.00, no
    sibling double-scale. Real-stick feel/sensitivity still to confirm in play.
-6. **Cooking minigame key prompts are blank (1.5 Path A regression).** Owner
+   The final v0.14 binaries are synced to live `G:`; by-eye test of the
+   minigame prompts and the pad camera is still pending.
+6. **Cooking minigame key prompts are blank (1.4 Path A regression).** Owner
    screenshot: the five keycap prompts beside the ingredient plates are empty
    white squares. Cause found: the second font page `5c33c32cec50b832` is not
    plain text - its 256x256 page carries the four dark arrow-key icons
@@ -234,7 +278,7 @@ remain open. The live folder was then synced to the final hook v0.14 build
    gamepad glyphs need a new atlas/override, not just a colour fix.
    **Immediate workaround applied in the live folder (2026-12-31):**
    `G:\Games\Ratatouille\_hd\5c33c32cec50b832.dds` was swapped back to the
-   pre-1.5 1024x1024 DXT5 page (11 mips, real RGB, sha256 `D220C095...`, the
+   pre-1.4 1024x1024 DXT5 page (11 mips, real RGB, sha256 `D220C095...`, the
    `_extras\hd_v4_ai_baseline` copy) so the arrow icons are visible again and
    the minigame is playable after a game restart. The 276e text page stays the
    new A8R8G8B8 atlas. The proper coloured / gamepad-glyph rebuild is still

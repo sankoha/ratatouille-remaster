@@ -9,9 +9,9 @@ and what needs testing before a localised executable can be called verified.
 Only two `Rat\overlay.exe` files are verified (see `TESTED-BUILDS.md`):
 
 - **2007 PC no-CD variant** - SHA-256 `93B29AC6...D943A47`, 50/50 sites in
-  1.5/1.3 development (49/49 in 1.2).
+  1.4/1.3 development (49/49 in 1.2).
 - **2007 PC original disc** - SHA-256 `62488A01...37CA73`, 49/50 sites in
-  1.5/1.3 development (48/49 in 1.2).
+  1.4/1.3 development (48/49 in 1.2).
 
 Both are the same 4,339,232-byte 2007 PC executable with the same patch-site
 layout. A localised release usually has a different executable (different
@@ -48,7 +48,7 @@ strings, timestamps, or code layout), so it will not match either hash.
   localised text should lay out exactly as the game intends - but this has
   not been checked on a localised build. Do not raise `text_scale` by hand;
   it scales glyphs without reflowing the fixed menu boxes and clips text.
-- HD/crisp text **Path A** (hook v0.13, corrected in v0.14; 1.4/1.5
+- HD/crisp text **Path A** (hook v0.13, corrected in v0.14; 1.4
   development) replaces those two pages with uncompressed 1024x1024 A8R8G8B8
   atlases (11 mip levels) built from the lossless AI-upscaled PNGs in
   `_source-art\upscaled\RT_<hash>_256x256.png`: `276e...` is RGB=white +

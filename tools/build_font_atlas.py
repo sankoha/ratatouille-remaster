@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build RemyMaster's uncompressed HD font-page atlases (HD text Path A, v1.5+).
+"""Build RemyMaster's uncompressed HD font-page atlases (HD text Path A, v1.4+).
 
 The game's two bitmap-font pages are 256x256 DXT5 DDS textures loaded through
 D3DXCreateTextureFromFileInMemoryEx with MipLevels=1 (no mip chain, DXT5 block
@@ -11,7 +11,7 @@ Pages:
   * 276e45a35bc0ecea - pure white glyph coverage (letters, accents).
   * 5c33c32cec50b832 - second codepage AND the four black arrow glyphs
     (up/down/left/right) used as key/minigame prompts.  Its RGB is NOT white:
-    the 1.5 first cut forced RGB=255 here, which turned the dark arrows white
+    the first HD-text cut forced RGB=255 here, which turned the dark arrows white
     and made the prompts blank.  Use --rgb-from with the original 256px PNG to
     keep the real arrow colours.
 

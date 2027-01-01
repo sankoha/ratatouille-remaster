@@ -1,16 +1,69 @@
 # Changelog
 
-## 1.5 (development, not released yet)
+## 1.4 - 2026-12-31
 
-Launcher **v1.0** + hook DLL **v0.14** + `RemyMaster-Doctor.exe` **v1.5**.
-**This version has not been published.** The latest public release is still
-1.2 "Verified Builds". 1.3 and 1.4 were development branches folded into 1.5,
-so 1.5 is the next cumulative package; the 1.5 package name, size and SHA-256
-will be fixed when the release gate is met (full play-through on both verified
-builds and the open MUST items below). Everything here is in the repository
-branch `v1.5`.
+Launcher **v1.0** + hook DLL **v0.14** + HD cutscene proxy **v0.10** +
+`RemyMaster-Doctor.exe` **v1.4**.
 
-### 1.5 - coloured key prompts, gamepad prompt logos, gamepad camera (hook v0.14)
+1.4 is the current version: tagged `v1.4` in the repository (branch `v1.4`)
+and staged in the live test folder. **The 1.4 package has not been uploaded
+yet** — the latest public download is still 1.2 "Verified Builds"
+(`RemyMaster-1.2-Core.rar`). 1.3 was a development branch folded into 1.4, so
+1.4 is the next cumulative package; its archive name, size and SHA-256 will be
+fixed when the public package is built. The release gate (full play-through on
+both verified builds and the open items in `ROADMAP.md`) is still open.
+
+### 1.4 - cutscene proxy v0.10: raw-JPEG prefetch ring + WIC decode (2026-12-31)
+
+- **Cutscene stutter / black blink (play-through finding 1).** The v0.7 proxy
+  decoded every 2048x1024 upscaled frame with GDI+ on one worker thread. On
+  the owner's play-through that worker averaged 33-35 ms/frame on `01INT`,
+  `02RIVER` and `03SEWER`, so 16-69% of frames missed the 4-frame prefetch
+  ring and were decoded synchronously on the render thread (16-53 ms each).
+  The JPG frames themselves have no black gap, so the stutter and black blink
+  were playback-side stalls.
+- **v0.9 (development step, not shipped):** JPEG decode moved to the Windows
+  Imaging Component (WIC, ~5-7 ms/frame versus 30-100+ ms for GDI+), with 3
+  prefetch workers on a 10-slot ring (`prefetch_ahead=6`) and a 500 ms
+  `BinkOpen` warm-up. Full `01INT` then had 0 sync / 0 slow serves, but cold
+  first plays of `02RIVER` and `VIDEO021` still had a burst of sync decodes
+  while the workers waited on slow disk reads (up to 182.55 ms on one serve,
+  40 serves over 8 ms in `VIDEO021`).
+- **v0.10 proxy (`src\binkw32\remy_binkw32_v10.cpp`,
+  `src\binkw32\build_binkproxy_v10.bat` -> `build\binkw32.dll`, 139,776 B,
+  SHA-256 `1D5F852D00A72C6881A064613712A318D11C7A330E10F2B1A448AF1E50F75242`):**
+  - A raw-JPEG ring of 64 slots sits in front of the decoders. One I/O thread
+    reads whole frame files sequentially up to 63 frames ahead (~15-25 MB for
+    the ~200-300 KB frames, about two seconds of playback at 30 fps), so a
+    slow-disk or anti-virus burst is absorbed by the buffer instead of
+    stalling the render thread.
+  - 3 prefetch workers (range 1-4) claim frames in `[FrameNum, FrameNum +
+    prefetch_ahead)` (default 6) and decode the JPEG bytes from that ring in
+    memory with WIC; GDI+ remains only as a fallback. The synchronous path
+    also decodes from the raw ring first and only reads the file directly if
+    the bytes are not there yet.
+  - `BinkOpen` waits up to 800 ms for the first ahead frames; stale decodes
+    after a seek cannot overwrite a newer slot.
+  - Fixed a worker race in v0.9: workers read the scaled output size from the
+    shared BINK header while the render thread was refreshing it and could
+    briefly see the unscaled size, failing that frame's decode to the sync
+    path. The scaled size is now snapshotted once per clip.
+  - Close summary logs `served/ring/sync/miss/slow>8ms/max_serve`,
+    `raw_used/file_used`, worker decode average and I/O reads/average; serves
+    slower than 8 ms are listed individually (first 12 per clip).
+  - `tools\make_release.ps1` writes `prefetch_ahead=6` and
+    `prefetch_threads=3` into the staged `remymaster-bink.ini`.
+- **Tests (isolated `tools\bink_harness.cpp`, real BIK + `_cutscenes`, 2026-12-31, default ahead 6 / threads 3):**
+- Full clips (same harness, real BIK + `_cutscenes`, defaults ahead 6 / threads 3): `01INT` 2,866/2,866 frames (95,577 ms, 33.35 ms/frame), `02RIVER` 2,191/2,191 (73,157 ms, 33.39), `13STORY` 1,383/1,383 (46,277 ms, 33.46), `03SEWER` 2,430/2,430 (81,144 ms, 33.39), `VIDEO021` 3,113/3,113 (104,017 ms, 33.41). All 11,983 frames ring-served, 0 sync, 0 miss, 0 slow (>8 ms), max serve 6.39 ms (`02RIVER`); harness copy avg 0.81-0.97 ms, max 6.40 ms, 0 copy calls over 8 ms.
+- Worker decode avg 5.9-6.9 ms/frame; I/O reads avg 16.4-24.2 ms/file; raw ring supplied 11,959 worker decodes and direct file fallback 33 (workers started before the raw slot arrived); 0 `jpg miss`.
+- `01INT` 900-frame run of the final binary: 900/900 ring, 0 sync, 0 slow, max serve 5.91 ms, copy avg 0.84 ms, 0 over 8 ms. One earlier run of the same binary showed a single 317.64 ms harness copy outlier while the proxy's serve timer logged max 2.59 ms and 0 slow serves; it did not recur in the 900-frame rerun or in any full-clip run.
+- Comparison: v0.7 `01INT` 600 frames = 36.00 ms/frame, copy avg 15.33 ms / max 94.40 ms, 267 of 600 over 8 ms; v0.9 full `01INT` = 0 sync / 0 slow, but cold `02RIVER` = 11 sync / 10 slow (max 87.77 ms) and `VIDEO021` = 47 sync / 40 slow (max 182.55 ms).
+- Not verified in the live game yet: by-eye cutscene check pending on the build staged in `G:` on 2026-12-31.
+- **Status:** staged in the live `G:` folder on 2026-12-31 for the owner's
+  by-eye check; not pushed until that check passes. These are harness numbers,
+  not an in-game confirmation.
+
+### 1.4 - coloured key prompts, gamepad prompt logos, gamepad camera (hook v0.14)
 
 - **Cooking-minigame key prompts no longer blank (Path A regression fixed).**
   The second font page `5c33c32cec50b832` is not plain text: it also holds the
@@ -54,7 +107,7 @@ branch `v1.5`.
   `--pad-out`; the text page recipe is unchanged. The header docstring now
   documents both pages and the gamepad variant.
 - **Versions:** hook bumped to **v0.14** (the log line reads
-  `RemyMaster hook v0.14 starting`); launcher stays **v1.0**, Doctor **v1.5**.
+  `RemyMaster hook v0.14 starting`); launcher stays **v1.0**, Doctor **v1.4**.
   Patch-site count unchanged (50 sites, `35 ok, 0 failed`).
 
 ### 1.4 - HD / crisp text, Path A (hook v0.13)
@@ -86,7 +139,7 @@ branch `v1.5`.
 - **Layout untouched:** `text_scale` stays `1.00`; glyph positions, metrics and
   the retired global text multiplier are unchanged.
 
-### 1.5 - sampler fix, release polish, docs
+### 1.4 - sampler fix, release polish, docs
 - **MIPFILTER bug fix (hook v0.13):** v0.12 mapped `D3DSAMP_MIPFILTER` values
   of `LINEAR` to `D3DTEXF_ANISOTROPIC`, which D3D9 rejects for a mip filter.
   The call failed and those samplers silently lost mipmapping. Now only
@@ -113,13 +166,13 @@ branch `v1.5`.
   click centre `(154, 677)` are unchanged.
 - **Versions:** launcher `v1.0` (label/report string + the layout polish
   above; otherwise the v0.9 UI), hook `v0.13` at that point (bumped to `v0.14`
-  with the key-icon/gamepad fixes above), Doctor `v1.5`.
-  `tools\check_build_report.py` labels the verified hashes with the 1.5 counts
+  with the key-icon/gamepad fixes above), Doctor `v1.4`.
+  `tools\check_build_report.py` labels the verified hashes with the 1.4 counts
   (50/50 and 49/50).
 - **New `docs\IDEAS.md`:** clear, simple re-enhancements - what was done and a
   few small candidates for later, with no stronger claim than the evidence.
 
-### 1.3 items carried into 1.5 (launcher v0.9, hook v0.12 base)
+### 1.3 items carried into 1.4 (launcher v0.9, hook v0.12 base)
 - **Launcher v0.9:** QUICK PRESETS strip (Performance / Balanced / Quality),
   **Reset profile**, Windows display-scaling warning when `Desktop (auto)` is
   used at 110%+ scaling with a one-click switch to the full panel size,
@@ -135,20 +188,29 @@ branch `v1.5`.
 - **Docs:** `docs\GALLERY.md`, `docs\CUTSCENE-SUPPLY.md`,
   `docs\LOCALISATION.md`, ini comments and probe click coordinates updated.
 
-### Test evidence for the 1.5 development build (2026-12-31, isolated copies)
-- **Binaries built from this tree (final 1.5 dev build, hook v0.14):**
+### Test evidence for the 1.4 build (2026-12-31, isolated copies)
+- **Binaries built from this tree (1.4: hook v0.14, cutscene proxy v0.10, Doctor v1.4):**
   `RemyMaster.exe` 265,216 B sha256
-  `F4CFB57EE57A2C50CF7A6100CAE07D779AB8753118F244C8AFFFC2DAC4520EC1`;
+  `8A272814AB67F747D14B119CA1CEE282F0CE6D0BE3EBE9DA869C36E9724DA013`;
   `remymaster.dll` 242,176 B sha256
-  `400F860D29B6F8CDA5088349F189B252620ED6F0F72636C1CBF7E1B45D8FA701`;
-  `RemyMaster-Doctor.exe` 184,320 B sha256
-  `EC83A5D471E00B7A6AD237B3730E16629E13AD028BBED986662EECC0BB7D116E`.
-  Earlier 1.5 binaries (`RemyMaster.exe` `75d20e28...`, `remymaster.dll`
-  `9ebac575...`, Doctor `4af05cde...`) were the same source before the hook
-  v0.14 key-icon/gamepad changes; MSVC rebuilds of the same source differ in
-  hash/timestamp, so the hashes above are the ones that were actually tested.
-  The launcher v1.0 layout polish was verified with windowless
-  `REMYMASTER_UI_DUMP` renders at 100% and 125% scaling.
+  `400F860D29B6F8CDA5088349F189B252620ED6F0F72636C1CBF7E1B45D8FA701` (the
+  same hook v0.14 binary that passed the matrix below); `RemyMaster-Doctor.exe`
+  184,320 B sha256
+  `15AC0E66F1EF838391E342AC37E91EF0E8D1CC4C3DB4F17BF67F6350883D4B5D`;
+  `build\binkw32.dll` (proxy v0.10) 139,776 B sha256
+  `1D5F852D00A72C6881A064613712A318D11C7A330E10F2B1A448AF1E50F75242`.
+  `RemyMaster.exe` and `RemyMaster-Doctor.exe` were rebuilt on 2026-12-31 only
+  to change the version text to `RemyMaster 1.4` / `RemyMaster-Doctor.exe v1.4`;
+  the builds that passed the matrix were otherwise identical (`RemyMaster.exe`
+  `F4CFB57E...C4520EC1`, Doctor `EC83A5D4...BB7D116E`; earlier `RemyMaster.exe`
+  `75d20e28...`, `remymaster.dll` `9ebac575...`, Doctor `4af05cde...` were the
+  same source before the hook v0.14 key-icon/gamepad changes; MSVC rebuilds of
+  the same source differ in hash/timestamp, so the hashes above are the ones
+  shipped). With the rebuilt pair, a windowless `REMYMASTER_UI_DUMP` render
+  wrote the launcher image at 100% scaling and Doctor on the live `G:` copy
+  printed `Doctor: RemyMaster-Doctor.exe v1.4` + `VERDICT: VERIFIED BUILD -
+  2007 PC no-CD variant`. The launcher v1.0 layout polish was verified with
+  windowless `REMYMASTER_UI_DUMP` renders at 100% and 125% scaling.
 - **Hook v0.14 runtime probe (isolated suite on `E:`, final build, gamepad
   connected on XInput slot 0):** log line `RemyMaster hook v0.14 starting`;
   `config: ... pad_cam_speed=3.00 pad_cam_invert_x=1`; the font page loaded
@@ -176,10 +238,13 @@ branch `v1.5`.
   disc.bypass3 rva 0x255015 already applied (no change needed)`. Same suite
   binaries/HD packs with `Rat\overlay.exe` swapped to the unmodified disc
   backup; live install untouched.
-- **Doctor v1.5:** no-CD build `50/50 match the verified layout at the expected
-  RVAs`, `VERDICT: VERIFIED BUILD - 2007 PC no-CD variant`; original disc build
+- **Doctor (v1.5 binary during the matrix runs, rebuilt as v1.4 for the release):**
+  no-CD build `50/50 match the verified layout at the expected RVAs`,
+  `VERDICT: VERIFIED BUILD - 2007 PC no-CD variant`; original disc build
   `49/50 match ...`, `VERDICT: VERIFIED BUILD - 2007 PC original disc`, only
-  `disc.bypass3` differing. Both reports name `RemyMaster-Doctor.exe v1.5`.
+  `disc.bypass3` differing. Those matrix reports name
+  `RemyMaster-Doctor.exe v1.5`; the rebuilt v1.4 binary re-run on the live
+  `G:` copy prints `RemyMaster-Doctor.exe v1.4` with the same verdict.
 - **HD text probe (hook v0.13; v0.14 re-probed for the pad variant above), no-CD build, 1920x1080:** isolated suite; intro, legal,
   title, menu book (PROFILES, LOAD GAME, SOUND OPTIONS, OPTIONS) rendered;
   both font pages loaded as 1024x1024 `fmt=21` with `levels=11`; `font.sampler
@@ -197,9 +262,9 @@ branch `v1.5`.
   rendering, input stops). `tools\probe_flow.ps1` remains a developer probe,
   not a gated pass/fail test.
 
-### Still open before 1.5 can be released
+### Still open after 1.4 (before the public package is uploaded)
 - Full play-through on both verified builds (boot + first frame is automated;
-  the owner plans to play through later - not done in this development test).
+  the owner plans to play through later - not done yet).
 - HD text by-eye check at 1440p+ and in motion (Path A log checks pass).
 - Remaining HD 2D/UI art (PRESS START, HUD counter, radar icon, hint bubble,
   named interface sprites).
@@ -210,7 +275,7 @@ branch `v1.5`.
 - P2/P3 ideas from `ROADMAP.md` (PS2 repaint accept list, texture pack v5,
   lighting/ReShade, input remapping, audio, localisation testing).
 
-## 1.3 (development, folded into 1.5 - not released separately)
+## 1.3 (development, folded into 1.4 - not released separately)
 
 Launcher **v0.9** + hook DLL **v0.12** + `RemyMaster-Doctor.exe` **v1.3**.
 **This version has not been published.** The latest public release is still
